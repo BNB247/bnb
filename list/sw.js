@@ -21,7 +21,7 @@
    ("./index.html"), not just an exact URL match.
    ============================================================ */
 
-const CACHE_NAME = "blood-donor-app-v5";
+const CACHE_NAME = "blood-donor-app-v9";
 const APP_SHELL = "./index.html";
 
 const ASSETS_TO_CACHE = [
@@ -29,6 +29,8 @@ const ASSETS_TO_CACHE = [
   "./index.html",
   "./manifest.json",
   "./fav.jpeg",
+  "../assets/js/login-guard.js",
+  "../assets/js/bnb-core.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"
 ];

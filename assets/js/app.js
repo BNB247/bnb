@@ -1,4 +1,173 @@
 /* ============================================================
+   BNBSheet — সব পপ-আপের জন্য একটাই "বটম-শিট" ইঞ্জিন (মোবাইলে)
+   • নিচ থেকে উপরে স্লাইড (শুধু transform + opacity => GPU, ৬০/৯০/১২০Hz স্মুদ)
+   • আঙুলে টেনে নামালে বন্ধ (velocity সহ), ছাড়লে স্প্রিং-এর মতো ফিরে আসে
+   • খোলা থাকলে পেছনের পেজ স্ক্রল লক + ভারী অ্যানিমেশন বিরতি
+   • ডেস্কটপে/reduced-motion এ আগের মতোই (কোনো বদল নেই)
+   ============================================================ */
+window.BNBSheet = (function () {
+  const mqMobile = window.matchMedia ? window.matchMedia("(max-width: 559px)") : { matches: false };
+  const mqReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  const reg = new WeakMap();
+  const stack = [];                 // খোলা শিটের তালিকা (Esc চাপলে সবার উপরেরটা বন্ধ)
+  let locks = 0;
+  const root = document.documentElement;
+
+  function cfg(overlay, o) {
+    let c = reg.get(overlay);
+    if (!c) {
+      c = { overlay: overlay, sheet: null, always: false, grab: false, state: "closed", timer: 0, bound: false,
+            show: function () { overlay.style.display = "flex"; },
+            hide: function () { overlay.style.display = "none"; } };
+      reg.set(overlay, c);
+    }
+    if (o) Object.keys(o).forEach(function (k) { c[k] = o[k]; });
+    if (!c.sheet) c.sheet = Array.prototype.find.call(overlay.children, function (el) { return !el.classList.contains("sheetGrab"); }) || overlay;
+    return c;
+  }
+  const animates = function (c) { return !mqReduce.matches && (c.always || mqMobile.matches); };
+
+  function lock(on) {
+    locks = Math.max(0, locks + (on ? 1 : -1));
+    root.classList.toggle("sheetLock", locks > 0);
+    if (!locks) window.dispatchEvent(new Event("bnbsheetunlock"));
+  }
+  function cleanup(c) {
+    const ov = c.overlay, sh = c.sheet;
+    ov.classList.remove("sheetAnim", "sheetIn", "sheetOut", "sheetDrag");
+    if (sh !== ov) sh.classList.remove("sheetAnim", "sheetIn", "sheetOut", "sheetDrag", "sheetBusy");
+    sh.style.transform = "";
+    ov.style.removeProperty("--bd");
+  }
+  function settle(c) { c.sheet.classList.remove("sheetBusy"); }
+
+  function open(overlay, o) {
+    const c = cfg(overlay, o);
+    clearTimeout(c.timer);
+    const wasClosed = c.state === "closed";
+    c.state = "open";
+    if (wasClosed) { lock(true); stack.push(c); }
+    if (!animates(c)) { cleanup(c); c.show(); return; }
+    if (c.grab && !c.sheet.querySelector(":scope > .sheetGrab")) {
+      const g = document.createElement("span"); g.className = "sheetGrab"; g.setAttribute("aria-hidden", "true");
+      c.sheet.insertBefore(g, c.sheet.firstChild);
+    }
+    bindDrag(c);
+    const ov = c.overlay, sh = c.sheet;
+    ov.classList.remove("sheetIn", "sheetOut", "sheetDrag"); sh.classList.remove("sheetIn", "sheetOut", "sheetDrag");
+    ov.classList.add("sheetAnim"); if (sh !== ov) sh.classList.add("sheetAnim");
+    sh.style.transform = ""; ov.style.removeProperty("--bd");
+    c.show();
+    void sh.offsetHeight;                              // শুরুর পজিশন (নিচে) নিশ্চিত করে
+    sh.classList.add("sheetBusy");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (c.state !== "open") return;
+        ov.classList.add("sheetIn"); if (sh !== ov) sh.classList.add("sheetIn");
+        c.timer = setTimeout(function () { settle(c); }, 520);
+      });
+    });
+  }
+
+  function finish(c) {
+    if (c.state === "closed") return;
+    c.state = "closed";
+    clearTimeout(c.timer);
+    c.hide();
+    cleanup(c);
+    const i = stack.indexOf(c); if (i > -1) stack.splice(i, 1);
+    lock(false);
+  }
+  function close(overlay, o) {
+    const c = cfg(overlay, o);
+    if (c.state !== "open") return;
+    c.state = "closing";
+    clearTimeout(c.timer);
+    if (!animates(c) || !c.overlay.classList.contains("sheetAnim")) { finish(c); return; }
+    const ov = c.overlay, sh = c.sheet;
+    sh.classList.add("sheetBusy");
+    ov.classList.remove("sheetIn", "sheetDrag"); sh.classList.remove("sheetIn", "sheetDrag");
+    ov.classList.add("sheetOut"); if (sh !== ov) sh.classList.add("sheetOut");
+    sh.style.transform = "";                           // টেনে ধরা অবস্থান থেকেই নিচে নামে
+    ov.style.removeProperty("--bd");
+    c.timer = setTimeout(function () { finish(c); }, 330);
+  }
+
+  /* ---- আঙুলে টেনে নামানো ---- */
+  function scrolledAncestor(el, stop) {
+    while (el && el !== stop) {
+      if (el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0) {
+        const oy = getComputedStyle(el).overflowY;
+        if (oy === "auto" || oy === "scroll") return true;
+      }
+      el = el.parentElement;
+    }
+    return !!(stop && stop.scrollTop > 0);
+  }
+  function bindDrag(c) {
+    if (c.bound) return; c.bound = true;
+    const sh = c.sheet, ov = c.overlay;
+    let sy = 0, sx = 0, base = 0, dist = 0, armed = false, drag = false, raf = 0;
+    let lastY = 0, lastT = 0, prevY = 0, prevT = 0;
+    const apply = function () {
+      raf = 0;
+      sh.style.transform = "translate3d(0," + dist + "px,0)";
+      ov.style.setProperty("--bd", String(Math.max(0, 1 - dist / Math.max(1, sh.offsetHeight))));
+    };
+    sh.addEventListener("touchstart", function (e) {
+      if (c.state !== "open" || !animates(c) || e.touches.length !== 1) { armed = false; return; }
+      const t = e.target;
+      if (t.closest && t.closest("input, textarea, select, [contenteditable='true'], [data-no-sheet-drag]")) { armed = false; return; }
+      if (scrolledAncestor(t, sh)) { armed = false; return; }
+      sy = lastY = prevY = e.touches[0].clientY; sx = e.touches[0].clientX;
+      lastT = prevT = e.timeStamp; armed = true; drag = false; dist = 0;
+    }, { passive: true });
+    sh.addEventListener("touchmove", function (e) {
+      if (!armed) return;
+      const y = e.touches[0].clientY, x = e.touches[0].clientX;
+      if (!drag) {
+        const dy = y - sy, dx = x - sx;
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { armed = false; return; }
+        if (dy < -6) { armed = false; return; }
+        if (dy > 8) {
+          drag = true; base = y;
+          ov.classList.add("sheetDrag"); sh.classList.add("sheetDrag");
+          sh.classList.add("sheetBusy");
+        } else return;
+      }
+      prevY = lastY; prevT = lastT; lastY = y; lastT = e.timeStamp;
+      dist = Math.max(0, y - base);
+      if (e.cancelable) e.preventDefault();
+      if (!raf) raf = requestAnimationFrame(apply);
+    }, { passive: false });
+    const end = function () {
+      if (!armed) return;
+      armed = false;
+      if (!drag) return;
+      drag = false;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      const v = (lastY - prevY) / Math.max(1, lastT - prevT);       // px/ms
+      const h = sh.offsetHeight || 400;
+      if (dist > h * 0.3 || v > 0.55) close(ov);
+      else {                                                          // ফিরে আসে
+        ov.classList.remove("sheetDrag"); sh.classList.remove("sheetDrag");
+        sh.style.transform = ""; ov.style.removeProperty("--bd");
+        clearTimeout(c.timer); c.timer = setTimeout(function () { settle(c); }, 480);
+      }
+    };
+    sh.addEventListener("touchend", end, { passive: true });
+    sh.addEventListener("touchcancel", end, { passive: true });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !stack.length) return;
+    const c = stack[stack.length - 1];
+    if (c && c.state === "open") close(c.overlay);
+  });
+  return { open: open, close: close, isOpen: function (ov) { const c = reg.get(ov); return !!c && c.state === "open"; } };
+})();
+
+/* ============================================================
    SITE ROOT — worked out from this script's own URL (…/assets/js/app.js),
    so internal links/images work on ourbnb.org, on localhost, and when the
    files are opened straight from a folder (file://).
@@ -21,8 +190,7 @@ function sitePage(path, query) {
 /* ============================================================
    FIREBASE INIT (same project/database as the main Donor List app)
    ============================================================ */
-const _cfgB64 = "eyJhcGlLZXkiOiJBSXphU3lDSDVvSEZ6dUM2cWJBalY3Y2dIV1FvcEh0R0ExODBqaVUiLCJhdXRoRG9tYWluIjoiYmxvb2QtbmV0d29yay1hODUxYi5maXJlYmFzZWFwcC5jb20iLCJkYXRhYmFzZVVSTCI6Imh0dHBzOi8vYmxvb2QtbmV0d29yay1hODUxYi1kZWZhdWx0LXJ0ZGIuYXNpYS1zb3V0aGVhc3QxLmZpcmViYXNlZGF0YWJhc2UuYXBwIiwicHJvamVjdElkIjoiYmxvb2QtbmV0d29yay1hODUxYiIsInN0b3JhZ2VCdWNrZXQiOiJibG9vZC1uZXR3b3JrLWE4NTFiLmZpcmViYXNlc3RvcmFnZS5hcHAiLCJtZXNzYWdpbmdTZW5kZXJJZCI6IjcxMzA1ODg2ODQyNCIsImFwcElkIjoiMTo3MTMwNTg4Njg0MjQ6d2ViOjU5OTQ0MWM5NTQ0OTBjYTVjYjE5ZmQiLCJtZWFzdXJlbWVudElkIjoiRy1TTDE2VEJKMkZRIn0=";
-const firebaseConfig = JSON.parse(atob(_cfgB64));
+const firebaseConfig = BNB.config();   // একটাই কনফিগ: assets/js/bnb-core.js
 
 let firebaseAvailable = false;
 let db, auth, donorsRef, appConfigRef, landingPageRef, visitorRef, newsLikesRef;
@@ -172,6 +340,7 @@ const DEFAULT_LANDING = {
   sponsors: [],
   navOrder: [],
   homeOrder: [],
+  statsActive: [],
   secTitle_gallery: "সাম্প্রতিক রক্তদান",
   secSub_gallery: "",
   secTitle_features: "আমরা যা নিশ্চিত করি",
@@ -264,6 +433,7 @@ function normalizeLandingData() {
   landingData.sponsors = toArrayField(landingData.sponsors);
   landingData.navOrder = toArrayField(landingData.navOrder);
   landingData.homeOrder = toArrayField(landingData.homeOrder);
+  landingData.statsActive = toArrayField(landingData.statsActive);
   landingData.processStepsRecipient = toArrayField(landingData.processStepsRecipient);
   landingData.processStepsDonor = toArrayField(landingData.processStepsDonor);
 }
@@ -947,6 +1117,108 @@ function renderRecordsGrid() {
 })();
 
 /* ============================================================
+   হোম পেজ — "সকল রক্তদান রেকর্ড" সেকশন (গ্যালারির নিচে)
+   স্ক্রিনের মাপ অনুযায়ী একটি সারিতে যতগুলো কার্ড ধরে ততগুলো সর্বশেষ রেকর্ড
+   দেখায় (মোবাইলে ২, ট্যাবলেটে ৩, ডেস্কটপে ৪ …), নিচে "আরও দেখুন" বাটন
+   যা সকল রক্তদান রেকর্ড পেজে নিয়ে যায়। একই landingData.donationRecords ব্যবহার
+   করে, তাই আলাদা কোনো ডেটা-রিড লাগে না।
+   ============================================================ */
+function recordsHomeCols(grid) {
+  let w = grid.clientWidth;
+  if (!w) {
+    const sec = document.getElementById("recordsHomeSection");
+    w = Math.min(1100, ((sec && sec.clientWidth) || document.documentElement.clientWidth || window.innerWidth || 360) - 20);
+  }
+  w = Math.max(200, w);
+  const probe = document.createElement("div");
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;width:" + w + "px;";
+  probe.innerHTML = '<div class="recordsGrid recordsHomeGrid">' + new Array(12).fill("<span></span>").join("") + "</div>";
+  document.body.appendChild(probe);
+  const cs = getComputedStyle(probe.firstElementChild);
+  const cols = Math.max(1, cs.gridTemplateColumns.split(" ").filter(Boolean).length);
+  probe.remove();
+  return Math.min(cols, 6);
+}
+
+function recordsHomeLimit() {   // ডিভাইস অনুযায়ী: মোবাইল ৬, ট্যাবলেট ৮, ডেস্কটপ ১০টি (ডানদিকে স্ক্রল করে দেখা যায়)
+  const w = window.innerWidth || document.documentElement.clientWidth || 360;
+  return w <= 640 ? 6 : w <= 1024 ? 8 : 10;
+}
+let recordsHomeSig = "";
+function renderRecordsHome() {
+  const section = document.getElementById("recordsHomeSection");
+  const grid = document.getElementById("recordsHomeGrid");
+  if (!section || !grid) return;
+  const more = document.getElementById("recordsHomeMore");
+  if (isSkeletonLoading()) return;                       // ডেটা আসার আগে সেকশন লুকানোই থাকে
+  const all = (landingData.donationRecords || []).slice().sort((a, b) => donationDateCompare(b, a));
+  setSectionVisible(section, all.length > 0);
+  if (!all.length) {
+    grid.innerHTML = "";
+    recordsHomeSig = "";
+    if (more) more.style.display = "none";
+    return;
+  }
+  const items = all.slice(0, recordsHomeLimit());
+  const sig = items.length + "|" + items.map(r => [r.id, r.name, r.image, r.donationNo, r.bloodGroup, r.hospitalName, r.date, r.visitCount, r.hidePhoto ? 1 : 0].join("~")).join("|");
+  if (sig === recordsHomeSig && grid.firstElementChild) { if (more) more.style.display = ""; return; }
+  recordsHomeSig = sig;
+  grid.innerHTML = items.map(recordCardTemplate).join("");
+  items.forEach(r => {
+    const card = grid.querySelector('.recordCard[data-record-id="' + CSS.escape(String(r.id)) + '"]');
+    if (!card) return;
+    const img = card.querySelector(".recordCardImg");
+    if (img) loadImageWithFallback(img, r.image, card.querySelector(".recordCardPhotoWrap"));
+  });
+  syncDonorLogos(grid);
+  if (more) more.style.display = "";
+}
+
+(function initRecordsHome() {
+  const grid = document.getElementById("recordsHomeGrid");
+  if (!grid) return;
+  /* মাউসে ধরে টেনেও ডানে-বামে স্ক্রল করা যাবে (টাচ/ট্র্যাকপ্যাড নিজেই স্ক্রল করে) */
+  let dragX = 0, dragLeft = 0, dragging = false, dragMoved = false;
+  grid.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    dragging = true; dragMoved = false; dragX = e.clientX; dragLeft = grid.scrollLeft;
+  });
+  window.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - dragX;
+    if (Math.abs(dx) > 6) { dragMoved = true; grid.classList.add("isDragging"); }
+    if (dragMoved) grid.scrollLeft = dragLeft - dx;
+  });
+  const endDrag = () => { dragging = false; grid.classList.remove("isDragging"); };
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  grid.addEventListener("click", e => {
+    if (dragMoved) { e.stopPropagation(); e.preventDefault(); dragMoved = false; }
+  }, true);
+  grid.addEventListener("click", e => {
+    const card = e.target.closest(".recordCard");
+    if (!card) return;
+    const id = card.getAttribute("data-record-id");
+    const record = (landingData.donationRecords || []).find(rec => rec.id === id);
+    if (record && typeof window.renderDonationResult === "function") window.renderDonationResult(record);
+  });
+  /* স্ক্রিন ঘোরালে/উইন্ডো বদলালে কলাম সংখ্যা নতুন করে হিসাব */
+  let lastW = -1, t = null;
+  const redo = () => { clearTimeout(t); t = setTimeout(renderRecordsHome, 120); };
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      const w = grid.clientWidth;
+      if (!w || w === lastW) return;
+      lastW = w;
+      redo();
+    }).observe(grid);
+  } else {
+    window.addEventListener("resize", redo);
+  }
+})();
+
+/* ============================================================
    টিম — নতুন ডিজাইন: বড় ছবির উপরে নাম ও পদবি (গ্রেডিয়েন্ট ওভারলে),
    নিচে সংক্ষিপ্ত পরিচিতি + কল / ফেসবুক বাটন। ক্রম এডমিন প্যানেল থেকে ঠিক করা হয়।
    ============================================================ */
@@ -979,9 +1251,12 @@ function teamCardTemplate(m) {
 }
 
 /* মোবাইলে টিমের কার্ড ছোট (৩ জন এক সারিতে) — ট্যাপ করলে পুরো তথ্য নিচ থেকে উঠে আসে */
+const tsCfg = { always: true,
+  show: function () { const s = document.getElementById("teamSheet"); if (s) { s.classList.add("open"); document.body.classList.add("tsLock"); } },
+  hide: function () { const s = document.getElementById("teamSheet"); if (s) { s.classList.remove("open"); document.body.classList.remove("tsLock"); } } };
 function closeTeamSheet() {
   const sh = document.getElementById("teamSheet");
-  if (sh) { sh.classList.remove("open"); document.body.classList.remove("tsLock"); }
+  if (sh) BNBSheet.close(sh, tsCfg);
 }
 function openTeamSheet(id) {
   const m = (landingData.team || []).find(x => String(x.id) === String(id));
@@ -1013,8 +1288,7 @@ function openTeamSheet(id) {
     wrap.classList.remove("placeholderMode");
     loadImageWithFallback(wrap.querySelector("img"), m.photo, wrap);
   }
-  sh.classList.add("open");
-  document.body.classList.add("tsLock");
+  BNBSheet.open(sh, Object.assign({ sheet: sh.querySelector(".tsPanel") }, tsCfg));
 }
 document.addEventListener("click", e => {
   const card = e.target.closest ? e.target.closest("#teamRow .tcCard") : null;
@@ -1082,7 +1356,7 @@ function faqItemTemplate(f) {
       '<button type="button" class="faqRemoveBtn" data-faq-id="' + escAttr(f.id) + '" title="প্রশ্ন মুছুন"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>' +
       '<div class="faqQ editable-field" data-faq-id="' + escAttr(f.id) + '" data-field="q" contenteditable="false"></div>' +
       '<span class="faqToggle"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span>' +
-      '<div class="faqA editable-field" data-faq-id="' + escAttr(f.id) + '" data-field="a" contenteditable="false"></div>' +
+      '<div class="faqAWrap"><div class="faqA editable-field" data-faq-id="' + escAttr(f.id) + '" data-field="a" contenteditable="false"></div></div>' +
     '</div>'
   );
 }
@@ -1663,7 +1937,7 @@ function renderNoticeBar() {
    সংরক্ষিত তালিকা + ডিফল্ট মিলিয়ে চূড়ান্ত ক্রম বানানো হয় (নতুন কিছু যোগ হলে নিজে থেকে শেষে আসে)।
    ============================================================ */
 const NAV_ROUTE_DEFAULTS = ["process", "blood-group", "donations", "news", "hospitals"];
-const HOME_SECTION_DEFAULTS = ["stats", "heroDonor", "gallery", "about", "features", "team", "faq", "partners", "cta", "sponsors"];
+const HOME_SECTION_DEFAULTS = ["map", "stats", "heroDonor", "gallery", "records", "about", "features", "team", "faq", "partners", "cta", "sponsors"];
 function mergeOrder(saved, defaults) {
   const out = [], seen = {};
   toArrayField(saved).forEach(it => {
@@ -1672,7 +1946,18 @@ function mergeOrder(saved, defaults) {
     seen[key] = true;
     out.push({ key: key, visible: !(it && typeof it === "object" && it.visible === false) });
   });
-  defaults.forEach(k => { if (!seen[k]) out.push({ key: k, visible: true }); });
+  /* নতুন যোগ হওয়া সেকশন (যেমন "records") সংরক্ষিত ক্রমে না থাকলে শেষে না গিয়ে
+     ডিফল্ট ক্রমের ঠিক আগের সেকশনের পরেই বসে */
+  defaults.forEach((k, di) => {
+    if (seen[k]) return;
+    let at = out.length ? 0 : 0;
+    for (let j = di - 1; j >= 0; j--) {
+      const p = out.findIndex(x => x.key === defaults[j]);
+      if (p !== -1) { at = p + 1; break; }
+    }
+    out.splice(at, 0, { key: k, visible: true });
+    seen[k] = true;
+  });
   return out;
 }
 let lastNavOrderSig = "", lastHomeOrderSig = "";
@@ -1848,6 +2133,7 @@ document.addEventListener("click", e => {          // admin is typing inside the
 function renderLanding() {
   normalizeLandingData();
   renderNoticeBar();
+  if (window.refreshStatCards) window.refreshStatCards();
 
   document.querySelectorAll(".editable-field[data-key]").forEach(el => {
     if (document.activeElement === el) return; // don't clobber what the admin is typing
@@ -1879,6 +2165,7 @@ function renderLanding() {
   renderSponsorsSection();
   renderDonationGallery();
   renderRecordsGrid();
+  renderRecordsHome();
   renderNewsSection();
   renderNewsDetail();
   renderHeroDonorSection();
@@ -1955,7 +2242,7 @@ renderLanding();
     let paused = false;
 
     function tick() {
-      if (paused || row.classList.contains("isStack")) return; // mobile stack carousel drives itself
+      if (paused || document.documentElement.classList.contains("sheetLock") || row.classList.contains("isStack") || row.classList.contains("isFlow")) return; // mobile stack / desktop 3D carousel drive themselves
       const maxScroll = row.scrollWidth - row.clientWidth;
       if (maxScroll <= 4) return; // nothing to scroll
       if (row.scrollLeft >= maxScroll - 4) {
@@ -2058,7 +2345,7 @@ renderLanding();
     const rect = canvas.getBoundingClientRect();
     W = Math.max(1, Math.round(rect.width));
     H = Math.max(1, Math.round(rect.height)) || 70;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2088,12 +2375,13 @@ renderLanding();
     // the sweeping cursor dot itself
     const dotY = nextBuf[headIdx] !== undefined ? nextBuf[headIdx] : H / 2;
     ctx.beginPath();
+    ctx.fillStyle = "rgba(158,27,50,0.28)";
+    ctx.arc(headIdx, dotY, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
     ctx.fillStyle = crimson;
-    ctx.shadowColor = "rgba(158,27,50,0.85)";
-    ctx.shadowBlur = 8;
     ctx.arc(headIdx, dotY, 4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowBlur = 0;
   }
 
   function frame(ts) {
@@ -2112,12 +2400,20 @@ renderLanding();
       for (let x = 0; x <= headIdx; x++) displayBuf[x] = nextBuf[x];
     }
     render();
-    requestAnimationFrame(frame);
+    if (visible && !document.hidden && !document.documentElement.classList.contains("sheetLock")) requestAnimationFrame(frame); else running = false;
   }
 
+  /* স্ক্রিনের বাইরে বা ট্যাব লুকানো থাকলে হার্টবিট আঁকা বন্ধ — ব্যাটারি ও স্মুদনেস বাঁচে */
+  let visible = true, running = false;
+  function startLoop() { if (running) return; running = true; lastTs = null; requestAnimationFrame(frame); }
   sizeCanvas();
   window.addEventListener("resize", sizeCanvas);
-  requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) startLoop(); });
+  window.addEventListener("bnbsheetunlock", () => { if (!document.hidden && visible) startLoop(); });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) startLoop(); }).observe(canvas);
+  }
+  startLoop();
 })();
 
 /* ============================================================
@@ -2466,6 +2762,7 @@ renderLanding();
   const waBtn = document.getElementById("callingCardWaBtn");
   const msgBtn = document.getElementById("callingCardMsgBtn");
   if (!overlay) return;
+  const ccCfg = { show: function () { overlay.classList.add("show"); }, hide: function () { overlay.classList.remove("show"); } };
 
   function openCallingCard(chip) {
     const name = chip.getAttribute("data-cc-name") || "";
@@ -2486,9 +2783,9 @@ renderLanding();
     msgBtn.setAttribute("href", messenger || "#");
     msgBtn.classList.toggle("callingCardActionDisabled", !messenger);
 
-    overlay.classList.add("show");
+    BNBSheet.open(overlay, ccCfg);
   }
-  function closeCallingCard() { overlay.classList.remove("show"); }
+  function closeCallingCard() { BNBSheet.close(overlay, ccCfg); }
 
   /* Every calling-card trigger — the 3 header phone chips AND the 3
      items inside the floating call button's menu — share the same
@@ -2536,8 +2833,8 @@ document.getElementById("footerYear").textContent = new Date().getFullYear();
     if (nav && nav.classList.contains("navOpen") && navToggle) navToggle.click();
   }
   let openedAt = 0;
-  function openForm() { overlay.style.display = "flex"; openedAt = Date.now(); openNav(); }
-  function closeForm() { overlay.style.display = "none"; }
+  function openForm() { BNBSheet.open(overlay, { grab: true }); openedAt = Date.now(); openNav(); }
+  function closeForm() { BNBSheet.close(overlay); }
 
   triggers.forEach(btn => {
     btn.addEventListener("click", e => {
@@ -2552,14 +2849,14 @@ document.getElementById("footerYear").textContent = new Date().getFullYear();
   if (callAltBtn && callOverlay) {
     callAltBtn.addEventListener("click", () => {
       closeForm();
-      callOverlay.style.display = "flex";
+      BNBSheet.open(callOverlay, { grab: true });
     });
   }
   if (callOverlay) {
-    callOverlay.addEventListener("click", e => { if (e.target === callOverlay) callOverlay.style.display = "none"; });
+    callOverlay.addEventListener("click", e => { if (e.target === callOverlay) BNBSheet.close(callOverlay); });
   }
   if (closeCallOverlayBtn && callOverlay) {
-    closeCallOverlayBtn.addEventListener("click", () => { callOverlay.style.display = "none"; });
+    closeCallOverlayBtn.addEventListener("click", () => { BNBSheet.close(callOverlay); });
   }
 
   form.addEventListener("submit", function (e) {
@@ -2634,6 +2931,18 @@ document.getElementById("footerYear").textContent = new Date().getFullYear();
 })();
 
 
+/* হিরোর "নিচে স্ক্রল করুন" বাটন — চাপলে হিরোর ঠিক নিচের অংশে মসৃণভাবে নামে */
+(function initHeroScrollCue() {
+  const cue = document.getElementById("heroScrollCue");
+  const hero = document.getElementById("top");
+  if (!cue || !hero) return;
+  cue.addEventListener("click", () => {
+    const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--navH"), 10) || 66;
+    const y = hero.getBoundingClientRect().bottom + window.pageYOffset - navH - 6;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  });
+})();
+
 /* ============================================================
    "জরুরি রক্তের অনুরোধ" — EMERGENCY BLOOD REQUEST MODAL
    Submits straight to Firebase under emergencyRequests/{id} so the
@@ -2649,13 +2958,15 @@ document.getElementById("footerYear").textContent = new Date().getFullYear();
   const cancelBtn = document.getElementById("emergencyRequestCancelBtn");
   const form = document.getElementById("emergencyRequestForm");
   const submitBtn = document.getElementById("emergencyRequestSubmitBtn");
-  if (!trigger || !overlay || !form) return;
+  if (!overlay || !form) return;
 
   let openedAt = 0;
-  function openForm() { overlay.style.display = "flex"; openedAt = Date.now(); }
-  function closeForm() { overlay.style.display = "none"; }
+  function openForm() { BNBSheet.open(overlay, { grab: true }); openedAt = Date.now(); }
+  function closeForm() { BNBSheet.close(overlay); }
 
-  trigger.addEventListener("click", e => { e.preventDefault(); openForm(); });
+  // হিরো বাটন সরানো হয়েছে — ফর্ম এখন নিচের নেভিগেশনের মাঝের বাটন (window.BNBOpenEmergencyForm) থেকে খোলে
+  window.BNBOpenEmergencyForm = openForm;
+  if (trigger) trigger.addEventListener("click", e => { e.preventDefault(); openForm(); });
   overlay.addEventListener("click", e => { if (e.target === overlay) closeForm(); });
   if (closeBtn) closeBtn.addEventListener("click", closeForm);
   if (cancelBtn) cancelBtn.addEventListener("click", closeForm);
@@ -2768,52 +3079,110 @@ const BLOOD_GROUP_ID_MAP = {
   "AB+": "bgABPos", "AB-": "bgABNeg",
   "O+": "bgOPos", "O-": "bgONeg"
 };
+/* ============================================================
+   STATS কার্ড — অনেকগুলো কার্ড তৈরি আছে; এডমিন থেকে সর্বোচ্চ ৪টি চালু রাখা যায়
+   (landingPage/statsActive = ["donors", "donations", ...] — তালিকার ক্রমেই দেখায়)।
+   ডেটা আসে siteStats সারাংশ (donorCount, totalDonations, bloodGroups, lastDonateDates),
+   ভিজিটর কাউন্টার ও landingData (হাসপাতাল, টিম, পার্টনার) থেকে — নতুন কোনো ট্র্যাকিং লাগে না।
+   ============================================================ */
+const STAT_MAX_ACTIVE = 4;
+const STAT_DEFAULT_ACTIVE = ["donors", "donations", "last28", "visitors"];
+const STAT_DEFS = {
+  donors:    { id: "statDonors",    bn: "মোট রক্তদাতা",              en: "Total Donors",            accent: "var(--crimson)", val: c => c.donorCount },
+  donations: { id: "statDonations", bn: "মোট রক্তদান",               en: "Total Donations",         accent: "var(--sage)",    val: c => c.totalDonations },
+  last28:    { id: "statLast28",    bn: "গত ২৮ দিনে রক্তদান",        en: "Last 28 Days Donations",  accent: "var(--amber)",   val: c => c.days(28) },
+  last7:     { id: "statLast7",     bn: "গত ৭ দিনে রক্তদান",         en: "Last 7 Days Donations",   accent: "var(--amber)",   val: c => c.days(7) },
+  thisMonth: { id: "statThisMonth", bn: "এই মাসে রক্তদান",           en: "Donations This Month",    accent: "var(--sage)",    val: c => c.month() },
+  ready:     { id: "statReady",     bn: "রক্তদানে প্রস্তুত দাতা",     en: "Donors Ready to Give",    accent: "var(--crimson)", val: c => Math.max(0, c.donorCount - c.days(90)) },
+  lives:     { id: "statLives",     bn: "সম্ভাব্য জীবনের উপকার",      en: "Lives Potentially Helped", accent: "var(--crimson)", val: c => c.totalDonations * 3 },
+  topGroup:  { id: "statTopGroup",  bn: "সবচেয়ে বেশি দাতার গ্রুপ",    en: "Most Common Blood Group", accent: "var(--sage)",    val: c => c.topGroup() },
+  hospitals: { id: "statHospitals", bn: "সহযোগী হাসপাতাল",           en: "Partner Hospitals",       accent: "var(--amber)",   val: () => (landingData.hospitals || []).filter(Boolean).length },
+  team:      { id: "statTeam",      bn: "টিম সদস্য",                 en: "Team Members",            accent: "var(--crimson)", val: () => (landingData.team || []).filter(Boolean).length },
+  partners:  { id: "statPartners",  bn: "সহযোগী প্রতিষ্ঠান",          en: "Partner Organizations",   accent: "var(--sage)",    val: () => (landingData.partners || []).filter(Boolean).length },
+  visitors:  { id: "statVisitors",  bn: "মোট ভিজিটর",                en: "Total Visitors",          accent: "#cfe0d6",        val: () => latestVisitorCount }
+};
+let statsAggLast = {};
+
+function activeStatKeys() {
+  const seen = {}, out = [];
+  toArrayField(landingData.statsActive).forEach(k => {
+    k = String(k);
+    if (STAT_DEFS[k] && !seen[k]) { seen[k] = true; out.push(k); }
+  });
+  const keys = out.slice(0, STAT_MAX_ACTIVE);
+  return keys.length ? keys : STAT_DEFAULT_ACTIVE.slice();
+}
+function statContext(agg) {
+  const map = (agg.lastDonateDates && typeof agg.lastDonateDates === "object") ? agg.lastDonateDates : {};
+  /* দিন গণনা বাংলাদেশ সময়ে (UTC+6) — ভিজিটর যে দেশ/টাইমজোনেই থাকুক, সবাই একই সংখ্যা দেখে */
+  const bdp = bdDateKey().split("-");
+  const now = new Date(+bdp[0], +bdp[1] - 1, +bdp[2], 23, 59, 59);
+  const parse = raw => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+    const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(raw);
+    return isNaN(d.getTime()) ? null : d;
+  };
+  const sum = test => {
+    let n = 0;
+    Object.keys(map).forEach(raw => { const d = parse(raw); if (d && d <= now && test(d)) n += parseInt(map[raw], 10) || 0; });
+    return n;
+  };
+  const bg = agg.bloodGroups || {};
+  return {
+    donorCount: parseInt(agg.donorCount, 10) || 0,
+    totalDonations: parseInt(agg.totalDonations, 10) || 0,
+    days: n => { const cut = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (n - 1)); return sum(d => d >= cut); },
+    month: () => sum(d => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()),
+    topGroup: () => {
+      let best = "", max = 0;
+      Object.keys(BLOOD_GROUP_ID_MAP).forEach(g => { const n = parseInt(bg[g], 10) || 0; if (n > max) { max = n; best = g; } });
+      return best || "—";
+    }
+  };
+}
+function ensureStatCards() {
+  const grid = document.querySelector(".statsGrid");
+  if (!grid) return null;
+  const keys = activeStatKeys();
+  const sig = keys.join(",");
+  if (grid.getAttribute("data-sig") === sig) return grid;
+  grid.innerHTML = keys.map(k => {
+    const d = STAT_DEFS[k];
+    return '<div class="statCard" data-stat="' + k + '" style="--accent:' + d.accent + ';">' +
+      '<div class="statNumber" id="' + d.id + '">0</div>' +
+      '<div class="statLabelBn">' + d.bn + '</div>' +
+      '<div class="statLabelEn">' + d.en + '</div></div>';
+  }).join("");
+  grid.setAttribute("data-sig", sig);
+  return grid;
+}
+function renderStatValues() {
+  if (!ensureStatCards()) return;
+  const ctx = statContext(statsAggLast);
+  activeStatKeys().forEach(k => {
+    const d = STAT_DEFS[k], el = document.getElementById(d.id);
+    if (!el) return;
+    const v = d.val(ctx);
+    if (typeof v === "number") animateNumber(el, v); else el.textContent = v;
+  });
+}
+function updateVisitorStat() {
+  const el = document.getElementById("statVisitors");
+  if (el) animateNumber(el, latestVisitorCount);
+}
+window.refreshStatCards = function () { ensureStatCards(); if (statsAnimated) renderStatValues(); };
+
 function computeAndRenderStats(agg) {
   // agg = siteStats summary written by list.html:
   // { donorCount, totalDonations, bloodGroups:{"A+":n,...}, lastDonateDates:{"YYYY-MM-DD":n} }
   agg = (agg && typeof agg === "object" && !Array.isArray(agg)) ? agg : {};
-  const totalDonors = parseInt(agg.donorCount, 10) || 0;
-  const totalDonations = parseInt(agg.totalDonations, 10) || 0;
+  statsAggLast = agg;
+  renderStatValues();
 
-  animateNumber(document.getElementById("statDonors"), totalDonors);
-  animateNumber(document.getElementById("statDonations"), totalDonations);
-  computeLast28DaysDonations(agg.lastDonateDates);
-
-  const bgCounts = {};
-  Object.keys(BLOOD_GROUP_ID_MAP).forEach(g => { bgCounts[g] = parseInt((agg.bloodGroups || {})[g], 10) || 0; });
   Object.keys(BLOOD_GROUP_ID_MAP).forEach(g => {
     const el = document.getElementById(BLOOD_GROUP_ID_MAP[g]);
-    if (el) animateNumber(el, bgCounts[g]);
+    if (el) animateNumber(el, parseInt((agg.bloodGroups || {})[g], 10) || 0);
   });
-}
-
-/* Counts donors whose most recent donation (lastDonateDate) falls
-   within the last 28 days (inclusive of today) — the SAME donors[]
-   data and the SAME lastDonateDate field that the "Donation
-   Statement" PDF in the donor-management app (list.html) filters by,
-   so the two numbers always agree.
-
-   This used to read a separate landingPage/donationRecords
-   "certificate" list instead. That list only gets an entry when a
-   donation is logged through one specific quick-add flow in
-   list.html (the donor-profile "add new record" button); donations
-   added via CSV import or the plain donor-edit form's donation
-   history never got pushed there, so this counter silently
-   undercounted (e.g. showing 1) while the PDF statement — which
-   reads every donor's real lastDonateDate — correctly showed 9. */
-function computeLast28DaysDonations(dateCounts) {
-  const map = (dateCounts && typeof dateCounts === "object") ? dateCounts : {};
-  const now = new Date();
-  const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 27);
-  let count = 0;
-  Object.keys(map).forEach(rawDate => {
-    const dm = /^(\d{4})-(\d{2})-(\d{2})/.exec(rawDate);
-    const dt = dm ? new Date(+dm[1], +dm[2] - 1, +dm[3]) : new Date(rawDate);
-    if (isNaN(dt.getTime())) return;
-    if (dt >= cutoff && dt <= now) count += parseInt(map[rawDate], 10) || 0;
-  });
-  const el = document.getElementById("statLast28");
-  if (el) animateNumber(el, count);
 }
 
 /* ============================================================
@@ -2846,7 +3215,7 @@ const statsObserver = new IntersectionObserver(entries => {
     if (entry.isIntersecting && !statsAnimated) {
       statsAnimated = true;
       computeAndRenderStats(readCache(CACHE_DONORS_KEY, {}));
-      animateNumber(document.getElementById("statVisitors"), latestVisitorCount);
+      updateVisitorStat();
       statsObserver.unobserve(entry.target);
     }
   });
@@ -2859,7 +3228,21 @@ document.addEventListener("click", e => {
   const faqQ = e.target.closest(".faqQ");
   if (faqQ) {
     const item = faqQ.closest(".faqItem");
-    if (item) item.classList.toggle("collapsed");
+    if (!item) return;
+    const opening = item.classList.contains("collapsed");
+    item.classList.toggle("collapsed");
+    faqQ.setAttribute("aria-expanded", opening ? "true" : "false");
+    /* মোবাইলে একসাথে একটি উত্তরই খোলা থাকে (এডমিন এডিট মোডে নয়) */
+    if (opening && window.matchMedia && window.matchMedia("(max-width: 640px)").matches && !document.body.classList.contains("adminMode")) {
+      const list = item.parentElement;
+      if (list) list.querySelectorAll(".faqItem:not(.collapsed)").forEach(o => { if (o !== item) o.classList.add("collapsed"); });
+      /* উপরের আইটেম বন্ধ হলে লেআউট সরে যায় — খোলা প্রশ্নটি যেন স্ক্রিনের উপরে হারিয়ে না যায় */
+      requestAnimationFrame(() => {
+        const top = item.getBoundingClientRect().top;
+        const barH = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navH")) || 70) + 8;
+        if (top < barH) window.scrollBy({ top: top - barH, behavior: "smooth" });
+      });
+    }
   }
 });
 
@@ -2880,60 +3263,8 @@ document.addEventListener("click", e => {
   const manageCloseBtn = document.getElementById("donationManageCloseBtn");
   if (!searchInput || !searchBtn || !resultOverlay) return;
 
-  /* ---- মোবাইলে বটম-শিট: রেকর্ড কার্ড নিচ থেকে উপরে উঠে আসে (CSS animation);
-     বন্ধ করলে বা নিচের দিকে টেনে (swipe down) ছাড়লে নিচে নেমে যায় ---- */
-  const sheetMQ = window.matchMedia ? window.matchMedia("(max-width: 559px)") : { matches: false };
-  let sheetClosing = false;
-  function resetSheetStyles() {
-    if (resultModal) { resultModal.style.transition = ""; resultModal.style.transform = ""; }
-    resultOverlay.style.transition = "";
-    resultOverlay.style.backgroundColor = "";
-    sheetClosing = false;
-  }
-  function closeResultSheet() {
-    if (resultOverlay.style.display !== "flex" || sheetClosing) return;
-    if (!sheetMQ.matches || !resultModal) { resultOverlay.style.display = "none"; return; }
-    sheetClosing = true;
-    resultModal.style.transition = "transform .26s cubic-bezier(.4,0,1,1)";
-    resultModal.style.transform = "translateY(110%)";
-    resultOverlay.style.transition = "background-color .26s ease";
-    resultOverlay.style.backgroundColor = "rgba(33,22,19,0)";
-    setTimeout(() => { resultOverlay.style.display = "none"; resetSheetStyles(); }, 270);
-  }
-  if (resultModal) {
-    let startY = 0, dragY = 0, startT = 0, armed = false, dragging = false;
-    resultModal.addEventListener("touchstart", e => {
-      if (!sheetMQ.matches || sheetClosing || e.touches.length !== 1) return;
-      startY = e.touches[0].clientY; dragY = 0; startT = Date.now(); armed = true; dragging = false;
-    }, { passive: true });
-    resultModal.addEventListener("touchmove", e => {
-      if (!armed) return;
-      const d = e.touches[0].clientY - startY;
-      if (!dragging) {
-        if (d > 8 && resultModal.scrollTop <= 0) { dragging = true; resultModal.style.transition = "none"; }
-        else { if (d < -8) armed = false; return; }
-      }
-      dragY = Math.max(0, d);
-      resultModal.style.transform = "translateY(" + dragY + "px)";
-      resultOverlay.style.backgroundColor = "rgba(33,22,19," + (0.55 * (1 - Math.min(1, dragY / 420))).toFixed(3) + ")";
-      if (e.cancelable) e.preventDefault();
-    }, { passive: false });
-    const endDrag = () => {
-      if (!armed) return;
-      armed = false;
-      if (!dragging) return;
-      dragging = false;
-      const velocity = dragY / Math.max(1, Date.now() - startT);
-      if (dragY > 110 || velocity > 0.6) { closeResultSheet(); return; }
-      resultModal.style.transition = "transform .25s cubic-bezier(.22,1,.36,1)";
-      resultModal.style.transform = "";
-      resultOverlay.style.transition = "background-color .25s ease";
-      resultOverlay.style.backgroundColor = "";
-      setTimeout(() => { resultModal.style.transition = ""; resultOverlay.style.transition = ""; }, 260);
-    };
-    resultModal.addEventListener("touchend", endDrag, { passive: true });
-    resultModal.addEventListener("touchcancel", endDrag, { passive: true });
-  }
+  /* ---- মোবাইলে বটম-শিট: শেয়ার্ড BNBSheet ইঞ্জিন (নিচ থেকে স্লাইড + টেনে নামালে বন্ধ) ---- */
+  function closeResultSheet() { BNBSheet.close(resultOverlay); }
 
   let currentDonationRecord = null; // last successfully found record, for the JPEG filename
   const cardActions = document.getElementById("donationResultActions");
@@ -3302,8 +3633,7 @@ document.addEventListener("click", e => {
       bar.innerHTML = '<i class="fa-solid fa-droplet" aria-hidden="true"></i>রক্ত দিন • জীবন বাঁচান<i class="fa-solid fa-droplet" aria-hidden="true"></i>';
       resultContent.appendChild(bar);
     }
-    if (resultOverlay.style.display !== "flex") resetSheetStyles();
-    resultOverlay.style.display = "flex";
+    BNBSheet.open(resultOverlay);
     if (cardActions) cardActions.hidden = !found;
     fitDonationCard();
     if (found && navigator.share) { const warm = prepareCardFile(found); if (warm) warm.catch(() => {}); } // ready before the tap (share needs a fresh tap)
@@ -4142,10 +4472,10 @@ document.addEventListener("click", e => {
 
   if (manageBtn && manageOverlay) {
     manageBtn.addEventListener("click", () => {
-      renderDonationManageList();
-      manageOverlay.style.display = "flex";
+      if (typeof renderDonationManageList === "function") renderDonationManageList();
+      BNBSheet.open(manageOverlay, { grab: true });
     });
-    if (manageCloseBtn) manageCloseBtn.addEventListener("click", () => { manageOverlay.style.display = "none"; });
+    if (manageCloseBtn) manageCloseBtn.addEventListener("click", () => { BNBSheet.close(manageOverlay); });
   }
 
   /* ---- auto-open donation card (.donationResultModal) when the page is
@@ -4181,7 +4511,7 @@ document.addEventListener("click", e => {
    - siteStats/live/{sessionId}  : এখন যারা সাইটে আছে (ট্যাব বন্ধ হলে নিজে মুছে যায়)
    - siteStats/totalViews        : মোট ভিউ
    - siteStats/daily/{YYYY-MM-DD}: প্রতিদিনের ভিউ (বাংলাদেশ সময়, গ্রাফের জন্য)
-   একই ট্যাবে রিলোড করলে ভিউ বাড়ে না — নতুন ট্যাব/সেশনে একবার গোনা হয়।
+   ১টি ডিভাইস/ব্রাউজার = ১টি ভিউ (রিফ্রেশ বা নতুন ট্যাবে বাড়ে না)।
    ============================================================ */
 function bdDateKey(ts) {
   return new Date((ts || Date.now()) + 6 * 3600 * 1000).toISOString().slice(0, 10);
@@ -4194,13 +4524,34 @@ function trackLiveAndViews() {
     if (!sid) { sid = genId(); sessionStorage.setItem("bnb_live_sid", sid); }
   } catch (err) { sid = genId(); }
 
-  try {
-    if (!sessionStorage.getItem("bnb_view_counted")) {
-      sessionStorage.setItem("bnb_view_counted", "1");
-      db.ref("siteStats/totalViews").transaction(c => (c || 0) + 1);
-      db.ref("siteStats/daily/" + bdDateKey()).transaction(c => (c || 0) + 1);
-    }
-  } catch (err) { /* ignore */ }
+  /* ১টি ডিভাইস/ব্রাউজার = ১টি ভিউ (সারাজীবনে একবার)।
+     রিফ্রেশ, নতুন ট্যাব, ব্রাউজার বন্ধ-খোলা — কিছুতেই আর বাড়ে না। চিহ্নটি localStorage + কুকি দুই জায়গায়
+     রাখা হয় (একটি মুছে গেলেও অন্যটি থেকে বোঝা যায়)। সার্ভারে লেখা সফল হলে তবেই স্থায়ী চিহ্ন বসে;
+     লেখা চলাকালীন রিফ্রেশ করলেও দ্বিতীয়বার গোনা হয় না (sessionStorage "pending" চিহ্ন)। */
+  (function countOneViewPerDevice() {
+    const KEY = "bnb_view_device_v2";
+    const hasMark = () => {
+      let a = false, b = false;
+      try { a = localStorage.getItem(KEY) === "1"; } catch (err) { /* ignore */ }
+      try { b = document.cookie.split("; ").indexOf(KEY + "=1") !== -1; } catch (err) { /* ignore */ }
+      return a || b;
+    };
+    const setMark = () => {
+      try { localStorage.setItem(KEY, "1"); } catch (err) { /* ignore */ }
+      try { document.cookie = KEY + "=1; max-age=" + (60 * 60 * 24 * 365 * 10) + "; path=/; SameSite=Lax"; } catch (err) { /* ignore */ }
+    };
+    try {
+      if (hasMark()) { setMark(); return; }                         // এই ডিভাইস আগেই গোনা হয়েছে
+      if (sessionStorage.getItem("bnb_view_pending")) return;       // এই ট্যাবে গণনা চলছে
+      sessionStorage.setItem("bnb_view_pending", "1");
+    } catch (err) { /* sessionStorage না থাকলে সরাসরি এগোয় */ }
+    const dayKey = bdDateKey();
+    db.ref("siteStats/totalViews").transaction(c => (c || 0) + 1, (err, committed) => {
+      if (err || !committed) { try { sessionStorage.removeItem("bnb_view_pending"); } catch (e) { /* ignore */ } return; }
+      setMark();
+      db.ref("siteStats/daily/" + dayKey).transaction(c => (c || 0) + 1);
+    });
+  })();
 
   const liveRef = db.ref("siteStats/live/" + sid);
   const stamp = firebase.database.ServerValue.TIMESTAMP;
@@ -4255,19 +4606,21 @@ function loadScript(src) {
 
   if (nav && moreBtn && sheet && overlay) {
     const focusables = () => Array.prototype.slice.call(sheet.querySelectorAll("a[href], button"));
+    const bnCfg = { sheet: sheet, always: true,
+      show: function () { sheet.hidden = false; overlay.hidden = false; },
+      hide: function () { sheet.hidden = true; overlay.hidden = true; } };
     function setSheet(open) {
-      sheet.hidden = !open;
-      overlay.hidden = !open;
       moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
       document.body.classList.toggle("bnSheetOpen", open);
-      if (open) { const f = focusables()[0]; if (f) f.focus(); }
+      if (open) { BNBSheet.open(overlay, bnCfg); const f = focusables()[0]; if (f) f.focus({ preventScroll: true }); }
+      else BNBSheet.close(overlay, bnCfg);
     }
-    moreBtn.addEventListener("click", () => setSheet(sheet.hidden));
+    moreBtn.addEventListener("click", () => setSheet(!BNBSheet.isOpen(overlay)));
     overlay.addEventListener("click", () => setSheet(false));
     sheet.addEventListener("click", e => { if (e.target.closest("a[href], button")) setSheet(false); });
     document.addEventListener("keydown", e => {
       if (sheet.hidden) return;
-      if (e.key === "Escape") { setSheet(false); moreBtn.focus(); return; }
+      if (e.key === "Escape") { moreBtn.setAttribute("aria-expanded", "false"); document.body.classList.remove("bnSheetOpen"); moreBtn.focus({ preventScroll: true }); return; }
       if (e.key === "Tab") {                       // keep keyboard focus inside the open sheet
         const f = focusables(); if (!f.length) return;
         const first = f[0], last = f[f.length - 1];
@@ -4275,7 +4628,7 @@ function loadScript(src) {
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
-    window.addEventListener("resize", () => { if (window.innerWidth > 760 && !sheet.hidden) setSheet(false); });
+    window.addEventListener("resize", () => { if (window.innerWidth > 760 && !sheet.hidden) { BNBSheet.close(overlay, bnCfg); moreBtn.setAttribute("aria-expanded", "false"); document.body.classList.remove("bnSheetOpen"); } });
 
     // the "More" tab lights up when the open page is one of the pages inside the sheet
     const syncMore = () => moreBtn.classList.toggle("navLinkActive", !!sheet.querySelector(".navLinkActive"));
@@ -4290,6 +4643,7 @@ function loadScript(src) {
 
   if (reqBtn) {      // centre button = the same "emergency request" form as the hero button
     reqBtn.addEventListener("click", () => {
+      if (typeof window.BNBOpenEmergencyForm === "function") { window.BNBOpenEmergencyForm(); return; }
       const t = document.getElementById("heroEmergencyBtn");
       if (t) t.click();
     });
@@ -4344,11 +4698,9 @@ function initFirebase() {
     newsLikesRef = db.ref("newsLikes");
     firebaseAvailable = true;
 
-    if (isCacheFresh(CACHE_DONORS_KEY)) {
-      console.log("Donors: using cached copy, skipping download");
-    } else {
-      fetchDonorsOnce();
-    }
+    /* ডোনার/রক্তদানের সংখ্যা: siteStats-এর চারটি ছোট সারাংশ-নোডে লাইভ লিসেনার — একই সংখ্যা ওয়েবসাইট ও অ্যাডমিন
+       দুই জায়গাতেই দেখায়, আর কোনো পরিবর্তন সঙ্গে সঙ্গে চলে আসে (আগে ১০ মিনিট পর্যন্ত পুরনো থাকত)। */
+    startLiveStats();
 
     if (isCacheFresh(CACHE_APPCONFIG_KEY)) {
       console.log("AppConfig: using cached copy, skipping download");
@@ -4402,7 +4754,7 @@ function initFirebase() {
     visitorRef.on("value", snapshot => {
       latestVisitorCount = snapshot.val() || 0;
       writeCache(CACHE_VISITOR_KEY, latestVisitorCount);
-      if (statsAnimated) animateNumber(document.getElementById("statVisitors"), latestVisitorCount);
+      if (statsAnimated) updateVisitorStat();
     });
 
     /* News likes — small dataset, so a live listener stays cheap and
@@ -4426,6 +4778,23 @@ function initFirebase() {
 /* One-time fetches (used both by the TTL-gated calls above and to
    force a fresh copy — e.g. right before an admin starts editing,
    so they never overwrite someone else's newer change). */
+let liveStatsAgg = Object.assign({ donorCount: 0, totalDonations: 0, bloodGroups: {}, lastDonateDates: {} }, readCache(CACHE_DONORS_KEY, {}));
+let liveStatsTimer = null;
+function startLiveStats() {
+  if (!firebaseAvailable || !db) return;
+  ["donorCount", "totalDonations", "bloodGroups", "lastDonateDates"].forEach(k => {
+    db.ref("siteStats/" + k).on("value", snap => {
+      const v = snap.val();
+      liveStatsAgg[k] = (k === "bloodGroups" || k === "lastDonateDates") ? (v || {}) : (v || 0);
+      clearTimeout(liveStatsTimer);
+      liveStatsTimer = setTimeout(() => {            // চারটি নোড একসাথে আসলে একবারই রেন্ডার
+        writeCache(CACHE_DONORS_KEY, liveStatsAgg);
+        markFetchedNow(CACHE_DONORS_KEY);
+        if (statsAnimated) computeAndRenderStats(liveStatsAgg);
+      }, 120);
+    }, err => console.log("Live stats read failed:", err));
+  });
+}
 function fetchDonorsOnce() {
   // Public visitors may NOT read /donors (names, phones, addresses). They read
   // only the small aggregate numbers under /siteStats (public-read in the rules).
@@ -4499,6 +4868,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 document.addEventListener("bnb:langchange", function () {
   [
     typeof renderRecordsGrid === "function" && renderRecordsGrid,
+    typeof renderRecordsHome === "function" && renderRecordsHome,
     typeof renderNewsSection === "function" && renderNewsSection,
     typeof renderNewsDetail === "function" && renderNewsDetail,
     window.refreshOpenDonationCard
@@ -4596,7 +4966,7 @@ document.addEventListener("bnb:langchange", function () {
   function restart() {
     stop();
     if (reduceMotion.matches || !mq.matches || getItems().length < 2) return;
-    timer = setInterval(() => { if (!paused && onScreen && !document.hidden) go(nextSide); }, AUTO_MS);
+    timer = setInterval(() => { if (!paused && onScreen && !document.hidden && !document.documentElement.classList.contains("sheetLock")) go(nextSide); }, AUTO_MS);
   }
 
   function enable() {
@@ -4678,6 +5048,231 @@ document.addEventListener("bnb:langchange", function () {
   sync();
 })();
 
+
+/* ============================================================
+   DESKTOP / TABLET ONLY (>640px) — "সাম্প্রতিক রক্তদান" 3D কভারফ্লো ক্যারুসেল
+   মাঝের ছবিটি বড় ও উজ্জ্বল, দুই পাশের ছবিগুলো পিছনে হেলে ছোট হয়ে থাকে।
+   নিজে নিজে ঘোরে (থামে হোভার/ফোকাসে), তীর-বাটন, ডট, কিবোর্ড ← →, সোয়াইপ বা
+   পাশের ছবিতে ক্লিক করলেও চলে। মোবাইলে (≤640px) আগের ডেক-ডিজাইনই থাকে।
+   ============================================================ */
+(function initDonationFlow() {
+  const grid = document.getElementById("donationGrid");
+  if (!grid || !window.matchMedia) return;
+  const mq = window.matchMedia("(min-width: 641px)");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const AUTO_MS = 4800;
+  let active = 0, lastActive = 0, offs = [];
+  let timer = null, hovering = false, onScreen = false, entered = false, io = null;
+  let bar = null, dotsBox = null;
+  let sx = 0, sy = 0, tracking = false, moved = false;
+
+  const getItems = () => Array.from(grid.querySelectorAll(":scope > .donationItem:not(.skel)"));
+
+  function pose(o) {
+    const a = Math.abs(o);
+    return {
+      tf: "translate3d(" + (o * 56) + "%,0," + (-a * 150) + "px) rotateY(" + (-o * 24) + "deg) scale(" + (a ? 0.94 : 1) + ")",
+      op: a === 0 ? 1 : a === 1 ? 0.92 : a === 2 ? 0.55 : 0,
+      br: a === 0 ? 1 : a === 1 ? 0.82 : 0.66,
+      z: 100 - a * 10
+    };
+  }
+
+  function layout() {
+    const items = getItems(), n = items.length;
+    if (!n) return;
+    if (active >= n) active = 0;
+    const half = Math.floor(n / 2);
+    // সবচেয়ে ছোট বৃত্তাকার দূরত্ব: শেষ ছবি → প্রথম ছবিতে গেলে shift হয় +১ (−(n−1) নয়), তাই অ্যানিমেশন ভাঙে না
+    const shift = (((active - lastActive + half) % n) + n) % n - half;
+    const next = [];
+    items.forEach((el, i) => {
+      const o = ((i - active + half) % n + n) % n - half;
+      next[i] = o;
+      const p = pose(o);
+      const prev = offs[i];
+      const wrapped = prev != null && o !== prev - shift;   // দূরের প্রান্ত থেকে অন্য প্রান্তে ঘুরে এল
+      if (wrapped) { el.style.transition = "none"; el.style.setProperty("--op", "0"); }
+      el.style.setProperty("--tf", p.tf);
+      el.style.setProperty("--br", String(p.br));
+      el.style.setProperty("--z", String(p.z));
+      if (wrapped) {
+        void el.offsetWidth;
+        el.style.transition = "";
+        requestAnimationFrame(() => el.style.setProperty("--op", String(p.op)));
+      } else {
+        el.style.setProperty("--op", String(p.op));
+      }
+      el.classList.toggle("isActive", o === 0);
+      el.style.pointerEvents = Math.abs(o) > 2 ? "none" : "";
+    });
+    offs = next;
+    lastActive = active;
+    if (dotsBox) dotsBox.querySelectorAll("button").forEach((b, i) => b.classList.toggle("act", i === active));
+  }
+
+  function setActive(i, user) {
+    const n = getItems().length;
+    if (!n) return;
+    active = ((i % n) + n) % n;
+    layout();
+    if (user) restart();
+  }
+
+  function ensureBar() {
+    if (bar) return bar;
+    bar = document.createElement("div");
+    bar.className = "donationFlowBar";
+    bar.innerHTML =
+      '<button type="button" class="donationFlowArrow" data-dir="-1" aria-label="আগের ছবি"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>' +
+      '<div class="donationFlowDots"></div>' +
+      '<button type="button" class="donationFlowArrow" data-dir="1" aria-label="পরের ছবি"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>';
+    dotsBox = bar.querySelector(".donationFlowDots");
+    grid.insertAdjacentElement("afterend", bar);
+    bar.addEventListener("click", e => {
+      const a = e.target.closest(".donationFlowArrow");
+      if (a) { setActive(active + parseInt(a.getAttribute("data-dir"), 10), true); return; }
+      const d = e.target.closest("button[data-i]");
+      if (d) setActive(parseInt(d.getAttribute("data-i"), 10), true);
+    });
+    bar.addEventListener("mouseenter", () => { hovering = true; });
+    bar.addEventListener("mouseleave", () => { hovering = false; });
+    return bar;
+  }
+
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function restart() {
+    stop();
+    if (!mq.matches || reduceMotion.matches || getItems().length < 2) return;
+    timer = setInterval(() => { if (!hovering && onScreen && !document.hidden && !document.documentElement.classList.contains("sheetLock")) setActive(active + 1, false); }, AUTO_MS);
+  }
+
+  function reveal() {
+    if (grid.classList.contains("inView")) return;
+    if (!entered) {
+      entered = true;
+      getItems().forEach((el, i) => { el.style.transitionDelay = (Math.abs(offs[i] || 0) * 90) + "ms"; });
+      requestAnimationFrame(() => grid.classList.add("inView"));
+      setTimeout(() => getItems().forEach(el => { el.style.transitionDelay = ""; }), 1800);
+    } else {
+      grid.classList.add("inView");
+    }
+  }
+
+  function watchScreen() {
+    if (io) return;
+    if (!("IntersectionObserver" in window)) { onScreen = true; reveal(); return; }
+    io = new IntersectionObserver(es => {
+      es.forEach(en => {
+        onScreen = en.isIntersecting;
+        if (onScreen) reveal();
+      });
+    }, { threshold: 0.25 });
+    io.observe(grid);
+  }
+
+  function enable() {
+    const items = getItems();
+    if (!items.length) return disable();
+    grid.classList.add("isFlow");
+    grid.setAttribute("tabindex", "0");
+    grid.setAttribute("role", "group");
+    grid.setAttribute("aria-roledescription", "carousel");
+    const b = ensureBar();
+    dotsBox.innerHTML = items.map((_, i) => '<button type="button" data-i="' + i + '" aria-label="' + (i + 1) + '"></button>').join("");
+    b.classList.toggle("on", items.length > 1);
+    offs = [];
+    lastActive = active = Math.min(active, items.length - 1);
+    layout();
+    if (entered) grid.classList.add("inView");
+    watchScreen();
+    restart();
+  }
+
+  function disable() {
+    stop();
+    grid.classList.remove("isFlow", "inView");
+    grid.removeAttribute("tabindex");
+    grid.removeAttribute("role");
+    grid.removeAttribute("aria-roledescription");
+    entered = false;
+    offs = [];
+    grid.querySelectorAll(":scope > .donationItem").forEach(el => {
+      el.classList.remove("isActive");
+      ["--tf", "--op", "--br", "--z"].forEach(v => el.style.removeProperty(v));
+      el.style.transition = ""; el.style.transitionDelay = ""; el.style.pointerEvents = "";
+    });
+    if (bar) bar.classList.remove("on");
+  }
+
+  function sync() { mq.matches ? enable() : disable(); }
+
+  // swipe + click on a side photo
+  grid.addEventListener("pointerdown", e => {
+    if (!grid.classList.contains("isFlow")) return;
+    tracking = true; moved = false; sx = e.clientX; sy = e.clientY;
+  });
+  grid.addEventListener("pointermove", e => {
+    if (tracking && Math.abs(e.clientX - sx) > 8) moved = true;
+  });
+  grid.addEventListener("pointerup", e => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) setActive(active + (dx < 0 ? 1 : -1), true);
+  });
+  grid.addEventListener("pointercancel", () => { tracking = false; });
+  grid.addEventListener("click", e => {
+    if (!grid.classList.contains("isFlow") || moved) return;
+    if (e.target.closest("button")) return;                         // এডমিনের ছবি বদলান/মোছার বাটন
+    const item = e.target.closest(".donationItem");
+    if (!item) return;
+    const idx = getItems().indexOf(item);
+    if (idx > -1 && idx !== active) setActive(idx, true);
+  });
+  grid.addEventListener("keydown", e => {
+    if (!grid.classList.contains("isFlow")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); setActive(active + 1, true); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); setActive(active - 1, true); }
+  });
+  grid.addEventListener("mouseenter", () => { hovering = true; });
+  grid.addEventListener("mouseleave", () => { hovering = false; });
+  grid.addEventListener("focusin", () => { hovering = true; });
+  grid.addEventListener("focusout", () => { hovering = false; });
+
+  // photos are re-rendered by renderDonationGallery() — re-apply when they change
+  if ("MutationObserver" in window) {
+    new MutationObserver(() => { if (mq.matches) enable(); }).observe(grid, { childList: true });
+  }
+  (mq.addEventListener ? mq.addEventListener("change", sync) : mq.addListener(sync));
+  (reduceMotion.addEventListener ? reduceMotion.addEventListener("change", restart) : reduceMotion.addListener(restart));
+  sync();
+})();
+
+
+/* স্ক্রিনের বাইরে থাকলে হিরো ও গ্যালারির অ্যানিমেশন থামিয়ে রাখে (CSS: .animPaused) */
+(function initAnimPause() {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => {
+    es.forEach(en => en.target.classList.toggle("animPaused", !en.isIntersecting));
+  }, { rootMargin: "80px 0px" });
+  ["top", "donationGrid"].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
+})();
+
+/* (পুরনো) হিরো সার্চ — ব্লাড গ্রুপের দ্রুত বাটন: গ্রুপ বসিয়ে খোঁজা চালায় */
+(function initHeroFinderChips() {
+  const box = document.getElementById("heroFinderChips");
+  if (!box) return;
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button[data-q]");
+    if (!b) return;
+    const inp = document.getElementById("donationSearchInput");
+    const btn = document.getElementById("donationSearchBtn");
+    if (!inp || !btn) return;
+    inp.value = b.getAttribute("data-q");
+    btn.click();
+  });
+})();
 
 /* একবারের পরিষ্কার-করা: আগে নোটিফিকেশনের জন্য নিবন্ধিত পুরনো Service Worker/সাবস্ক্রিপশন সরায়।
    (আগে index.html-এর inline script-এ ছিল; CSP-র জন্য এখানে আনা হয়েছে।) */

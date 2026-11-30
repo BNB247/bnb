@@ -33,7 +33,7 @@ SUFFIX = " | Blood Network Baraikhali"
 PAGES = {
     "process": {
         "folder": "how-it-works",
-        "title": "কীভাবে কাজ করে — রক্ত খুঁজুন বা রক্তদাতা হোন" + SUFFIX,
+        "title": "কীভাবে রক্ত খুঁজবেন বা রক্তদাতা হবেন — ধাপে ধাপে গাইড" + SUFFIX,
         "desc": "জরুরি প্রয়োজনে রক্ত খুঁজতে বা রক্তদাতা হতে কী করবেন, ধাপে ধাপে জানুন। Blood Network Baraikhali-এর সেবা সম্পূর্ণ বিনামূল্যে।",
         "desc_en": "Step by step: what to do to find blood in an emergency or to become a donor. Blood Network Baraikhali is completely free.",
         "h1": "কীভাবে কাজ করে",
@@ -51,7 +51,7 @@ PAGES = {
     },
     "donations": {
         "folder": "donations",
-        "title": "রক্তদান রেকর্ড — সকল রক্তদানের তালিকা" + SUFFIX,
+        "title": "রক্তদানের রেকর্ড ও তালিকা — বাড়ৈখালী" + SUFFIX,
         "desc": "Blood Network Baraikhali-এর মাধ্যমে হওয়া সকল রক্তদানের রেকর্ড। নাম, ID বা হাসপাতাল দিয়ে খুঁজুন ও রক্তের গ্রুপ অনুযায়ী ফিল্টার করুন।",
         "desc_en": "Records of all blood donations made through Blood Network Baraikhali. Search by name, ID or hospital and filter by blood group.",
         "h1": "সকল রক্তদান রেকর্ড",
@@ -60,7 +60,7 @@ PAGES = {
     },
     "news": {
         "folder": "news",
-        "title": "সংবাদ ও আপডেট" + SUFFIX,
+        "title": "রক্তদান সংবাদ ও আপডেট — বাড়ৈখালী" + SUFFIX,
         "desc": "Blood Network Baraikhali-এর সর্বশেষ সংবাদ, ঘোষণা ও রক্তদান কার্যক্রমের আপডেট।",
         "desc_en": "The latest news, announcements and blood donation updates from Blood Network Baraikhali.",
         "h1": "সংবাদ ও আপডেট",
@@ -69,7 +69,7 @@ PAGES = {
     },
     "hospitals": {
         "folder": "hospitals",
-        "title": "হাসপাতাল ও ব্লাড ব্যাংক" + SUFFIX,
+        "title": "হাসপাতাল ও ব্লাড ব্যাংকের তালিকা — বাড়ৈখালী" + SUFFIX,
         "desc": "জরুরি প্রয়োজনে যোগাযোগের জন্য হাসপাতাল ও ব্লাড ব্যাংকের তালিকা — Blood Network Baraikhali।",
         "desc_en": "A list of hospitals and blood banks to contact in an emergency — Blood Network Baraikhali.",
         "h1": "হাসপাতাল ও ব্লাড ব্যাংক",
@@ -78,9 +78,9 @@ PAGES = {
     },
     "about": {
         "folder": "about",
-        "title": "আমাদের সম্পর্কে ও যোগাযোগ" + SUFFIX,
-        "desc": "Blood Network Baraikhali (B.N.B) — স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। আমরা কারা, কী করি এবং জরুরি প্রয়োজনে কীভাবে যোগাযোগ করবেন।",
-        "desc_en": "Blood Network Baraikhali (B.N.B) — a network of volunteer blood donors. Who we are, what we do and how to contact us in an emergency.",
+        "title": "আমাদের সম্পর্কে ও যোগাযোগ — রক্তদাতা নেটওয়ার্ক" + SUFFIX,
+        "desc": "Blood Network Baraikhali (BNB) — স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। আমরা কারা, কী করি এবং জরুরি প্রয়োজনে কীভাবে যোগাযোগ করবেন।",
+        "desc_en": "Blood Network Baraikhali (BNB) — a network of volunteer blood donors. Who we are, what we do and how to contact us in an emergency.",
         "h1": "আমাদের সম্পর্কে ও যোগাযোগ",
         "intro": "আমরা স্বেচ্ছাসেবী রক্তদাতাদের একটি নেটওয়ার্ক — জরুরি রক্তের প্রয়োজনে পাশে থাকাই আমাদের কাজ।",
         "sitemap": True,
@@ -96,7 +96,7 @@ PAGES = {
     },
     "gallery": {
         "folder": "gallery",
-        "title": "রক্তদানের ছবি" + SUFFIX,
+        "title": "রক্তদানের ছবি — গ্যালারি" + SUFFIX,
         "desc": "Blood Network Baraikhali-এর মাধ্যমে হওয়া রক্তদানের মুহূর্তের ছবির সংগ্রহ।",
         "desc_en": "A collection of photos from blood donations made through Blood Network Baraikhali.",
         "h1": "সব রক্তদানের ছবি",
@@ -151,6 +151,28 @@ def prepare_home(home):
     return home
 
 
+def inject_jsonld(t, key, cfg, url):
+    """প্রতিটি রুট পেজে WebPage + BreadcrumbList structured data বসায় (গুগল সার্চে breadcrumb দেখানোর জন্য)।"""
+    import json
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": cfg["title"],
+             "description": cfg["desc"], "inLanguage": "bn",
+             "isPartOf": {"@id": SITE + "/#website"}, "publisher": {"@id": SITE + "/#org"},
+             "primaryImageOfPage": {"@type": "ImageObject", "url": SITE + "/assets/images/og-image.jpg"}},
+            {"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "হোম", "item": SITE + "/"},
+                {"@type": "ListItem", "position": 2, "name": cfg["h1"], "item": url}]},
+        ],
+    }
+    block = '<script type="application/ld+json" id="pageSchema">\n%s\n</script>\n' % json.dumps(data, ensure_ascii=False, indent=2)
+    marker = '<link rel="canonical" href="%s">' % url
+    if t.count(marker) != 1:
+        fail("canonical লিংক পাওয়া যায়নি")
+    return t.replace(marker, marker + "\n" + block)
+
+
 def build_page(home, key, cfg):
     esc = lambda s: html.escape(s, quote=True)
     url = "%s/%s/" % (SITE, cfg["folder"])
@@ -164,6 +186,7 @@ def build_page(home, key, cfg):
     if n != 1:
         fail("meta description পাওয়া যায়নি")
     t = sub_once(t, '<link rel="canonical" href="%s/">' % SITE, '<link rel="canonical" href="%s">' % url)
+    t = inject_jsonld(t, key, cfg, url)
     t = set_meta(t, "property", "og:title", cfg["title"])
     t = set_meta(t, "property", "og:description", cfg["desc"])
     t = set_meta(t, "property", "og:url", url)
@@ -212,7 +235,8 @@ def main():
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        lines.append("  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n  </url>" % (u, today))
+        prio = "1.0" if u == SITE + "/" else "0.7"
+        lines.append("  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>%s</priority>\n  </url>" % (u, today, prio))
     lines.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("তৈরি: sitemap.xml (%d টি URL)" % len(urls))

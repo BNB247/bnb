@@ -25,14 +25,12 @@
 
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; overflow-x: hidden; width: 100%; max-width: 100%; }
-  a, button, .aboutTag, .statCard, .featureCard, .teamCard, .donationItem, .imgEditBtn,
+  a, button, .statCard, .featureCard, .teamCard, .donationItem, .imgEditBtn,
   .btnPrimary, .btnGhost, .callFabBtn, .callFabItem, .adminTinyBtn, .editable-field {
     transition: background .22s var(--ease), color .22s var(--ease), border-color .22s var(--ease),
                 box-shadow .22s var(--ease), transform .22s var(--ease), opacity .22s var(--ease);
   }
   .featureCard, .teamCard, .donationItem, .statCard, .btnPrimary, .btnGhost, .callFabBtn, .callFabItem {
-    will-change: transform;
-    transform: translateZ(0);
     backface-visibility: hidden;
   }
   body {
@@ -68,7 +66,6 @@
   .reveal {
     opacity: 0; transform: translate3d(0, 22px, 0);
     transition: opacity .5s var(--ease), transform .5s var(--ease);
-    will-change: opacity, transform;
   }
   .reveal.inView { opacity: 1; transform: translate3d(0, 0, 0); }
   @media (prefers-reduced-motion: reduce) {
@@ -371,14 +368,6 @@
   .heroCtas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
   .heroPhoneRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
 
-  .heroEmergencyBtn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    margin-top: 18px; padding: 11px 22px; border: none; border-radius: 999px; cursor: pointer;
-    background: #fff; color: var(--crimson-dark); font-weight: 700; font-size: 14px;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.18); transition: transform .15s ease, box-shadow .15s ease;
-  }
-  .heroEmergencyBtn i { color: var(--crimson); }
-  .heroEmergencyBtn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(0,0,0,0.22); }
   .heroPhoneChip {
     display: inline-flex; align-items: center; gap: 10px;
     padding: 7px 16px 7px 7px;
@@ -837,22 +826,14 @@
   .heroPulseCanvas { width: 100%; height: 70px; display: block; }
 
   /* ============================================================
-     ABOUT
+     ABOUT — আগের ছবির ফ্রেম; পাশে শিরোনাম, লেখা ও তিনটি প্রতিশ্রুতির সারি
      ============================================================ */
-  .about {
-    max-width: 1120px; margin: 10px auto 0; padding: 22px 0;
+  .about { max-width: 1120px; margin: 10px auto 0; padding: 38px 20px; }
+  .aboutWrap {
+    display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: 64px; align-items: center;
   }
-  .aboutCard {
-    display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 44px; align-items: center;
-    background: linear-gradient(150deg, var(--crimson-tint) 0%, var(--cream) 70%);
-    border: 1px solid var(--line); border-radius: var(--radius-lg);
-    padding: 32px; box-shadow: var(--shadow); position: relative; overflow: hidden;
-  }
-  .aboutCard::before {
-    content: ""; position: absolute; top: -60px; right: -60px; width: 220px; height: 220px;
-    border-radius: 50%; background: radial-gradient(circle, rgba(158,27,50,0.10), transparent 70%);
-    pointer-events: none;
-  }
+  .aboutMedia { width: 100%; }
   .aboutImageFrame {
     position: relative; width: 100%; max-width: 320px; margin: 0 auto; aspect-ratio: 1/1;
   }
@@ -891,19 +872,24 @@
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0.5;
   }
   .aboutImageWrap:not(.placeholderMode) .aboutPlaceholderMark { display: none; }
-  body.adminMode .aboutImageWrap:not(.placeholderMode) .imgRemoveBtn { display: inline-flex; }
-  .aboutPlaceholderMark svg { width: 74px; height: 74px; color: var(--crimson); }
   .aboutPlaceholderMark i { font-size: 68px; color: var(--crimson); }
-  .aboutTextCol { position: relative; display: flex; flex-direction: column; }
-  .aboutTitle { font-size: clamp(24px, 3.4vw, 32px); font-weight: 600; margin: 10px 0 16px; text-align: left; }
-  .aboutText { font-size: 15.5px; line-height: 1.85; color: var(--muted); text-align: left;}
-  .aboutTags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-  .aboutTag {
-    display: inline-flex; align-items: center; gap: 7px; background: var(--paper);
-    border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px;
-    font-size: 12.5px; font-weight: 600; color: var(--ink); box-shadow: var(--shadow);
+  .aboutBody { min-width: 0; }
+  .aboutTitle {
+    font-size: clamp(32px, 3.8vw, 44px); font-weight: 700; line-height: 1.25;
+    margin: 0 0 18px; text-align: left; color: var(--ink);
   }
-  .aboutTag i { color: var(--crimson); font-size: 12px; }
+  .aboutText { font-size: 16.5px; line-height: 1.95; color: #5B4E48; text-align: left; max-width: 62ch; margin: 0; }
+  .aboutPoints { list-style: none; margin: 30px 0 0; padding: 0; border-top: 1px solid var(--line); max-width: 560px; }
+  .aboutPoint {
+    display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 16px; align-items: center;
+    padding: 15px 0; border-bottom: 1px solid var(--line);
+  }
+  .aboutPointIcon {
+    width: 42px; height: 42px; border-radius: 50%; background: var(--crimson-tint); color: var(--crimson);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .aboutPointLabel { display: block; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .aboutPointNote { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
 
   /* ============================================================
      DONATION GALLERY — unlimited, 2-row horizontal scroller
@@ -2063,9 +2049,13 @@
 
   /* ---------- responsive ---------- */
   @media (max-width: 860px) {
-    .aboutCard { grid-template-columns: 1fr; gap: 26px; padding: 25px 10px; text-align: center; box-shadow: none;}
-    .aboutTags { justify-content: center; }
+    /* ছোট পর্দা: ওপরে ছবি, নিচে শিরোনাম, লেখা ও সারিগুলো */
+    .about { padding: 26px 16px; }
+    .aboutWrap { grid-template-columns: 1fr; gap: 30px; }
     .aboutImageFrame { max-width: 220px; }
+    .aboutTitle { font-size: clamp(28px, 8.4vw, 38px); }
+    .aboutText { font-size: 15.5px; line-height: 1.9; max-width: none; }
+    .aboutPoints { max-width: none; }
     .footerGrid { grid-template-columns: 1fr; gap: 26px; }
   }
   /* Only applies above the carousel breakpoint (>640px), so it never
@@ -3642,3 +3632,504 @@ html.newsDetailMode body #pageSkel .skText { display: block; }
   html { overscroll-behavior-y: none; }
   body { overscroll-behavior-y: auto; }
 }
+
+/* ============================================================
+   হোম — "সকল রক্তদান রেকর্ড" সেকশন (গ্যালারির নিচে, এক সারি কার্ড + আরও দেখুন)
+   ============================================================ */
+.recordsHome { max-width: 1120px; margin: 0 auto; padding: 20px 10px 12px; text-align: center; }
+.recordsHomeGrid { text-align: left; }
+.recordsHome .recordsHomeMore { margin-top: 22px; }
+
+/* ============================================================
+   DESKTOP / TABLET (>640px) — "সাম্প্রতিক রক্তদান" 3D কভারফ্লো
+   মোবাইলের ডেক-ডিজাইন (≤640px) অপরিবর্তিত।
+   ============================================================ */
+.donationFlowBar { display: none; }
+@media (min-width: 641px) {
+  .donationGrid.isFlow {
+    --fw: clamp(300px, 34vw, 440px);
+    --fh: calc(var(--fw) * 0.72);
+    display: block; position: relative; height: calc(var(--fh) + 64px);
+    padding: 0; overflow: hidden; scroll-snap-type: none;
+    perspective: 1500px; perspective-origin: 50% 42%;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none;
+    background: none;
+  }
+  .donationGrid.isFlow .donationItem,
+  .donationGrid.isFlow .donationItem:nth-of-type(n),
+  .donationGrid.isFlow .donationItem:hover {
+    position: absolute; top: 28px; left: 50%;
+    width: var(--fw); height: var(--fh); margin-left: calc(var(--fw) / -2);
+    grid-row: auto; grid-column: auto; scroll-snap-align: none;
+    border: 0; border-radius: 22px; cursor: pointer;
+    transform: var(--tf, translate3d(0,0,0)); opacity: var(--op, 1);
+    z-index: var(--z, 1);
+    will-change: transform, opacity; backface-visibility: hidden;
+    box-shadow: 0 10px 24px rgba(33,22,19,0.18);
+    transition: transform .85s cubic-bezier(.22,.8,.24,1), opacity .6s ease, box-shadow .6s ease;
+  }
+  .donationGrid.isFlow:not(.inView) .donationItem:nth-of-type(n) {
+    transform: translate3d(0, 30px, -260px) scale(.82); opacity: 0;
+  }
+  .donationGrid.isFlow .donationItem.isActive,
+  .donationGrid.isFlow .donationItem.isActive:nth-of-type(n) {
+    cursor: default;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 0 0 5px var(--crimson);
+  }
+  .donationGrid.isFlow .donationImg { pointer-events: none; -webkit-user-drag: none; transform-origin: 50% 50%; }
+  .donationGrid.isFlow .donationItem.isActive .donationImg { animation: donationKen 7s ease-in-out infinite alternate; }
+  @keyframes donationKen { from { transform: scale(1.01); } to { transform: scale(1.08); } }
+  .donationGrid.isFlow .donationItem::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.38) 50%, transparent 65%);
+  }
+  .donationGrid.isFlow .donationItem.isActive::after { animation: donationShine 1.3s .45s ease-out 1 both; }
+  @keyframes donationShine { 0% { transform: translateX(-120%); opacity: 1; } 100% { transform: translateX(120%); opacity: 1; } }
+
+  .donationFlowBar.on { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 4px; }
+  .donationFlowArrow {
+    width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
+    color: var(--crimson); cursor: pointer; display: grid; place-items: center; box-shadow: var(--shadow);
+    transition: background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+  }
+  .donationFlowArrow:hover { background: var(--crimson); color: #fff; transform: scale(1.08); }
+  .donationFlowDots { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center; max-width: 60%; }
+  .donationFlowDots button {
+    width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer;
+    transition: width .3s var(--ease), background .3s var(--ease);
+  }
+  .donationFlowDots button.act { width: 24px; background: var(--crimson); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .donationGrid.isFlow .donationItem { transition: none !important; }
+  .donationGrid.isFlow .donationItem.isActive .donationImg,
+  .donationGrid.isFlow .donationItem.isActive::after { animation: none; }
+}
+
+/* স্ক্রিনের বাইরে অ্যানিমেশন বন্ধ (স্মুদ পারফরম্যান্স) */
+.animPaused, .animPaused *, .animPaused::before, .animPaused::after, .animPaused *::before, .animPaused *::after { animation-play-state: paused !important; }
+
+
+/* ============================================================
+   হোম — "সকল রক্তদান রেকর্ড": ডানদিকে আরও কার্ড, আঙুল/মাউস/ট্র্যাকপ্যাডে স্ক্রল করে দেখা যায়
+   ============================================================ */
+.recordsGrid.recordsHomeGrid {
+  display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden;
+  grid-template-columns: none;
+  padding: 6px 4px 16px; margin: 0 -4px;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(158,27,50,0.35) transparent;
+  cursor: grab;
+}
+.recordsGrid.recordsHomeGrid.isDragging { cursor: grabbing; scroll-snap-type: none; user-select: none; -webkit-user-select: none; }
+.recordsGrid.recordsHomeGrid::-webkit-scrollbar { height: 6px; }
+.recordsGrid.recordsHomeGrid::-webkit-scrollbar-thumb { background: rgba(158,27,50,0.35); border-radius: 999px; }
+.recordsGrid.recordsHomeGrid > .recordCard,
+.recordsGrid.recordsHomeGrid > .recordCardSkel {
+  flex: 0 0 clamp(190px, 21vw, 230px); width: clamp(190px, 21vw, 230px); scroll-snap-align: start;
+}
+@media (max-width: 640px) {
+  .recordsGrid.recordsHomeGrid { gap: 11px; }
+  .recordsGrid.recordsHomeGrid > .recordCard,
+  .recordsGrid.recordsHomeGrid > .recordCardSkel { flex-basis: 44vw; width: 44vw; }
+}
+
+/* হিরো সার্চ বক্স এখন সবার উপরে */
+.heroContent > .heroSearchBox { margin: 0 auto 26px; }
+
+
+/* ============================================================
+   মোবাইল বটম-শিট সিস্টেম (BNBSheet — app.js)
+   সব পপ-আপ নিচ থেকে উপরে স্লাইড করে ওঠে। শুধু transform/opacity অ্যানিমেট হয়,
+   তাই GPU-তে চলে — ৬০/৯০/১২০Hz স্ক্রিনে একই রকম স্মুদ। ডেস্কটপে কোনো বদল নেই।
+   ============================================================ */
+:root { --sheetEase: cubic-bezier(.32, .72, 0, 1); }
+
+/* শিট খোলা থাকলে পেছনের পেজ স্থির + ভারী অ্যানিমেশন বিরতি */
+html.sheetLock, html.sheetLock body { overflow: hidden; overscroll-behavior: none; }
+html.sheetLock #top *, html.sheetLock #donationGrid *, html.sheetLock .noticeBarTrack,
+html.sheetLock .heroPulseWrap, html.sheetLock .heroPulseWrap * { animation-play-state: paused !important; }
+
+.sheetGrab { display: none; }
+
+/* ---- মডাল-ওভারলে: ইমেইল/জয়েন/জরুরি ফর্ম, কলিং কার্ড, রক্তদান রেকর্ড ---- */
+.modalOverlay.sheetAnim, .callingCardOverlay.sheetAnim {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  animation: none !important;
+  overscroll-behavior: contain;
+}
+.modalOverlay.sheetAnim::before, .callingCardOverlay.sheetAnim::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: rgba(22, 14, 12, 0.58);
+  opacity: 0; transition: opacity .38s ease;
+}
+.modalOverlay.sheetAnim.sheetIn::before, .callingCardOverlay.sheetAnim.sheetIn::before { opacity: 1; }
+.modalOverlay.sheetAnim.sheetOut::before, .callingCardOverlay.sheetAnim.sheetOut::before { opacity: 0; transition-duration: .28s; }
+.modalOverlay.sheetAnim.sheetDrag::before, .callingCardOverlay.sheetAnim.sheetDrag::before { opacity: var(--bd, 1); transition: none; }
+
+.modalOverlay.sheetAnim > .sheetAnim,
+.callingCardOverlay.sheetAnim > .sheetAnim {
+  animation: none !important;
+  transform: translate3d(0, 100%, 0);
+  transition: transform .44s var(--sheetEase);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.modalOverlay.sheetAnim > .sheetAnim.sheetIn,
+.callingCardOverlay.sheetAnim > .sheetAnim.sheetIn { transform: translate3d(0, 0, 0); }
+.modalOverlay.sheetAnim > .sheetAnim.sheetOut,
+.callingCardOverlay.sheetAnim > .sheetAnim.sheetOut { transform: translate3d(0, 100%, 0); transition: transform .3s cubic-bezier(.4, 0, 1, 1); }
+.modalOverlay.sheetAnim > .sheetAnim.sheetDrag,
+.callingCardOverlay.sheetAnim > .sheetAnim.sheetDrag { transition: none; }
+.sheetAnim.sheetBusy { will-change: transform; }          /* শুধু অ্যানিমেশনের সময় (মেমোরি বাঁচে) */
+
+@media (max-width: 559px) {
+  /* স্ক্রিনের নিচে নচ/হোম-বার এর জায়গা ও ছোট ফোনে সঠিক উচ্চতা */
+  .modalOverlay > .joinFormModal, .modalOverlay > .pinModal {
+    max-height: 92vh; max-height: 92dvh;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 28px rgba(33, 22, 19, 0.22);
+  }
+  .modalOverlay > .joinFormModal, .modalOverlay > .pinModal { position: relative; }
+  .callingCardOverlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .callingCard { max-height: 92vh; max-height: 92dvh; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .sheetGrab {
+    display: block; position: absolute; top: 7px; left: 50%; margin-left: -20px; z-index: 6;
+    width: 40px; height: 4px; border-radius: 4px; background: rgba(33, 22, 19, 0.2); pointer-events: none;
+  }
+}
+
+/* ---- নিচের মেনুর "আরও" শিট (bnSheet) ---- */
+.bnSheetOverlay.sheetAnim { opacity: var(--bd, 0); transition: opacity .38s ease; animation: none !important; will-change: opacity; }
+.bnSheetOverlay.sheetAnim.sheetIn { opacity: 1; }
+.bnSheetOverlay.sheetAnim.sheetOut { opacity: 0; transition-duration: .28s; }
+.bnSheetOverlay.sheetAnim.sheetDrag { transition: none; }
+.bnSheet.sheetAnim {
+  animation: none !important; transform: translate3d(0, 100%, 0); transition: transform .44s var(--sheetEase);
+  overscroll-behavior: contain; backface-visibility: hidden;
+}
+.bnSheet.sheetAnim.sheetIn { transform: translate3d(0, 0, 0); }
+.bnSheet.sheetAnim.sheetOut { transform: translate3d(0, 100%, 0); transition: transform .3s cubic-bezier(.4, 0, 1, 1); }
+.bnSheet.sheetAnim.sheetDrag { transition: none; }
+
+/* ---- টিম সদস্যের শিট ---- */
+.teamSheet.sheetAnim .tsBackdrop { animation: none !important; opacity: var(--bd, 0); transition: opacity .38s ease; }
+.teamSheet.sheetAnim.sheetIn .tsBackdrop { opacity: 1; }
+.teamSheet.sheetAnim.sheetOut .tsBackdrop { opacity: 0; transition-duration: .28s; }
+.teamSheet.sheetAnim.sheetDrag .tsBackdrop { transition: none; }
+.tsPanel.sheetAnim {
+  animation: none !important; transform: translate3d(0, 100%, 0); transition: transform .44s var(--sheetEase);
+  overscroll-behavior: contain; backface-visibility: hidden;
+}
+.tsPanel.sheetAnim.sheetIn { transform: translate3d(0, 0, 0); }
+.tsPanel.sheetAnim.sheetOut { transform: translate3d(0, 100%, 0); transition: transform .3s cubic-bezier(.4, 0, 1, 1); }
+.tsPanel.sheetAnim.sheetDrag { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheetAnim, .sheetAnim::before { transition-duration: .01s !important; }
+}
+
+/* ============================================================
+   মোবাইল পারফরম্যান্স (১২০Hz স্মুদনেস): স্ক্রলের সময় ফ্রেম-প্রতি ব্লার রি-কম্পিউট বন্ধ,
+   ছোট কার্ড-ব্যাজের ব্লার বাদ। আলাদা GPU লেয়ারে স্থির বার।
+   ============================================================ */
+@media (max-width: 760px) {
+  .siteNav { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(251, 247, 242, 0.98); }
+  .bottomNav { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
+  .recordCardNo, .tmRole, .tmPhone, .tmFb { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .siteNav, .bottomNav { transform: translateZ(0); }
+  html { scroll-behavior: auto; }
+  .recordsGrid.recordsHomeGrid, .scrollRowX { overscroll-behavior-x: contain; }
+}
+
+
+/* ============================================================
+   FAQ — মোবাইল UI (≤640px): নম্বর ব্যাজ, বড় ট্যাপ এরিয়া, ঘোরা চেভরন,
+   স্মুদ খোলা/বন্ধ (grid-rows ট্রানজিশন), খোলা কার্ডে লাল অ্যাক্সেন্ট
+   ============================================================ */
+@media (max-width: 640px) {
+  .faqSection { padding: 18px 14px 10px; }
+  .faqHead { margin: 8px 0 18px; }
+  .faqHeading { font-size: 24px; }
+  .faqList { gap: 10px; counter-reset: faq; }
+  .faqItem {
+    counter-increment: faq; border-radius: 16px; border: 1px solid #EADFD2; background: #fff;
+    box-shadow: 0 2px 8px rgba(33, 22, 19, 0.05);
+    transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+  }
+  .faqItem::before {
+    content: counter(faq, decimal-leading-zero);
+    position: absolute; left: 14px; top: 14px; z-index: 1;
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--crimson-tint); color: var(--crimson);
+    font: 700 11.5px/1 var(--font-mono); letter-spacing: 0;
+    transition: background-color .25s ease, color .25s ease, transform .25s ease;
+    pointer-events: none;
+  }
+  .faqItem:not(.collapsed) {
+    border-color: rgba(158, 27, 50, 0.32); background: #FFFCFA;
+    box-shadow: inset 3px 0 0 var(--crimson), 0 8px 20px rgba(158, 27, 50, 0.10);
+  }
+  .faqItem:not(.collapsed)::before { background: var(--crimson); color: #fff; }
+
+  .faqQ {
+    padding: 15px 58px 15px 56px; min-height: 58px; display: flex; align-items: center;
+    font-size: 15.5px; line-height: 1.5; border-radius: 16px;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+    transition: background-color .15s ease;
+  }
+  body.adminMode .faqQ { user-select: text; -webkit-user-select: text; padding-right: 92px; }
+  .faqQ:active { background: var(--crimson-tint); }
+  .faqItem:not(.collapsed) .faqQ { color: var(--crimson-dark); }
+
+  .faqToggle {
+    top: 14px; right: 12px; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--cream); font-size: 12px;
+    transition: transform .35s cubic-bezier(.32, .72, 0, 1), background-color .25s ease, color .25s ease;
+  }
+  body.adminMode .faqToggle { right: 46px; }
+  .faqItem:not(.collapsed) .faqToggle { transform: rotate(180deg); background: var(--crimson); color: #fff; }
+
+  /* স্মুদ খোলা/বন্ধ — উচ্চতা 0fr ↔ 1fr */
+  .faqAWrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .36s cubic-bezier(.32, .72, 0, 1); }
+  .faqItem.collapsed .faqAWrap { grid-template-rows: 0fr; }
+  .faqItem .faqAWrap > .faqA,
+  .faqItem.collapsed .faqAWrap > .faqA {
+    display: block; min-height: 0; overflow: hidden; margin: 0;
+    padding: 0 18px 0 56px; font-size: 14.5px; line-height: 1.85; color: #5E5049;
+    opacity: 1; transition: opacity .3s ease .05s;
+  }
+  .faqItem.collapsed .faqAWrap > .faqA { opacity: 0; transition-delay: 0s; transition-duration: .15s; }
+  .faqAWrap > .faqA::before { content: ""; display: block; height: 1px; background: var(--line); margin: 0 0 12px -42px; }
+  .faqAWrap > .faqA::after { content: ""; display: block; height: 16px; }
+  .faqItem.collapsed .faqAWrap { visibility: hidden; transition: grid-template-rows .36s cubic-bezier(.32, .72, 0, 1), visibility 0s .36s; }
+  .faqItem:not(.collapsed) .faqAWrap { visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faqAWrap, .faqToggle, .faqItem, .faqItem::before { transition: none !important; }
+}
+
+/* ============================================================
+   মোবাইল (≤640px): statsGrid = এক সারির স্লাইডার — ডানদিকে স্ক্রল/সোয়াইপ করে সব কার্ড দেখা যায়
+   ============================================================ */
+@media (max-width: 640px) {
+  .statsSectionInner .statsGrid {
+    display: flex; flex-wrap: nowrap; gap: 10px;
+    grid-template-columns: none;
+    background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow-x: auto; overflow-y: hidden;
+    margin: 0 -10px; padding: 4px 10px 10px; scroll-padding-left: 10px;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .statsSectionInner .statsGrid::-webkit-scrollbar { display: none; }
+  .statsSectionInner .statsGrid > .statCard {
+    flex: 0 0 42%; min-width: 142px; max-width: 190px; scroll-snap-align: start;
+    padding: 20px 12px 18px; border-radius: 16px; border: 1px solid var(--line);
+    border-top: 3px solid var(--accent, var(--crimson)); box-shadow: 0 2px 10px rgba(33, 22, 19, 0.06);
+  }
+  .statsSectionInner .statsGrid > .statCard .statNumber { font-size: 30px; }
+  .statsSectionInner .statsGrid > .statCard .statLabelBn { font-size: 12.5px; line-height: 1.4; }
+}
+
+
+/* ============================================================
+   HERO UI v4 — সাদা-ক্রিম গ্রেডিয়েন্ট হিরো (লাল গ্রেডিয়েন্ট, রক্তকণা ও জরুরি বাটন সরানো হয়েছে)
+   id/class আগের মতোই; শুধু রং বদলেছে। অ্যানিমেশন শুধু transform/opacity।
+   ============================================================ */
+
+/* ১) কাঠামো: প্রথম স্ক্রিন প্রায় ভরে যায়, নিচের অংশের মাথাটুকু উঁকি দেয় — স্ক্রলের টান */
+.hero {
+  display: flex; flex-direction: column; isolation: isolate; color: var(--ink);
+  min-height: min(calc(100vh - 134px), 820px);
+  min-height: min(calc(100svh - 134px), 820px);
+  background-color: var(--cream);
+}
+/* সাদা থেকে ক্রিমে নামা গ্রেডিয়েন্ট — নিচে পেজের ক্রিমের সাথে সিমলেস মিলে যায় */
+.hero:not(.hasImage) {
+  background-image:
+    radial-gradient(780px 420px at 50% -8%, #FFFFFF, rgba(255,255,255,0) 66%),
+    linear-gradient(180deg, #FFFFFF 0%, #FFFCF8 38%, var(--cream) 100%);
+}
+/* অ্যাডমিন হিরো ছবি দিলে: ছবির ওপর হালকা সাদা-ক্রিম পর্দা, লেখা গাঢ় থাকে */
+.hero.hasImage { background-blend-mode: normal; background-color: var(--cream); }
+.hero.hasImage .heroBgOverlay {
+  background: linear-gradient(180deg, rgba(255,253,249,.92) 0%, rgba(251,247,242,.84) 55%, rgba(251,247,242,.96) 100%);
+}
+/* হিরো এখন ক্রিম, তাই নিচের বাঁকা ঢেউয়ের আর দরকার নেই */
+.hero::after { display: none; }
+
+/* ২) নোটিশ বার: আগের লাল স্ট্রিপই থাকে (সতর্কতা চোখে পড়ার জন্য) */
+.noticeBarIcon { animation: heroBlink 1.6s ease-in-out infinite; }
+@keyframes heroBlink { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+/* ৩) কনটেন্ট: মাঝখানে, গাঢ় লেখা */
+.heroContent {
+  flex: 1 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 26px 18px 10px;
+}
+.heroContent > * { animation: heroRise .6s var(--ease) both; }
+.heroContent > :nth-child(2) { animation-delay: .06s; }
+.heroContent > :nth-child(3) { animation-delay: .12s; }
+.heroContent > :nth-child(4) { animation-delay: .18s; }
+@keyframes heroRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.heroTitle {
+  color: var(--ink); font-size: clamp(34px, 8.6vw, 62px); font-weight: 700; line-height: 1.14; letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.heroTitle::after {
+  content: ""; display: block; width: 84px; height: 5px; margin: 18px auto 0; border-radius: 999px;
+  background: linear-gradient(90deg, var(--crimson), #E0A458);
+}
+html.skelMode .heroTitle::after { opacity: 0; }
+.heroSubtitle { color: #5B4E48; font-size: 16.5px; max-width: 580px; text-wrap: pretty; }
+.hero .editable-field { caret-color: var(--crimson); }
+
+/* ৪) সার্চ বক্স: সাদা ক্যাপসুল, ক্রিম পটভূমিতে হালকা বর্ডার ও ছায়া */
+.heroSearchBox {
+  width: 100%; align-items: center; gap: 0; max-width: 480px; padding: 5px;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: 0 10px 28px rgba(33,22,19,.09);
+  transition: box-shadow .25s var(--ease), border-color .25s var(--ease);
+}
+.heroSearchBox:focus-within { border-color: var(--crimson); box-shadow: 0 0 0 4px rgba(158,27,50,.12), 0 12px 30px rgba(33,22,19,.12); }
+.heroSearchInput, .heroSearchInput:focus { border: 0; background: transparent; padding: 11px 6px 11px 18px; border-radius: 999px; }
+.heroSearchInput:focus-visible { outline: none; }
+.heroSearchBtn { width: 42px; height: 42px; background: linear-gradient(135deg, var(--crimson), var(--crimson-dark)); box-shadow: 0 6px 14px rgba(158,27,50,.30); }
+.heroSearchBtn:hover { background: linear-gradient(135deg, #B8223B, var(--crimson-dark)); transform: scale(1.06); }
+.heroSearchBtn:active { transform: scale(.96); }
+
+/* ৫) ফোন চিপ: সাদা কার্ড, হালকা বর্ডার */
+.heroPhoneRow { gap: 10px; margin-top: 26px; width: 100%; max-width: 560px; }
+.heroPhoneChip {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  color: var(--ink); text-decoration: none; box-shadow: 0 4px 14px rgba(33,22,19,.05);
+}
+.heroPhoneChip:hover { background: var(--crimson-tint); border-color: var(--crimson); }
+.heroPhoneChip i { background: var(--crimson); color: #fff; box-shadow: 0 0 0 4px var(--crimson-tint); }
+.heroPhoneChipText span:first-child { color: var(--muted); }
+.heroPhoneChipText span:last-child { color: var(--ink); }
+
+/* ৬) "নিচে স্ক্রল করুন" — মাউসের চাকা + নামতে থাকা তীর */
+.heroScrollCue {
+  position: relative; z-index: 2; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 7px;
+  margin-top: 10px; padding: 6px 16px; background: none; border: 0; cursor: pointer;
+  color: var(--muted); font-family: var(--font-bn); font-size: 12.5px; letter-spacing: .03em;
+  animation: heroRise .6s var(--ease) .34s both;
+}
+.heroScrollText { animation: heroCueText 2.2s ease-in-out infinite; }
+@keyframes heroCueText { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+.heroScrollMouse { position: relative; width: 24px; height: 38px; border: 2px solid rgba(33,22,19,.35); border-radius: 14px; }
+.heroScrollMouse i {
+  position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--crimson);
+  animation: heroWheel 1.7s ease-in-out infinite;
+}
+@keyframes heroWheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(13px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+.heroScrollChev {
+  width: 11px; height: 11px; margin-top: -3px; transform: rotate(45deg);
+  border-right: 2px solid rgba(33,22,19,.45); border-bottom: 2px solid rgba(33,22,19,.45);
+  animation: heroChev 1.7s ease-in-out infinite;
+}
+@keyframes heroChev { 0%, 100% { transform: translateY(0) rotate(45deg); opacity: .35; } 50% { transform: translateY(6px) rotate(45deg); opacity: 1; } }
+.heroScrollCue:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; border-radius: 12px; }
+
+/* ৭) হার্টবিট লাইন: JS-এর নিজের ক্রিমসন রঙেই দেখায় (আগের সাদা ফিল্টার সরানো হয়েছে) */
+.heroPulseWrap {
+  margin-top: 0; margin-bottom: 26px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.heroPulseCanvas { filter: none; opacity: .6; }
+
+@media (max-width: 640px) {
+  .heroTitle::after { width: 72px; margin-top: 14px; }
+  .heroSubtitle { font-size: 15.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroContent > *, .heroScrollCue, .heroScrollText, .heroScrollMouse i, .heroScrollChev, .noticeBarIcon { animation: none !important; }
+}
+html.sheetLock .noticeBarIcon { animation-play-state: paused !important; }
+
+/* ============================================================
+   হিরো ম্যাপ — বাড়ৈখালী → শ্রীনগর → মুন্সিগঞ্জ → বাংলাদেশ → বিশ্ব (assets/js/hero-map.js)
+   ডেস্কটপে হিরোর ডান পাশে, মোবাইলে আলাদা সেকশনে (JS ম্যাপ ও লেখাটাকে সঠিক জায়গায় বসায়)।
+   দাগের মোটা vector-effect: non-scaling-stroke দিয়ে স্থির থাকে — জুমের সময় প্রতি ফ্রেমে স্টাইল হিসাব করতে হয় না, তাই অ্যানিমেশন মসৃণ।
+   ধাপ বোঝায় svg-র ক্লাস: a1 বাড়ৈখালী · a2 শ্রীনগরের ইউনিয়ন · a3 মুন্সিগঞ্জের উপজেলা · a4 সব জেলা · a5 বিশ্ব
+   ============================================================ */
+.heroContent > :nth-child(4) { animation-delay: .24s; }
+.heroMapBg { position: relative; width: 100%; height: 100%; pointer-events: none; transition: opacity 1.1s ease; contain: layout paint; }
+.heroMapBg.off { opacity: 0; }
+.hero > .heroMapBg { position: absolute; top: calc(var(--navH) + 8px); right: 0; bottom: 222px; left: 50%; width: auto; height: auto; z-index: 1; }
+.heroMapBg::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(177,15,46,.08), transparent 70%); }
+.heroMapSvg { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: none; }
+.heroMapSvg path { pointer-events: none; vector-effect: non-scaling-stroke; }
+.heroMapSvg.reset path, .heroMapSvg.reset g { transition: none !important; }
+
+/* ম্যাপের নিচের লেখা — চলতি ম্যাপের নাম (ওপরে) + "আমাদের লক্ষ্য" */
+.mapCapBlock { text-align: center; pointer-events: none; }
+.mapCapName { font-family: var(--font-bn); font-size: clamp(20px, 2vw, 26px); font-weight: 700; color: var(--crimson); line-height: 1.3; min-height: 34px; opacity: 0; transform: translateY(6px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.mapCapName.in { opacity: 1; transform: none; }
+.mapCapSteps { display: flex; justify-content: center; gap: 6px; margin: 8px 0 12px; }
+.mapCapSteps i { display: block; width: 26px; height: 4px; border-radius: 999px; background: var(--line); transition: background .5s, width .5s; }
+.mapCapSteps i.done { background: rgba(158,27,50,.4); }
+.mapCapSteps i.on { background: var(--crimson); width: 38px; }
+.mapCapGoalLabel { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.mapCapGoal .goalShort { display: none; }
+.mapCapGoal { font-family: var(--font-bn); font-size: 14.5px; line-height: 1.6; color: var(--ink); max-width: 420px; margin: 4px auto 0; }
+.hero > .mapCapBlock { position: absolute; left: 50%; right: 0; bottom: 98px; z-index: 3; padding: 0 24px; }
+
+/* স্তর (বড় পর্দা): হিরো-ছবির পর্দা 0 < ম্যাপ 1 ≈ লেখা/সার্চ 1 (পরে আঁকা, ওপরে) < স্ক্রল-ইশারা 2 < ম্যাপের নাম ও লক্ষ্যের লেখা 3 — হার্টবিট রেখা ও স্ক্রল-ইশারা এখন আর ম্যাপের লেখার ওপর চড়ে না */
+/* মোবাইল: ম্যাপের আলাদা সেকশন; ডেস্কটপে এই সেকশন লুকানো (ম্যাপ হিরোতে) */
+.mapSection { display: none; }
+@media (max-width: 959px) {
+  .hero > .heroMapBg { display: none; }
+  /* ক্রম ওপর থেকে: শিরোনাম "আমাদের লক্ষ্য" → বড় লক্ষ্যের লেখা → চলতি এলাকার নাম ও ধাপ → ম্যাপ (সব লেখা ম্যাপের ওপরে) */
+  .mapSection { display: flex; flex-direction: column; max-width: 560px; margin: 8px auto 0; padding: 24px 16px 6px; text-align: center; }
+  .mapSection > .mapCapBlock { display: contents; }
+  .mapSectionHead { order: 1; margin-bottom: 8px; }
+  .mapSectionEyebrow { display: block; font-family: var(--font-bn); font-size: clamp(22px, 6.4vw, 28px); font-weight: 700; line-height: 1.3; color: var(--ink); }
+  .mapCapGoalLabel { display: none; }
+  .mapCapGoal { order: 3; max-width: 380px; margin: 4px auto 18px; font-size: clamp(16px, 4.6vw, 18px); font-weight: 400; line-height: 1.6; color: var(--ink); }
+  .mapCapGoal .goalFull { display: none; }
+  .mapCapName { order: 4; min-height: 32px; font-size: clamp(19px, 5.4vw, 23px); }
+  .mapCapSteps { order: 5; margin: 6px 0 14px; }
+  .mapSectionBody { order: 6; position: relative; height: min(112vw, 480px); border-radius: 26px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(33,22,19,.08); }
+}
+/* চওড়া পর্দা: বামে লেখা, ডানে ম্যাপ */
+@media (min-width: 960px) {
+  .heroContent { max-width: none; width: 50%; margin: 0; padding: 40px 24px 22px max(28px, calc((100vw - 1120px) / 2)); text-align: left; }
+  .heroContent > .heroSearchBox { margin: 0 0 26px; max-width: 480px; }
+  .heroTitle { text-align: left; font-size: clamp(36px, 3.8vw, 54px); }
+  .heroTitle::after { margin-left: 0; }
+  .heroSubtitle { margin-left: 0; text-align: left; }
+  .heroPhoneRow { justify-content: flex-start; margin-left: 0; }
+}
+
+/* ম্যাপ — নির্বাচিত অঞ্চল রক্তলাল, বাকি সব ধূসর, সীমানা ক্রিম/সাদা; নির্বাচিত অঞ্চল সবার ওপরে আঁকা (--k = ফোটার ক্রম) */
+.hmL1, .hmL2, .hmL3 { opacity: 0; transition: opacity 1.3s cubic-bezier(.4, 0, .2, 1); }
+.a4 .hmL1, .a3 .hmL2, .a1 .hmL3, .a2 .hmL3 { opacity: 1; }
+.hmDist, .hmUp, .hmUn { fill: #CBC6C1; stroke: #FBF7F2; stroke-width: 1.4px; stroke-linejoin: round; }
+.mapSectionBody .hmDist, .mapSectionBody .hmUp, .mapSectionBody .hmUn, .mapSectionBody .hmBd { stroke: #fff; }
+.hmDist.isMun, .hmUp.isSel, .hmUn.isSel { opacity: 1; fill: #B10F2E; stroke: #FBF7F2; stroke-width: 2px; }
+.mapSectionBody .hmDist.isMun, .mapSectionBody .hmUp.isSel, .mapSectionBody .hmUn.isSel { stroke: #fff; }
+/* নির্বাচিত অঞ্চলের নিচে ছায়ার বলয় — ওপরে উঠে থাকার অনুভূতি (ফিল্টার ছাড়া, তাই হালকা) */
+.hmShadow { fill: none; stroke: rgba(120, 8, 28, .26); stroke-width: 10px; stroke-linejoin: round; opacity: 1; }
+/* একে একে লাল: JS ক্রমানুসারে .lit ক্লাস বসায় — ধূসর থেকে রক্তলালে নরমভাবে বদলায়। স্তর পুরোটা একসঙ্গে ফোটে (প্রতি অঞ্চলে আলাদা অ্যানিমেশন নেই — তাই মসৃণ) */
+.hmUn, .hmUp, .hmDist { transition: fill .8s cubic-bezier(.4, 0, .2, 1); }
+.hmUn.lit, .hmUp.lit, .hmDist.lit { fill: #B10F2E; }
+.mapSectionBody .hmUn.lit, .mapSectionBody .hmUp.lit, .mapSectionBody .hmDist.lit { stroke: #fff; }
+.heroMapSvg.reset, .heroMapSvg.reset * { transition: none !important; }
+.hmMunO, .hmSreeO { fill: none; stroke: none; }
+/* বাড়ৈখালীর চিহ্ন */
+.hmPing, .hmTgtW, .hmTgt { fill: none; stroke-linecap: round; opacity: 0; }
+.hmPing { stroke: var(--crimson); }
+.hmTgtW { stroke: #fff; stroke-width: 13px; }
+.hmTgt { stroke: var(--crimson-dark); stroke-width: 8px; }
+.a1 .hmTgtW, .a1 .hmTgt, .a2 .hmTgtW, .a2 .hmTgt { opacity: 1; }
+.a1 .hmPing, .a2 .hmPing { opacity: .55; animation: hmPing 2.1s ease-out infinite; }
+@keyframes hmPing { 0% { stroke-width: 8px; opacity: .6; } 100% { stroke-width: 46px; opacity: 0; } }
+/* কম মোশন: অ্যানিমেশন ছাড়া পুরো বাংলাদেশ */
+.heroMapSvg.still .hmDist { animation: none !important; }
+.heroMapSvg.still .hmPing { animation: none !important; opacity: 0; }
+.heroMapSvg.still *, .heroMapSvg.still { transition: none !important; }

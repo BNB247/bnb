@@ -5,7 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/ https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://firebaseappcheck.googleapis.com https://www.google.com https://*.googleusercontent.com https://drive.google.com https://drive.usercontent.google.com https://images.weserv.nl https://api.qrserver.com; frame-src https://*.firebasedatabase.app https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-<meta name="description" content="Blood Network Baraikhali (B.N.B) — স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। ব্লাড গ্রুপ অনুযায়ী যাচাইকৃত রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ পাঠান বা রক্তদাতা হিসেবে যোগ দিন — সম্পূর্ণ বিনামূল্যে।" data-en="Blood Network Baraikhali (B.N.B) — a network of volunteer blood donors. Find verified donors by blood group, send an urgent blood request or join as a donor — completely free.">
+<meta name="description" content="Blood Network Baraikhali (BNB) — বাড়ৈখালীর স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। ব্লাড গ্রুপ অনুযায়ী যাচাইকৃত রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ পাঠান বা রক্তদাতা হিসেবে যোগ দিন — সম্পূর্ণ বিনামূল্যে।" data-en="Blood Network Baraikhali (BNB) — a network of volunteer blood donors in Baraikhali, Bangladesh. Find verified donors by blood group, send an urgent blood request or join as a donor — completely free.">
+<meta name="keywords" content="রক্তদাতা, ব্লাড ডোনার, বাড়ৈখালী, রক্ত দরকার, জরুরি রক্ত, রক্তের গ্রুপ, Blood Network Baraikhali, BNB, blood donor Bangladesh, find blood donor">
+<meta name="author" content="Blood Network Baraikhali">
+<meta name="application-name" content="BNB">
+<meta name="geo.region" content="BD">
+<meta name="geo.placename" content="Baraikhali">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ourbnb.org/">
 <script type="application/ld+json">
@@ -13,20 +18,40 @@
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": ["Organization", "NGO"],
       "@id": "https://ourbnb.org/#org",
       "name": "Blood Network Baraikhali",
-      "alternateName": ["B.N.B", "ব্লাড নেটওয়ার্ক বড়াইখালী"],
+      "alternateName": ["BNB", "ব্লাড নেটওয়ার্ক বাড়ৈখালী"],
       "url": "https://ourbnb.org/",
-      "logo": "https://ourbnb.org/assets/images/icon-512.png",
-      "description": "স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক — রক্তের গ্রুপ অনুযায়ী রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ পাঠান, রক্তদাতা হিসেবে যোগ দিন।",
-      "areaServed": { "@type": "Place", "name": "Baraikhali, Bangladesh" }
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://ourbnb.org/#logo",
+        "url": "https://ourbnb.org/assets/images/icon-512.png",
+        "contentUrl": "https://ourbnb.org/assets/images/icon-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Blood Network Baraikhali লোগো"
+      },
+      "image": "https://ourbnb.org/assets/images/og-image.jpg",
+      "description": "বাড়ৈখালীর স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক — রক্তের গ্রুপ অনুযায়ী রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ পাঠান, রক্তদাতা হিসেবে যোগ দিন।",
+      "email": "contact@bloodnetworkbaraikhali.org",
+      "sameAs": ["https://facebook.com/bloodnetworkbaraikhali"],
+      "areaServed": { "@type": "Place", "name": "Baraikhali, Bangladesh" },
+      "knowsLanguage": ["bn", "en"],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "emergency blood request",
+        "email": "contact@bloodnetworkbaraikhali.org",
+        "areaServed": "BD",
+        "availableLanguage": ["Bengali", "English"]
+      }
     },
     {
       "@type": "WebSite",
       "@id": "https://ourbnb.org/#website",
       "url": "https://ourbnb.org/",
       "name": "Blood Network Baraikhali",
+      "alternateName": ["BNB", "ব্লাড নেটওয়ার্ক বাড়ৈখালী"],
       "inLanguage": ["bn", "en"],
       "publisher": { "@id": "https://ourbnb.org/#org" }
     }
@@ -37,35 +62,41 @@
 <!-- Open Graph (Facebook, WhatsApp, Messenger, Telegram, LinkedIn ...) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Blood Network Baraikhali">
-<meta property="og:title" content="Blood Network Baraikhali (B.N.B)">
+<meta property="og:title" content="Blood Network Baraikhali (BNB) — রক্তদাতা খুঁজুন">
 <meta property="og:description" content="জরুরি মুহূর্তে বিশ্বস্ত রক্তদাতা খুঁজে পাওয়ার সবচেয়ে সহজ উপায়।">
 <meta property="og:url" content="https://ourbnb.org/">
-<meta property="og:image" content="https://ourbnb.org/assets/images/icon-512.png">
-<meta property="og:image:secure_url" content="https://ourbnb.org/assets/images/icon-512.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
+<meta property="og:image" content="https://ourbnb.org/assets/images/og-image.jpg">
+<meta property="og:image:secure_url" content="https://ourbnb.org/assets/images/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Blood Network Baraikhali লোগো">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:locale:alternate" content="en_US">
 
 <!-- Twitter / X card -->
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Blood Network Baraikhali (B.N.B)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood Network Baraikhali (BNB) — রক্তদাতা খুঁজুন">
 <meta name="twitter:description" content="জরুরি মুহূর্তে বিশ্বস্ত রক্তদাতা খুঁজে পাওয়ার সবচেয়ে সহজ উপায়।">
-<meta name="twitter:image" content="https://ourbnb.org/assets/images/icon-512.png">
-<title>Blood Network Baraikhali (B.N.B) — রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ</title>
+<meta name="twitter:image" content="https://ourbnb.org/assets/images/og-image.jpg">
+<meta name="twitter:image:alt" content="Blood Network Baraikhali লোগো">
+<title>Blood Network Baraikhali (BNB) — বাড়ৈখালীর রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ</title>
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="assets/js/i18n.js"></script>
-<link rel="apple-touch-icon" href="assets/images/icon-192.png">
-<link rel="icon" type="image/png" href="assets/images/icon-192.png">
+<!-- Favicon: Google search results shows this icon (must be square, multiple of 48px, crawlable) -->
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/images/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
 <meta name="theme-color" content="#9E1B32">
 <!-- PWA: installable home-screen app + offline app-shell (see manifest.json / service-worker.js) -->
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="B.N.B">
+<meta name="apple-mobile-web-app-title" content="BNB">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,9 +110,11 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js">
 <link rel="stylesheet" media="print" data-async-css href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
+<script src="assets/js/bnb-core.js"></script>
 <script src="assets/js/early.js"></script>
 </head>
 <body>
+<noscript><div style="padding:16px;text-align:center;font-family:sans-serif"><h1>Blood Network Baraikhali (BNB)</h1><p>বাড়ৈখালীর স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। জরুরি রক্তের প্রয়োজনে রক্তদাতা খুঁজুন, রক্তের অনুরোধ পাঠান বা রক্তদাতা হিসেবে যোগ দিন — সম্পূর্ণ বিনামূল্যে। সাইটটি পুরোপুরি ব্যবহার করতে JavaScript চালু করুন।</p></div></noscript>
 <a class="skipLink" href="#main" id="skipLink">মূল অংশে যান</a>
 <div id="pageSkel" aria-hidden="true">
   <div class="skInner">
@@ -159,7 +192,7 @@
   </div>
 </nav>
 
-<header class="hero" id="top" data-title="Blood Network Baraikhali (B.N.B) — রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ" data-desc="Blood Network Baraikhali (B.N.B) — স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। ব্লাড গ্রুপ অনুযায়ী যাচাইকৃত রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ পাঠান বা রক্তদাতা হিসেবে যোগ দিন — সম্পূর্ণ বিনামূল্যে।" data-desc-en="Blood Network Baraikhali (B.N.B) — a network of volunteer blood donors. Find verified donors by blood group, send an urgent blood request or join as a donor — completely free.">
+<header class="hero" id="top" data-title="Blood Network Baraikhali (BNB) — বাড়ৈখালীর রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ" data-desc="Blood Network Baraikhali (BNB) — বাড়ৈখালীর স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। ব্লাড গ্রুপ অনুযায়ী যাচাইকৃত রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ পাঠান বা রক্তদাতা হিসেবে যোগ দিন — সম্পূর্ণ বিনামূল্যে।" data-desc-en="Blood Network Baraikhali (BNB) — a network of volunteer blood donors in Baraikhali, Bangladesh. Find verified donors by blood group, send an urgent blood request or join as a donor — completely free.">
   <div class="noticeBar" id="noticeBar" role="alert">
     <div class="noticeBarInner">
       <i class="fa-solid fa-triangle-exclamation noticeBarIcon" aria-hidden="true"></i>
@@ -168,15 +201,19 @@
       </div>
     </div>
   </div>
+  <div class="heroMapBg" id="heroMap" role="img" aria-label="বাংলাদেশ থেকে মুন্সিগঞ্জ ও শ্রীনগর হয়ে বাড়ৈখালী ইউনিয়ন পর্যন্ত ম্যাপ">
+    <svg class="heroMapSvg" id="heroMapSvg" viewBox="0 0 4400 6200" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"></svg>
+  </div>
   <div class="heroBgOverlay" id="heroBgOverlay"></div>
-
   <div class="heroContent">
+    <div class="heroSearchBox">
+      <input type="text" id="donationSearchInput" class="heroSearchInput" maxlength="100" placeholder="ID, নাম, হাসপাতাল বা রক্তের গ্রুপ দিয়ে খুঁজুন..." aria-label="ID, নাম, হাসপাতাল বা রক্তের গ্রুপ দিয়ে খুঁজুন">
+      <button type="button" id="donationSearchBtn" class="heroSearchBtn" aria-label="খুঁজুন">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      </button>
+    </div>
     <h1 class="heroTitle editable-field" data-key="heroTitle" contenteditable="false">প্রতিটি ফোঁটা রক্ত, একটি নতুন জীবনের গল্প</h1>
     <p class="heroSubtitle editable-field" data-key="heroSubtitle" contenteditable="false">জরুরি মুহূর্তে নির্ভরযোগ্য রক্তদাতা খুঁজে পাওয়ার সবচেয়ে সহজ উপায়। বিনামূল্যে ও স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্কে আজই যুক্ত হোন, জীবন বাঁচাতে হাত বাড়ান।</p>
-    <button type="button" class="heroEmergencyBtn" id="heroEmergencyBtn">
-      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-      জরুরি রক্তের প্রয়োজন? অনুরোধ পাঠান
-    </button>
     <div class="heroPhoneRow" id="heroPhoneRow">
       <a class="heroPhoneChip ccTrigger" id="heroPhoneChip1" href="tel:">
         <i class="fa-solid fa-phone" aria-hidden="true"></i>
@@ -191,24 +228,35 @@
         <span class="heroPhoneChipText"><span id="heroPhoneChipName3">নাম ৩</span><span id="heroPhoneChipText3">01XXXXXXXXX</span></span>
       </a>
     </div>
-    <div class="heroSearchBox">
-      <input type="text" id="donationSearchInput" class="heroSearchInput" maxlength="100" placeholder="ID, নাম, হাসপাতাল বা রক্তের গ্রুপ দিয়ে খুঁজুন..." aria-label="ID, নাম, হাসপাতাল বা রক্তের গ্রুপ দিয়ে খুঁজুন">
-      <button type="button" id="donationSearchBtn" class="heroSearchBtn" aria-label="খুঁজুন">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-      </button>
-    </div>
   </div>
+
+  <button type="button" class="heroScrollCue" id="heroScrollCue" aria-label="নিচে স্ক্রল করুন">
+    <span class="heroScrollText">নিচে স্ক্রল করুন</span>
+    <span class="heroScrollMouse" aria-hidden="true"><i></i></span>
+    <span class="heroScrollChev" aria-hidden="true"></span>
+  </button>
 
   <div class="heroPulseWrap">
     <canvas class="heroPulseCanvas" id="heroPulseCanvas" aria-hidden="true"></canvas>
   </div>
 </header>
 
+<section class="mapSection" id="mapSection" data-home-section="map" aria-label="আমাদের কর্মএলাকা">
+  <div class="mapSectionHead"><span class="mapSectionEyebrow">আমাদের লক্ষ্য</span></div>
+  <div class="mapSectionBody" id="mapSectionBody"></div>
+  <div class="mapCapBlock" id="mapCapBlock">
+    <div class="mapCapName" id="heroMapCap" aria-live="off">বাড়ৈখালী ইউনিয়ন</div>
+    <div class="mapCapSteps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="mapCapGoalLabel">আমাদের লক্ষ্য</div>
+    <div class="mapCapGoal"><span class="goalFull">বাড়ৈখালী থেকে সারা বাংলাদেশ</span><span class="goalShort">বাড়ৈখালী থেকে সারা বাংলাদেশ</span></div>
+  </div>
+</section>
+
 <main id="main">
 
   <section class="statsSection" id="stats" data-home-section="stats">
     <div class="statsSectionInner reveal">
-      <div class="statsGrid">
+      <div class="statsGrid" data-sig="donors,donations,last28,visitors">
         <div class="statCard" style="--accent:var(--crimson);">
           <div class="statNumber" id="statDonors">0</div>
           <div class="statLabelBn">মোট রক্তদাতা</div>
@@ -327,27 +375,48 @@
     </div>
   </section>
 
+  <section class="recordsHome reveal dataSection sectionHidden" id="recordsHomeSection" data-home-section="records">
+    <span class="sectionEyebrow">রক্তদানের তালিকা</span>
+    <div class="donationGalleryHead">
+      <h2 class="donationGalleryHeading" data-sec-title="records">সকল রক্তদান রেকর্ড</h2>
+    </div>
+    <div class="recordsGrid recordsHomeGrid" id="recordsHomeGrid"></div>
+    <div class="seeAllWrap recordsHomeMore" id="recordsHomeMore" style="display:none;">
+      <a class="seeAllBtn" href="donations/index.html">আরও দেখুন <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
   <section class="about reveal" id="aboutSection" data-home-section="about">
-    <div class="aboutCard">
-      <div class="aboutImageFrame">
-        <div class="aboutImageWrap placeholderMode" id="aboutImageWrap">
-          <div class="imgSkeleton" aria-hidden="true"></div>
-          <img loading="lazy" decoding="async" class="aboutImage" id="aboutImageEl" src="" alt="Blood Network Baraikhali">
-          <span class="aboutPlaceholderMark">
-            <i class="fa-solid fa-droplet" aria-hidden="true"></i>
-          </span>
+    <div class="aboutWrap">
+      <div class="aboutMedia">
+        <div class="aboutImageFrame">
+          <div class="aboutImageWrap placeholderMode" id="aboutImageWrap">
+            <div class="imgSkeleton" aria-hidden="true"></div>
+            <img loading="lazy" decoding="async" class="aboutImage" id="aboutImageEl" src="" alt="Blood Network Baraikhali">
+            <span class="aboutPlaceholderMark">
+              <i class="fa-solid fa-droplet" aria-hidden="true"></i>
+            </span>
+          </div>
+          <span class="aboutStamp"><i class="fa-solid fa-droplet" aria-hidden="true"></i></span>
         </div>
-        <span class="aboutStamp"><i class="fa-solid fa-droplet" aria-hidden="true"></i></span>
       </div>
-      <div class="aboutTextCol">
-        <span class="sectionEyebrow">আমাদের সম্পর্কে</span>
+      <div class="aboutBody">
         <h2 class="aboutTitle editable-field" data-key="aboutTitle" contenteditable="false">আমরা কারা</h2>
         <p class="aboutText editable-field" data-key="aboutText" contenteditable="false">Blood Network Baraikhali একটি স্বেচ্ছাসেবী রক্তদাতা প্ল্যাটফর্ম, যেখানে যাচাইকৃত রক্তদাতাদের তথ্য একত্রে রাখা হয় যাতে জরুরি প্রয়োজনে দ্রুত সঠিক রক্তদাতার সাথে যোগাযোগ করা যায়। আমাদের লক্ষ্য — প্রতিটি এলাকায় যেন রক্তের অভাবে কোনো জীবন ঝুঁকিতে না পড়ে।</p>
-        <div class="aboutTags">
-          <span class="aboutTag"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> যাচাইকৃত</span>
-          <span class="aboutTag"><i class="fa-solid fa-bolt" aria-hidden="true"></i> ২৪/৭ সাড়া</span>
-          <span class="aboutTag"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i> সম্পূর্ণ বিনামূল্যে</span>
-        </div>
+        <ul class="aboutPoints">
+          <li class="aboutPoint">
+            <span class="aboutPointIcon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+            <div><span class="aboutPointLabel">যাচাইকৃত</span><span class="aboutPointNote">তালিকাভুক্ত প্রতিটি রক্তদাতার তথ্য মিলিয়ে নেওয়া হয়</span></div>
+          </li>
+          <li class="aboutPoint">
+            <span class="aboutPointIcon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+            <div><span class="aboutPointLabel">২৪/৭ সাড়া</span><span class="aboutPointNote">জরুরি প্রয়োজনে যেকোনো সময় যোগাযোগ করা যায়</span></div>
+          </li>
+          <li class="aboutPoint">
+            <span class="aboutPointIcon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></span>
+            <div><span class="aboutPointLabel">সম্পূর্ণ বিনামূল্যে</span><span class="aboutPointNote">রক্তদাতা খুঁজতে বা হতে কোনো খরচ নেই</span></div>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
@@ -428,7 +497,7 @@
 <!-- ============================================================
      রুট পেজ ১ — কীভাবে কাজ করে
      ============================================================ -->
-<section class="routePage" id="route-process" data-path="how-it-works/" data-title="কীভাবে কাজ করে — রক্ত খুঁজুন বা রক্তদাতা হোন | Blood Network Baraikhali" data-desc="জরুরি প্রয়োজনে রক্ত খুঁজতে বা রক্তদাতা হতে কী করবেন, ধাপে ধাপে জানুন। Blood Network Baraikhali-এর সেবা সম্পূর্ণ বিনামূল্যে।" data-desc-en="Step by step: what to do to find blood in an emergency or to become a donor. Blood Network Baraikhali is completely free." data-h1="কীভাবে কাজ করে">
+<section class="routePage" id="route-process" data-path="how-it-works/" data-title="কীভাবে রক্ত খুঁজবেন বা রক্তদাতা হবেন — ধাপে ধাপে গাইড | Blood Network Baraikhali" data-desc="জরুরি প্রয়োজনে রক্ত খুঁজতে বা রক্তদাতা হতে কী করবেন, ধাপে ধাপে জানুন। Blood Network Baraikhali-এর সেবা সম্পূর্ণ বিনামূল্যে।" data-desc-en="Step by step: what to do to find blood in an emergency or to become a donor. Blood Network Baraikhali is completely free." data-h1="কীভাবে কাজ করে">
   <div class="routePageInner">
     <div class="processCols">
       <div class="processColCard dataSection recipientCol" id="processColRecipient">
@@ -564,7 +633,7 @@
 <!-- ============================================================
      রুট পেজ ৪ — সংবাদ ও আপডেট (তালিকা) + বিস্তারিত পেজ
      ============================================================ -->
-<section class="routePage" id="route-news" data-path="news/" data-title="সংবাদ ও আপডেট | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর সর্বশেষ সংবাদ, ঘোষণা ও রক্তদান কার্যক্রমের আপডেট।" data-desc-en="The latest news, announcements and blood donation updates from Blood Network Baraikhali." data-h1="সংবাদ ও আপডেট">
+<section class="routePage" id="route-news" data-path="news/" data-title="রক্তদান সংবাদ ও আপডেট — বাড়ৈখালী | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর সর্বশেষ সংবাদ, ঘোষণা ও রক্তদান কার্যক্রমের আপডেট।" data-desc-en="The latest news, announcements and blood donation updates from Blood Network Baraikhali." data-h1="সংবাদ ও আপডেট">
   <div class="routePageInner">
     <div class="newsLoading" id="newsLoading" role="status" aria-live="polite">
       <span class="newsLoadingSpinner" aria-hidden="true"></span><span>সংবাদ লোড হচ্ছে…</span>
@@ -586,7 +655,7 @@
 <!-- ============================================================
      রুট পেজ — নিকটস্থ হাসপাতাল ও ব্লাড ব্যাংক
      ============================================================ -->
-<section class="routePage" id="route-hospitals" data-path="hospitals/" data-title="হাসপাতাল ও ব্লাড ব্যাংক | Blood Network Baraikhali" data-desc="জরুরি প্রয়োজনে যোগাযোগের জন্য হাসপাতাল ও ব্লাড ব্যাংকের তালিকা — Blood Network Baraikhali।" data-desc-en="A list of hospitals and blood banks to contact in an emergency — Blood Network Baraikhali." data-h1="হাসপাতাল ও ব্লাড ব্যাংক">
+<section class="routePage" id="route-hospitals" data-path="hospitals/" data-title="হাসপাতাল ও ব্লাড ব্যাংকের তালিকা — বাড়ৈখালী | Blood Network Baraikhali" data-desc="জরুরি প্রয়োজনে যোগাযোগের জন্য হাসপাতাল ও ব্লাড ব্যাংকের তালিকা — Blood Network Baraikhali।" data-desc-en="A list of hospitals and blood banks to contact in an emergency — Blood Network Baraikhali." data-h1="হাসপাতাল ও ব্লাড ব্যাংক">
   <div class="routePageInner">
     <div class="hospitalsBody dataSection" id="hospitalsSection">
       <div class="hospitalGrid" id="hospitalsList"></div>
@@ -598,7 +667,7 @@
 <!-- ============================================================
      রুট পেজ ৫ — সকল রক্তদান রেকর্ড (কার্ড আকারে)
      ============================================================ -->
-<section class="routePage" id="route-donations" data-path="donations/" data-title="রক্তদান রেকর্ড — সকল রক্তদানের তালিকা | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর মাধ্যমে হওয়া সকল রক্তদানের রেকর্ড। নাম, ID বা হাসপাতাল দিয়ে খুঁজুন ও রক্তের গ্রুপ অনুযায়ী ফিল্টার করুন।" data-desc-en="Records of all blood donations made through Blood Network Baraikhali. Search by name, ID or hospital and filter by blood group." data-h1="সকল রক্তদান রেকর্ড">
+<section class="routePage" id="route-donations" data-path="donations/" data-title="রক্তদানের রেকর্ড ও তালিকা — বাড়ৈখালী | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর মাধ্যমে হওয়া সকল রক্তদানের রেকর্ড। নাম, ID বা হাসপাতাল দিয়ে খুঁজুন ও রক্তের গ্রুপ অনুযায়ী ফিল্টার করুন।" data-desc-en="Records of all blood donations made through Blood Network Baraikhali. Search by name, ID or hospital and filter by blood group." data-h1="সকল রক্তদান রেকর্ড">
   <div class="routePageInner">
     <div class="recordsToolbar">
       <div class="recordsSearchBox">
@@ -625,7 +694,7 @@
 </section>
 
 <!-- রুট পেজ — সব রক্তদানের ছবি (প্রতি পেজে ২০টি) -->
-<section class="routePage" id="route-gallery" data-path="gallery/" data-title="রক্তদানের ছবি | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর মাধ্যমে হওয়া রক্তদানের মুহূর্তের ছবির সংগ্রহ।" data-desc-en="A collection of photos from blood donations made through Blood Network Baraikhali." data-h1="সব রক্তদানের ছবি">
+<section class="routePage" id="route-gallery" data-path="gallery/" data-title="রক্তদানের ছবি — গ্যালারি | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর মাধ্যমে হওয়া রক্তদানের মুহূর্তের ছবির সংগ্রহ।" data-desc-en="A collection of photos from blood donations made through Blood Network Baraikhali." data-h1="সব রক্তদানের ছবি">
   <div class="routePageInner">
     <div class="galleryAllGrid" id="galleryAllGrid"></div>
     <div class="sectionEmptyState" id="galleryAllEmpty"><i class="fa-solid fa-images" aria-hidden="true"></i><span>এখনও কোনো ছবি যোগ করা হয়নি</span></div>
@@ -634,11 +703,11 @@
 </section>
 
 <!-- রুট পেজ — আমাদের সম্পর্কে ও যোগাযোগ -->
-<section class="routePage" id="route-about" data-path="about/" data-title="আমাদের সম্পর্কে ও যোগাযোগ | Blood Network Baraikhali" data-desc="Blood Network Baraikhali (B.N.B) — স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। আমরা কারা, কী করি এবং জরুরি প্রয়োজনে কীভাবে যোগাযোগ করবেন।" data-desc-en="Blood Network Baraikhali (B.N.B) — a network of volunteer blood donors. Who we are, what we do and how to contact us in an emergency." data-h1="আমাদের সম্পর্কে ও যোগাযোগ">
+<section class="routePage" id="route-about" data-path="about/" data-title="আমাদের সম্পর্কে ও যোগাযোগ — রক্তদাতা নেটওয়ার্ক | Blood Network Baraikhali" data-desc="Blood Network Baraikhali (BNB) — স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। আমরা কারা, কী করি এবং জরুরি প্রয়োজনে কীভাবে যোগাযোগ করবেন।" data-desc-en="Blood Network Baraikhali (BNB) — a network of volunteer blood donors. Who we are, what we do and how to contact us in an emergency." data-h1="আমাদের সম্পর্কে ও যোগাযোগ">
   <div class="routePageInner">
     <div class="legalBody">
       <h2>আমরা কারা</h2>
-      <p>Blood Network Baraikhali (B.N.B) স্বেচ্ছাসেবী রক্তদাতাদের একটি নেটওয়ার্ক। রক্তের গ্রুপ অনুযায়ী যাচাইকৃত রক্তদাতা খুঁজে পেতে, জরুরি রক্তের অনুরোধ জানাতে এবং রক্তদাতা হিসেবে যুক্ত হতে এই ওয়েবসাইটটি তৈরি। আমাদের সব সেবা সম্পূর্ণ বিনামূল্যে।</p>
+      <p>Blood Network Baraikhali (BNB) স্বেচ্ছাসেবী রক্তদাতাদের একটি নেটওয়ার্ক। রক্তের গ্রুপ অনুযায়ী যাচাইকৃত রক্তদাতা খুঁজে পেতে, জরুরি রক্তের অনুরোধ জানাতে এবং রক্তদাতা হিসেবে যুক্ত হতে এই ওয়েবসাইটটি তৈরি। আমাদের সব সেবা সম্পূর্ণ বিনামূল্যে।</p>
 
       <h2>আমরা কী করি</h2>
       <ul>
@@ -675,7 +744,7 @@
       <p class="legalUpdated">সর্বশেষ হালনাগাদ: ২১ নভেম্বর ২০২৬</p>
 
       <h2>১. আমরা কারা</h2>
-      <p>এই ওয়েবসাইট (ourbnb.org) পরিচালনা করে Blood Network Baraikhali (B.N.B), একটি স্বেচ্ছাসেবী রক্তদাতা নেটওয়ার্ক। এই পেজে বলা আছে আপনার কোন তথ্য আমরা নিই, কেন নিই এবং কীভাবে সুরক্ষিত রাখি।</p>
+      <p>এই ওয়েবসাইট (ourbnb.org) পরিচালনা করে Blood Network Baraikhali (BNB), একটি স্বেচ্ছাসেবী রক্তদাতা নেটওয়ার্ক। এই পেজে বলা আছে আপনার কোন তথ্য আমরা নিই, কেন নিই এবং কীভাবে সুরক্ষিত রাখি।</p>
 
       <h2>২. আমরা কোন তথ্য সংগ্রহ করি</h2>
       <p><b>আপনি ফর্মে যা দেন:</b></p>
@@ -974,7 +1043,7 @@
 <nav class="bottomNav" id="bottomNav" aria-label="মোবাইল মেনু">
   <a class="bnItem" href="index.html" data-nav-route="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span>হোম</span></a>
   <a class="bnItem" href="donations/index.html" data-nav-route="donations"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><span>রক্তদান</span></a>
-  <button type="button" class="bnItem bnRequest" id="bnRequestBtn"><span class="bnRequestIcon"><i class="fa-solid fa-hand-holding-droplet" aria-hidden="true"></i></span><span>অনুরোধ</span></button>
+  <button type="button" class="bnItem bnRequest joinCallTrigger" id="bnJoinBtn"><span class="bnRequestIcon"><i class="fa-solid fa-plus" aria-hidden="true"></i></span><span>ডোনার হোন</span></button>
   <a class="bnItem" href="news/index.html" data-nav-route="news"><i class="fa-solid fa-newspaper" aria-hidden="true"></i><span>সংবাদ</span></a>
   <button type="button" class="bnItem" id="bnMoreBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="bnSheet"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span>আরও</span></button>
 </nav>
@@ -1067,5 +1136,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="assets/js/app.js"></script>
     <script src="assets/js/install-bar.js?v=5" defer></script>
+<script src="assets/js/bd-map-data.js?v=1" defer></script>
+<script src="assets/js/hero-map.js?v=7" defer></script>
 </body>
 </html>
