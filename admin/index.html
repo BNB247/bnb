@@ -6,14 +6,20 @@
 <title>Admin Panel — Blood Network Baraikhali</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script src="../assets/js/login-guard.js"></script>
+<script src="../assets/js/bnb-core.js"></script>
 <link rel="apple-touch-icon" href="admin-icon-192.png">
 <link rel="icon" type="image/png" href="admin-icon-192.png">
 <meta name="theme-color" content="#9E1B32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
 <style>
   :root {
     --ink: #1B1512;
@@ -717,6 +723,158 @@
   .sidebarBrand .mark, .loginMark { background:#fff !important; padding:0; overflow:hidden; }
   .sidebarBrand .mark img, .loginMark img { width:100%; height:100%; object-fit:contain; display:block; }
   .loginMark { width:84px; height:84px; }
+
+  /* ============================================================
+     ADMIN TEAM & ACTIVITY
+     ============================================================ */
+  .atmStats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .atmStat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px 8px; text-align: center; box-shadow: var(--shadow); }
+  .atmStat b { display: block; font-size: 24px; font-weight: 800; line-height: 1.1; }
+  .atmStat span { display: block; margin-top: 4px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .atmHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .atmHead h3 { margin: 0; }
+  .atmLive { display: inline-flex; align-items: center; gap: 5px; color: var(--sage); font-size: 12px; font-weight: 700; }
+  .atmBulk, .atmFilters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .atmSelect, .atmSearch { height: 36px; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 14px; background: var(--paper); font-size: 12.5px; color: var(--ink); }
+  .atmSearch { min-width: 190px; }
+  .atmWarn { background: var(--amber-tint); border: 1px solid #E8CFA9; color: var(--ink); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 16px; font-size: 13px; line-height: 1.6; }
+  .atmWarn b { display: block; margin-bottom: 4px; }
+  .atmWarn code { font-family: var(--font-mono); font-size: 12px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; overflow-wrap: anywhere; }
+  .atmUidRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .atmEmpty { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 10px; line-height: 1.6; }
+  .atmNote { font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 12px; }
+  .atmTeamList { display: flex; flex-direction: column; }
+  .atmRow { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line-soft); }
+  .atmRow:last-child { border-bottom: none; }
+  .atmAvatar { position: relative; width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; background: var(--crimson-tint); color: var(--crimson); }
+  .atmAvatar::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--paper); background: #B7ADA7; }
+  .atmRow.is-online .atmAvatar::after { background: #2FA66A; }
+  .atmRow.is-away .atmAvatar::after { background: var(--amber); }
+  .atmInfo { min-width: 0; flex: 1; }
+  .atmName { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .atmMe { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; color: var(--crimson); background: var(--crimson-tint); border-radius: 999px; padding: 1px 7px; }
+  .atmState { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .atmRow.is-online .atmState { color: var(--sage); }
+  .atmRow.is-away .atmState { color: var(--amber); }
+  .atmSub { font-size: 12px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+  .atmSwitchBox { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; min-width: 84px; }
+  .atmSwitchLbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.3; }
+  .atmSwitch { position: relative; width: 46px; height: 26px; border: none; border-radius: 999px; background: #CFC5BE; cursor: pointer; transition: background .2s; padding: 0; }
+  .atmSwitch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform .2s; }
+  .atmSwitch.on { background: var(--sage); }
+  .atmSwitch.on::after { transform: translateX(20px); }
+  .atmSwitch:disabled { opacity: .5; cursor: default; }
+  .atmActivityList { display: flex; flex-direction: column; max-height: 640px; overflow-y: auto; }
+  .atmAct { display: flex; gap: 11px; padding: 11px 2px; border-bottom: 1px solid var(--line-soft); align-items: flex-start; }
+  .atmAct:last-child { border-bottom: none; }
+  .atmDot { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; background: var(--amber); }
+  .atmDot.k-add { background: var(--sage); }
+  .atmDot.k-delete { background: var(--crimson); }
+  .atmDot.k-update { background: var(--amber); }
+  .atmDot.k-access { background: #3A6EA5; }
+  .atmActMain { min-width: 0; flex: 1; }
+  .atmActLine { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+  .atmActDetail { font-size: 12px; color: var(--ink-soft); background: var(--cream); border: 1px solid var(--line-soft); border-radius: 8px; padding: 5px 9px; margin-top: 4px; overflow-wrap: anywhere; }
+  .atmActMeta { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; overflow-wrap: anywhere; }
+  .atmActTime { flex-shrink: 0; text-align: right; font-size: 11px; color: var(--muted); font-family: var(--font-mono); line-height: 1.5; }
+  .atmActTime b, .atmActTime span { display: block; }
+  .atmActTime b { color: var(--ink-soft); font-weight: 600; }
+  @media (max-width: 720px) {
+    .atmStats { grid-template-columns: repeat(2, 1fr); }
+    .atmRow { flex-wrap: wrap; }
+    .atmSwitchBox { flex-direction: row; min-width: 0; margin-left: 52px; }
+    .atmAct { flex-wrap: wrap; }
+    .atmActTime { text-align: left; margin-left: 20px; width: 100%; }
+    .atmSearch { min-width: 0; flex: 1; }
+  }
+
+  /* ============================================================
+     MOBILE LAYER — phones & small tablets (kept last so it wins)
+     ============================================================ */
+  .sidebarScrim { display: none; }
+  @media (max-width: 860px) {
+    .sidebar { width: min(84vw, 300px); }
+    .sidebar:not(.open) { box-shadow: none; visibility: hidden; transition: transform .28s var(--ease), visibility 0s linear .28s; }
+    .sidebar.open { visibility: visible; transition: transform .28s var(--ease); }
+    .sidebar.open + .sidebarScrim {
+      display: block; position: fixed; inset: 0; z-index: 150; background: rgba(20,12,10,.52);
+      -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: modalOverlayFadeIn .2s ease;
+    }
+    body:has(.sidebar.open) { overflow: hidden; }
+    .sidebarNav { padding-bottom: 24px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .navItem { min-height: 44px; }
+    .topbar {
+      gap: 10px; padding: env(safe-area-inset-top) 14px 0;
+      height: calc(var(--topbarH) + env(safe-area-inset-top));
+    }
+    .topbar > div:nth-child(2) { min-width: 0; flex: 1; }
+    .topbarTitle { font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbarRight { gap: 8px; flex-shrink: 0; }
+    .topbarLink { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+    .topbarLink i { font-size: 14px; }
+    #menuToggle { width: 40px; height: 40px; font-size: 19px; border-radius: 10px; flex-shrink: 0; }
+    .content { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+    .chipRow { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-right: -18px; padding: 2px 18px 6px 0; }
+    .chipRow::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; white-space: nowrap; }
+    .dataTable { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  }
+  @media (max-width: 560px) {
+    .content { padding: 14px 14px calc(28px + env(safe-area-inset-bottom)); }
+    .livePill { padding: 5px 9px; }
+    .chipRow { margin-right: -14px; padding-right: 14px; }
+    .card { padding: 16px 15px; margin-bottom: 14px; border-radius: 16px; }
+    .card h3 { margin-bottom: 12px; font-size: 14px; }
+    .panelHead { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 16px; }
+    .panelHead h2 { font-size: 19px; }
+    .panelHead p { font-size: 12.5px; }
+    .panelHead .btn { width: 100%; justify-content: center; }
+    .statGrid { gap: 10px; margin-bottom: 18px; }
+    .statCard { padding: 13px 13px 14px; border-radius: 14px; }
+    .statCard .icon { width: 32px; height: 32px; font-size: 13px; margin-bottom: 9px; }
+    .statCard .num { font-size: 22px; }
+    .statCard .lbl { font-size: 11.5px; line-height: 1.4; }
+    .dashHero { padding: 18px 16px; border-radius: 18px; }
+    .dashHero h2 { font-size: 19px; }
+    .dashHero .heroBtns .heroBtn { flex: 1 1 100%; justify-content: center; }
+    .btn { min-height: 40px; }
+    .btn.small { min-height: 36px; }
+    .field input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+    .field select, .field textarea, .loginInput, .searchBox input { font-size: 16px; }
+    .field input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), .field select { min-height: 44px; }
+    .tableToolbar { gap: 8px; }
+    .searchBox { max-width: none; min-width: 0; width: 100%; flex-basis: 100%; }
+    .modalBox { max-height: 92vh; max-height: 92dvh; }
+    .modalBoxBody { padding: 16px 16px 4px; }
+    .modalBoxFoot { padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); }
+    .modalBoxFoot .btn { flex: 1; justify-content: center; }
+    .toast { max-width: calc(100vw - 28px); bottom: calc(18px + env(safe-area-inset-bottom)); }
+
+    /* Admin team & activity */
+    .atmStats { gap: 10px; margin-bottom: 14px; }
+    .atmStat { padding: 12px 6px; }
+    .atmStat b { font-size: 21px; }
+    .atmHead { gap: 10px; align-items: stretch; }
+    .atmHead h3 { width: 100%; }
+    .atmBulk { width: 100%; }
+    .atmBulk .btn { flex: 1; justify-content: center; }
+    .atmFilters { width: 100%; }
+    .atmSelect, .atmSearch { flex: 1 1 100%; min-width: 0; height: 42px; font-size: 16px; }
+    .atmRow { display: grid; grid-template-columns: 40px 1fr; gap: 10px 12px; align-items: start; padding: 14px 0; }
+    .atmSwitchBox {
+      grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; margin: 0; min-width: 0;
+      background: var(--cream); border: 1px solid var(--line-soft); border-radius: 12px; padding: 9px 12px;
+    }
+    .atmSwitchLbl { order: -1; text-align: left; font-size: 12.5px; color: var(--ink-soft); }
+    .atmSwitchLbl br { display: none; }
+    .atmSwitch { width: 52px; height: 30px; }
+    .atmSwitch::after { width: 24px; height: 24px; }
+    .atmSwitch.on::after { transform: translateX(22px); }
+    .atmActivityList { max-height: none; }
+    .atmAct { display: grid; grid-template-columns: 9px 1fr; gap: 0 10px; padding: 12px 0; }
+    .atmActTime { grid-column: 2; width: auto; margin: 6px 0 0; text-align: left; display: flex; gap: 8px; flex-wrap: wrap; }
+    .atmActTime b, .atmActTime span { display: inline; }
+  }
 </style>
 </head>
 <body>
@@ -777,6 +935,9 @@
       <button type="button" class="navItem" data-panel="gallery"><i class="fa-solid fa-image" aria-hidden="true"></i> গ্যালারি <span class="navBadge" id="navBadgeGallery">0</span></button>
       <button type="button" class="navItem" data-panel="calling-card"><i class="fa-solid fa-id-card" aria-hidden="true"></i> কলিং কার্ড</button>
 
+      <div class="sidebarGroupLabel">অ্যাডমিন</div>
+      <button type="button" class="navItem" data-panel="admins"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> অ্যাডমিন টিম ও অ্যাক্টিভিটি <span class="navBadge" id="navBadgeAdmins">0</span></button>
+
       <div class="sidebarGroupLabel">সেটিংস</div>
       <button type="button" class="navItem" data-panel="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i> সাইট সেটিংস</button>
     </nav>
@@ -785,6 +946,7 @@
       <button type="button" class="navItem" id="logoutBtn"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> লগআউট</button>
     </div>
   </aside>
+  <div class="sidebarScrim" id="sidebarScrim"></div>
 
   <div class="mainArea">
     <header class="topbar">
@@ -823,7 +985,12 @@
           <div class="statCard">
             <div class="icon" style="background:var(--sage-tint); color:var(--sage);"><i class="fa-solid fa-hand-holding-droplet" aria-hidden="true"></i></div>
             <div class="num" id="statTotalDonations">—</div>
-            <div class="lbl">ডোনেশন রেকর্ড</div>
+            <div class="lbl">মোট রক্তদান (১৩ আগস্ট ২০২৬ থেকে)</div>
+          </div>
+          <div class="statCard">
+            <div class="icon" style="background:var(--amber-tint); color:var(--amber);"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></div>
+            <div class="num" id="statRecordCards">—</div>
+            <div class="lbl">সাইটে প্রকাশিত রক্তদান রেকর্ড</div>
           </div>
           <div class="statCard">
             <div class="icon" style="background:var(--amber-tint); color:var(--amber);"><i class="fa-solid fa-eye" aria-hidden="true"></i></div>
@@ -839,6 +1006,28 @@
             <div class="icon" style="background:var(--sage-tint); color:var(--sage);"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
             <div class="num" id="statAppInstalls">—</div>
             <div class="lbl">অ্যাপ ইনস্টল (ডিভাইস)</div>
+          </div>
+        </div>
+        <div class="card chartCard" id="dataCheckCard" style="margin-bottom:18px;">
+          <div class="chartHead">
+            <div><h3><i class="fa-solid fa-scale-balanced"></i> ডেটা মিল-যাচাই</h3><small>ডোনার তালিকা, পাবলিক সাইটের সংখ্যা ও রক্তদান কার্ড একই উৎস থেকে মিলছে কি না — লাইভ</small></div>
+            <span class="chartTag" id="dcTag">যাচাই হচ্ছে…</span>
+          </div>
+          <div id="dcBody" style="font-size:13px; line-height:1.9; color:var(--ink);">ডোনার তালিকা লোড হচ্ছে…</div>
+          <div class="btnRow" id="dcBtns" style="justify-content:flex-start; flex-wrap:wrap; display:none;">
+            <button type="button" class="btn primary small" id="dcFixBtn"><i class="fa-solid fa-wrench"></i> অমিল ঠিক করুন</button>
+            <button type="button" class="btn small" id="dcCreateBtn"><i class="fa-solid fa-id-card"></i> কার্ড নেই এমন রক্তদাতার কার্ড বানান</button>
+          </div>
+        </div>
+        <div class="card chartCard" id="reqCheckCard" style="margin-bottom:18px;">
+          <div class="chartHead">
+            <div><h3><i class="fa-solid fa-hand-holding-medical"></i> রক্তের অনুরোধ মিল-যাচাই</h3><small>ডোনার লিস্টের "Blood Requests" খাতা ↔ রক্তদাতার রক্তদান-ইতিহাস — লাইভ</small></div>
+            <span class="chartTag" id="rcTag">যাচাই হচ্ছে…</span>
+          </div>
+          <div id="rcBody" style="font-size:13px; line-height:1.9; color:var(--ink);">অনুরোধের তালিকা লোড হচ্ছে…</div>
+          <div class="btnRow" id="rcBtns" style="justify-content:flex-start; flex-wrap:wrap; display:none;">
+            <button type="button" class="btn primary small" id="rcLinkBtn"><i class="fa-solid fa-link"></i> রক্তদাতা সংযুক্ত করুন</button>
+            <button type="button" class="btn small" id="rcHistBtn"><i class="fa-solid fa-calendar-plus"></i> ইতিহাসে রক্তদান যোগ করুন</button>
           </div>
         </div>
         <div class="card chartCard" style="margin-bottom:18px;">
@@ -1074,9 +1263,15 @@
         </div>
         <div class="card">
           <h3><i class="fa-solid fa-house" aria-hidden="true"></i> হোম পেজের সেকশন ক্রম</h3>
-          <p class="cardNote">হোম পেজে সেকশনগুলো যে ক্রমে দেখাবে। স্পনসর সেকশনও এখানে সরানো যায়। সবার শেষে রাখলে ফুটারের ঠিক উপরে সব পেজেই দেখাবে; মাঝে সরালে শুধু হোম পেজের সেই জায়গায় দেখাবে।</p>
+          <p class="cardNote">হোম পেজে সেকশনগুলো যে ক্রমে দেখাবে। মোবাইলের ম্যাপ সেকশনটিও এখানে সরানো/লুকানো যায় (ডেস্কটপে ম্যাপ হিরোর ডানে থাকে, তাই সেখানে এই ক্রমের প্রভাব নেই)। স্পনসর সেকশনও এখানে সরানো যায়। সবার শেষে রাখলে ফুটারের ঠিক উপরে সব পেজেই দেখাবে; মাঝে সরালে শুধু হোম পেজের সেই জায়গায় দেখাবে।</p>
           <div class="orderList" id="listHomeOrder"></div>
           <div class="saveBar"><button type="button" class="btn" data-order-reset="homeOrder"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> ডিফল্ট ক্রমে ফিরুন</button></div>
+        </div>
+        <div class="card">
+          <h3><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> পরিসংখ্যান কার্ড <span id="statsActiveCount" style="font-weight:600;color:var(--muted);font-size:.85em;"></span></h3>
+          <p class="cardNote">হোম পেজের পরিসংখ্যান অংশে কোন কোন কার্ড দেখাবে তা এখান থেকে ঠিক করুন। <b>একসাথে সর্বোচ্চ ৪টি</b> চালু রাখা যায়; নতুন একটি চালু করতে আগে একটি বন্ধ করুন। চালু কার্ডগুলো তীর দিয়ে উপরে/নিচে সরানো যায়। সব সংখ্যা সাইটের আসল ডেটা থেকে নিজে নিজেই আপডেট হয়।</p>
+          <div class="orderList" id="listStatsActive"></div>
+          <div class="saveBar"><button type="button" class="btn" data-stats-reset><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> ডিফল্টে ফিরুন</button></div>
         </div>
         <div class="card">
           <h3><i class="fa-solid fa-heading" aria-hidden="true"></i> সেকশনের শিরোনাম ও ছোট বর্ণনা</h3>
@@ -1219,6 +1414,54 @@
       </section>
 
       <!-- ============ SETTINGS ============ -->
+      <!-- ============ ADMIN TEAM & ACTIVITY ============ -->
+      <section class="panel" data-panel="admins">
+        <div class="panelHead">
+          <div><h2>অ্যাডমিন টিম ও অ্যাক্টিভিটি</h2><p>Donor List অ্যাপ ব্যবহারকারী সব অ্যাডমিনের লাইভ অবস্থা, কে কী করেছেন তার বিস্তারিত এবং প্রত্যেকের Donor delete access এখান থেকেই নিয়ন্ত্রণ করুন।</p></div>
+        </div>
+        <div class="atmWarn" id="atmSuperWarn" style="display:none;">
+          <b><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Delete access বদলানোর অনুমতি এখনো নেই</b>
+          <div>Firebase Console → Realtime Database → <b>Data</b> ট্যাবে <code>superAdmins</code> নামে নোড বানিয়ে তার ভেতরে নিচের UID-কে <code>true</code> করুন (Key = UID, Value = true), তারপর এই পেজ রিফ্রেশ করুন।</div>
+          <div class="atmUidRow"><code id="atmMyUid">—</code> <button type="button" class="btn small" id="atmCopyUid">UID কপি</button></div>
+        </div>
+        <div class="atmStats">
+          <div class="atmStat"><b id="atmOnline">0</b><span>অনলাইন</span></div>
+          <div class="atmStat"><b id="atmTotal">0</b><span>মোট অ্যাডমিন</span></div>
+          <div class="atmStat"><b id="atmToday">0</b><span>আজকের অ্যাক্টিভিটি</span></div>
+          <div class="atmStat"><b id="atmNoDelete">0</b><span>Delete বন্ধ</span></div>
+        </div>
+
+        <div class="card">
+          <div class="atmHead">
+            <h3><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Admin Team · <span class="atmLive"><span class="liveDot"></span>Live</span></h3>
+            <div class="atmBulk">
+              <button type="button" class="btn small danger" id="atmAllOff"><i class="fa-solid fa-ban" aria-hidden="true"></i> সবার Delete বন্ধ</button>
+              <button type="button" class="btn small" id="atmAllOn"><i class="fa-solid fa-check" aria-hidden="true"></i> সবার Delete চালু</button>
+            </div>
+          </div>
+          <div id="atmTeamList" class="atmTeamList"><div class="atmEmpty">লোড হচ্ছে…</div></div>
+          <div class="atmNote">Delete access বন্ধ করলে ওই অ্যাডমিনের Donor List থেকে Donor মোছার বাটন (একক ও বাল্ক) সরে যায় এবং চেষ্টা করলে ব্লক হয়ে নিচের অ্যাক্টিভিটিতে লেখা থাকে। শুধু Donor List অ্যাপ একবার খুলেছেন এমন অ্যাডমিনরাই এই তালিকায় আসেন।</div>
+        </div>
+
+        <div class="card">
+          <div class="atmHead">
+            <h3><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Recent Activity · <span class="atmLive"><span class="liveDot"></span>Live</span></h3>
+            <div class="atmFilters">
+              <select id="atmAdminFilter" class="atmSelect"><option value="">সব অ্যাডমিন</option></select>
+              <input type="search" id="atmSearch" class="atmSearch" placeholder="নাম, ডোনার, হাসপাতাল…">
+            </div>
+          </div>
+          <div class="chipRow" id="atmGroupChips">
+            <button type="button" class="chip on" data-atm-group="">সব</button>
+            <button type="button" class="chip" data-atm-group="donor">ডোনার</button>
+            <button type="button" class="chip" data-atm-group="record">ডোনেশন রেকর্ড</button>
+            <button type="button" class="chip" data-atm-group="request">ব্লাড রিকোয়েস্ট</button>
+            <button type="button" class="chip" data-atm-group="access">লগইন ও অ্যাক্সেস</button>
+          </div>
+          <div id="atmActivityList" class="atmActivityList"><div class="atmEmpty">লোড হচ্ছে…</div></div>
+        </div>
+      </section>
+
       <section class="panel" data-panel="settings">
         <div class="panelHead">
           <div><h2>সাইট সেটিংস</h2><p>সাইটের নাম, ভার্সন ও ফুটার তথ্য।</p></div>
@@ -1310,8 +1553,7 @@
 /* ============================================================
    FIREBASE INIT (same project/database as the public site)
    ============================================================ */
-const _cfgB64 = "eyJhcGlLZXkiOiJBSXphU3lDSDVvSEZ6dUM2cWJBalY3Y2dIV1FvcEh0R0ExODBqaVUiLCJhdXRoRG9tYWluIjoiYmxvb2QtbmV0d29yay1hODUxYi5maXJlYmFzZWFwcC5jb20iLCJkYXRhYmFzZVVSTCI6Imh0dHBzOi8vYmxvb2QtbmV0d29yay1hODUxYi1kZWZhdWx0LXJ0ZGIuYXNpYS1zb3V0aGVhc3QxLmZpcmViYXNlZGF0YWJhc2UuYXBwIiwicHJvamVjdElkIjoiYmxvb2QtbmV0d29yay1hODUxYiIsInN0b3JhZ2VCdWNrZXQiOiJibG9vZC1uZXR3b3JrLWE4NTFiLmZpcmViYXNlc3RvcmFnZS5hcHAiLCJtZXNzYWdpbmdTZW5kZXJJZCI6IjcxMzA1ODg2ODQyNCIsImFwcElkIjoiMTo3MTMwNTg4Njg0MjQ6d2ViOjU5OTQ0MWM5NTQ0OTBjYTVjYjE5ZmQiLCJtZWFzdXJlbWVudElkIjoiRy1TTDE2VEJKMkZRIn0=";
-const firebaseConfig = JSON.parse(atob(_cfgB64));
+const firebaseConfig = BNB.config();   // একটাই কনফিগ: assets/js/bnb-core.js
 let firebaseAvailable = false;
 let db, auth, donorsRef, appConfigRef, landingPageRef, visitorRef;
 
@@ -1735,7 +1977,7 @@ const DEFAULT_LANDING = {
   feature2Title: "জরুরি সাড়া", feature2Text: "ব্লাড গ্রুপ ও এলাকা অনুযায়ী মুহূর্তেই কাছাকাছি রক্তদাতা খুঁজে বের করা যায়, একদম ফ্রি-তে।",
   feature3Title: "সহজ ও বিনামূল্যে", feature3Text: "কোনো সাইনআপ ফি বা লুকানো খরচ নেই — যে কেউ রক্তদাতা হতে বা খুঁজতে পারেন সম্পূর্ণ বিনামূল্যে।",
   team: [], faqs: [], partners: [], news: [], hospitals: [],
-  sponsors: [], navOrder: [], homeOrder: [],
+  sponsors: [], navOrder: [], homeOrder: [], statsActive: [],
   secTitle_gallery: "সাম্প্রতিক রক্তদান", secSub_gallery: "",
   secTitle_features: "আমরা যা নিশ্চিত করি", secSub_features: "",
   secTitle_team: "যাদের নিয়ে আমরা", secSub_team: "স্বেচ্ছাসেবার মানসিকতা নিয়ে যারা প্রতিদিন জীবন বাঁচাতে কাজ করছেন",
@@ -1754,6 +1996,7 @@ const DEFAULT_LANDING = {
 };
 let landingData = Object.assign({}, DEFAULT_LANDING);
 let donorsCount = 0;
+let siteTotalDonations = 0;   // siteStats/totalDonations (১৩ আগস্ট ২০২৬ থেকে) — পাবলিক সাইটের সাথে একই উৎস
 let visitorCount = 0;
 let appInstallCount = 0;   // siteStats/appInstalls — মোট কতগুলো ডিভাইসে অ্যাপ ইনস্টল হয়েছে
 let newsLikes = {};   // newsLikes/{newsId} = মোট লাইক (লাইভ)
@@ -1775,6 +2018,7 @@ function normalizeLandingData() {
   landingData.sponsors = toArrayField(landingData.sponsors);
   landingData.navOrder = toArrayField(landingData.navOrder);
   landingData.homeOrder = toArrayField(landingData.homeOrder);
+  landingData.statsActive = toArrayField(landingData.statsActive);
   landingData.processStepsRecipient = toArrayField(landingData.processStepsRecipient);
   landingData.processStepsDonor = toArrayField(landingData.processStepsDonor);
 }
@@ -1809,9 +2053,16 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
+/* একই রেন্ডার বারবার ডাকা হলে (যেমন ৩০০টি child_added) শুধু শেষে একবার চলবে — ব্রাউজার আর আটকে যায় না */
+const _schedTimers = {};
+function sched(key, fn, delay) {
+  if (_schedTimers[key]) return;
+  _schedTimers[key] = setTimeout(() => { _schedTimers[key] = null; try { fn(); } catch (e) { console.log("render failed:", key, e); } }, delay == null ? 80 : delay);
+}
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
+    s.async = false; // একসাথে নামবে, কিন্তু ক্রম মেনে চলবে
     s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("Failed to load " + src));
     document.head.appendChild(s);
   });
@@ -1836,6 +2087,7 @@ const PANEL_TITLES = {
   donations: ["ডোনেশন রেকর্ড", "সার্চযোগ্য ডোনেশন রেকর্ড ব্যবস্থাপনা"],
   gallery: ["গ্যালারি", "হোমপেজ গ্যালারি ছবি ব্যবস্থাপনা"],
   "calling-card": ["কলিং কার্ড", "জরুরি যোগাযোগ নাম্বার ও কলিং কার্ড ছবি ব্যবস্থাপনা"],
+  admins: ["অ্যাডমিন টিম ও অ্যাক্টিভিটি", "কোন অ্যাডমিন এখন অনলাইন, কী করেছেন এবং Donor delete access চালু/বন্ধ"],
   settings: ["সাইট সেটিংস", "সাইটের নাম ও ফুটার তথ্য"]
 };
 function goToPanel(name) {
@@ -1852,6 +2104,9 @@ document.querySelectorAll(".navItem[data-panel]").forEach(btn => {
   btn.addEventListener("click", () => goToPanel(btn.getAttribute("data-panel")));
 });
 document.getElementById("menuToggle").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+document.getElementById("sidebarScrim").addEventListener("click", () => document.getElementById("sidebar").classList.remove("open"));
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("sidebar").classList.remove("open"); });
+window.addEventListener("resize", () => { if (window.innerWidth > 860) document.getElementById("sidebar").classList.remove("open"); });
 
 /* ============================================================
    RENDER — populate every panel from landingData
@@ -1868,7 +2123,7 @@ function renderImagePreview(key) {
   const box = document.getElementById("prev_" + key);
   if (!box) return;
   const url = landingData[key];
-  box.innerHTML = url ? '<img src="' + escAttr(url) + '" alt="">' : '<i class="fa-solid fa-image" aria-hidden="true"></i>';
+  box.innerHTML = url ? '<img loading="lazy" decoding="async" src="' + escAttr(url) + '" alt="">' : '<i class="fa-solid fa-image" aria-hidden="true"></i>';
 }
 function renderImagePreviews() {
   ["heroBackgroundImage", "aboutImage", "impactImage", "contactPhoto1", "contactPhoto2", "contactPhoto3"].forEach(renderImagePreview);
@@ -1889,7 +2144,7 @@ function renderNewsList() {
   } else {
     el.innerHTML = sorted.map(n =>
       '<div class="partnerCard"><div class="logoWrap" style="height:90px; border-radius:10px;">' +
-        (n.newsImage ? '<img src="' + escAttr(n.newsImage) + '" alt="" style="max-height:90px;">' : '<i class="fa-solid fa-newspaper" aria-hidden="true"></i>') +
+        (n.newsImage ? '<img loading="lazy" decoding="async" src="' + escAttr(n.newsImage) + '" alt="" style="max-height:90px;">' : '<i class="fa-solid fa-newspaper" aria-hidden="true"></i>') +
       '</div>' +
       '<div class="name" style="margin-bottom:2px;">' + escHtml(n.title || "শিরোনামহীন") + '</div>' +
       '<div style="font-size:11px; color:var(--muted); margin-bottom:10px;">' + escHtml(n.category || "সাধারণ") + ' · ' + newsDateLabel(n.date) + ' · <span style="color:var(--crimson);font-weight:700;"><i class="fa-solid fa-heart" aria-hidden="true"></i> ' + (parseInt(newsLikes[n.id], 10) || 0) + '</span>' + ((n.reportImages && Object.keys(n.reportImages).length) ? ' · <span style="color:var(--crimson);font-weight:700;"><i class="fa-solid fa-images" aria-hidden="true"></i> রিপোর্ট</span>' : '') + '</div>' +
@@ -1925,7 +2180,7 @@ function renderTeamList() {
   } else {
     el.innerHTML = '<table class="dataTable"><thead><tr><th></th><th>নাম</th><th>পদবি</th><th></th></tr></thead><tbody>' +
       landingData.team.map((m, i, arr) =>
-        '<tr><td><div class="rowThumb">' + (m.photo ? '<img src="' + escAttr(m.photo) + '" alt="">' : '<i class="fa-solid fa-user" aria-hidden="true"></i>') + '</div></td>' +
+        '<tr><td><div class="rowThumb">' + (m.photo ? '<img loading="lazy" decoding="async" src="' + escAttr(m.photo) + '" alt="">' : '<i class="fa-solid fa-user" aria-hidden="true"></i>') + '</div></td>' +
         '<td><b>' + escHtml(m.name) + '</b></td><td>' + escHtml(m.role) + '</td>' +
         '<td class="rowActions">' + moveBtnsHtml("team", m.id, i, arr.length, false) + '<button class="iconBtn" data-edit-item="team" data-id="' + m.id + '"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></td></tr>'
       ).join("") + '</tbody></table>';
@@ -1955,7 +2210,7 @@ function renderPartnersList() {
     el.innerHTML = emptyStateHtml("fa-handshake", "এখনও কোনো সহযোগী যোগ করা হয়নি");
   } else {
     el.innerHTML = landingData.partners.map((p, i, arr) =>
-      '<div class="partnerCard"><div class="logoWrap">' + (p.logo ? '<img src="' + escAttr(p.logo) + '" alt="">' : '<i class="fa-solid fa-building" aria-hidden="true"></i>') + '</div>' +
+      '<div class="partnerCard"><div class="logoWrap">' + (p.logo ? '<img loading="lazy" decoding="async" src="' + escAttr(p.logo) + '" alt="">' : '<i class="fa-solid fa-building" aria-hidden="true"></i>') + '</div>' +
       '<div class="name">' + escHtml(p.name) + '</div>' +
       '<div class="acts">' + moveBtnsHtml("partners", p.id, i, arr.length, true) + '<button class="iconBtn" data-edit-item="partner" data-id="' + p.id + '"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></div></div>'
     ).join("");
@@ -1982,7 +2237,7 @@ function renderSponsorsList() {
   } else {
     el.innerHTML = landingData.sponsors.map((s, i, arr) =>
       '<div class="partnerCard"><span class="tierTag ' + (SPONSOR_TIER_CLASS[s.tier] || "t-support") + '">' + escHtml(s.tier || "সহায়ক স্পনসর") + '</span>' +
-      '<div class="logoWrap">' + (s.logo ? '<img src="' + escAttr(s.logo) + '" alt="">' : '<i class="fa-solid fa-building" aria-hidden="true"></i>') + '</div>' +
+      '<div class="logoWrap">' + (s.logo ? '<img loading="lazy" decoding="async" src="' + escAttr(s.logo) + '" alt="">' : '<i class="fa-solid fa-building" aria-hidden="true"></i>') + '</div>' +
       '<div class="name">' + escHtml(s.name || "নামহীন") + '</div>' +
       '<div class="acts">' + moveBtnsHtml("sponsors", s.id, i, arr.length, true) +
       '<button class="iconBtn" data-edit-item="sponsor" data-id="' + s.id + '"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></div></div>'
@@ -2003,9 +2258,11 @@ const NAV_ITEMS = {
   "hospitals":   { label: "হাসপাতাল",               icon: "fa-hospital" }
 };
 const HOME_ITEMS = {
+  map:        { label: "ম্যাপ সেকশন (শুধু মোবাইলে — ডেস্কটপে ম্যাপ হিরোর ডানে থাকে)", icon: "fa-map-location-dot" },
   stats:      { label: "পরিসংখ্যান ও ব্লাড গ্রুপ কাউন্ট",     icon: "fa-chart-simple" },
   heroDonor:  { label: "আজকের হিরো (২৪ ঘণ্টা)",              icon: "fa-medal" },
   gallery:    { label: "সাম্প্রতিক রক্তদান (ছবির গ্যালারি)",  icon: "fa-images" },
+  records:    { label: "সকল রক্তদান রেকর্ড (হোমের কার্ড সারি)",   icon: "fa-clipboard-list" },
   about:      { label: "আমরা কারা",                           icon: "fa-circle-info" },
   features:   { label: "আমরা যা নিশ্চিত করি",                  icon: "fa-shield-heart" },
   team:       { label: "আমাদের টিম",                          icon: "fa-users" },
@@ -2026,7 +2283,18 @@ function mergeOrder(saved, defaults) {
     seen[key] = true;
     out.push({ key: key, visible: !(it && typeof it === "object" && it.visible === false) });
   });
-  defaults.forEach(k => { if (!seen[k]) out.push({ key: k, visible: true }); });
+  /* নতুন যোগ হওয়া সেকশন (যেমন "records") সংরক্ষিত ক্রমে না থাকলে শেষে না গিয়ে
+     ডিফল্ট ক্রমের ঠিক আগের সেকশনের পরেই বসে */
+  defaults.forEach((k, di) => {
+    if (seen[k]) return;
+    let at = out.length ? 0 : 0;
+    for (let j = di - 1; j >= 0; j--) {
+      const p = out.findIndex(x => x.key === defaults[j]);
+      if (p !== -1) { at = p + 1; break; }
+    }
+    out.splice(at, 0, { key: k, visible: true });
+    seen[k] = true;
+  });
   return out;
 }
 function currentOrder(which) { return mergeOrder(landingData[which], ORDER_META[which].defaults); }
@@ -2051,11 +2319,95 @@ function orderRowsHtml(which, offset) {
       '</div></div>';
   }).join("");
 }
+/* ---------- পরিসংখ্যান কার্ড (হোম) — সর্বোচ্চ ৪টি চালু ---------- */
+const STAT_MAX_ACTIVE = 4;
+const STAT_DEFAULT_ACTIVE = ["donors", "donations", "last28", "visitors"];
+const ADMIN_STAT_DEFS = {
+  donors:    { label: "মোট রক্তদাতা",              icon: "fa-users",            note: "নিবন্ধিত মোট রক্তদাতা" },
+  donations: { label: "মোট রক্তদান",               icon: "fa-droplet",          note: "এ পর্যন্ত মোট রক্তদান" },
+  last28:    { label: "গত ২৮ দিনে রক্তদান",        icon: "fa-calendar-days",    note: "সর্বশেষ ২৮ দিনের রক্তদান" },
+  last7:     { label: "গত ৭ দিনে রক্তদান",         icon: "fa-calendar-week",    note: "সর্বশেষ ৭ দিনের রক্তদান" },
+  thisMonth: { label: "এই মাসে রক্তদান",           icon: "fa-calendar-check",   note: "চলতি মাসের রক্তদান" },
+  ready:     { label: "রক্তদানে প্রস্তুত দাতা",     icon: "fa-heart-circle-check", note: "শেষ রক্তদানের পর ৯০+ দিন পার হয়েছে এমন দাতা" },
+  lives:     { label: "সম্ভাব্য জীবনের উপকার",      icon: "fa-hand-holding-heart", note: "মোট রক্তদান × ৩ (একটি রক্তদানে সর্বোচ্চ ৩ জনের উপকার)" },
+  topGroup:  { label: "সবচেয়ে বেশি দাতার গ্রুপ",    icon: "fa-ranking-star",     note: "যে ব্লাড গ্রুপের দাতা সবচেয়ে বেশি" },
+  hospitals: { label: "সহযোগী হাসপাতাল",           icon: "fa-hospital",         note: "হাসপাতাল তালিকার সংখ্যা" },
+  team:      { label: "টিম সদস্য",                 icon: "fa-people-group",     note: "টিম তালিকার সদস্য সংখ্যা" },
+  partners:  { label: "সহযোগী প্রতিষ্ঠান",          icon: "fa-handshake",        note: "পার্টনার তালিকার সংখ্যা" },
+  visitors:  { label: "মোট ভিজিটর",                icon: "fa-eye",              note: "ওয়েবসাইটের মোট ভিউ" }
+};
+function currentStatsActive() {
+  const seen = {}, out = [];
+  toArrayField(landingData.statsActive).forEach(k => { k = String(k); if (ADMIN_STAT_DEFS[k] && !seen[k]) { seen[k] = true; out.push(k); } });
+  const keys = out.slice(0, STAT_MAX_ACTIVE);
+  return keys.length ? keys : STAT_DEFAULT_ACTIVE.slice();
+}
+function renderStatsPanel() {
+  const box = document.getElementById("listStatsActive");
+  if (!box) return;
+  const active = currentStatsActive();
+  const inactive = Object.keys(ADMIN_STAT_DEFS).filter(k => active.indexOf(k) === -1);
+  const row = (k, i, on) => {
+    const d = ADMIN_STAT_DEFS[k];
+    return '<div class="orderItem' + (on ? "" : " off") + '">' +
+      '<span class="orderNum">' + (on ? (i + 1) : "–") + '</span>' +
+      '<span class="orderIcon"><i class="fa-solid ' + d.icon + '" aria-hidden="true"></i></span>' +
+      '<span class="orderLabel">' + escHtml(d.label) + '<small style="display:block;font-weight:400;opacity:.7;font-size:.8em;">' + escHtml(d.note) + '</small></span>' +
+      '<label class="orderSwitch" title="হোমে দেখান বা লুকান"><input type="checkbox" data-stat-toggle="' + k + '"' + (on ? " checked" : "") + '><span></span></label>' +
+      '<div class="orderMoves">' + (on ?
+        '<button type="button" class="iconBtn" data-stat-move="' + k + '" data-dir="-1" title="উপরে সরান"' + (i === 0 ? " disabled" : "") + '><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>' +
+        '<button type="button" class="iconBtn" data-stat-move="' + k + '" data-dir="1" title="নিচে সরান"' + (i === active.length - 1 ? " disabled" : "") + '><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>' : "") +
+      '</div></div>';
+  };
+  box.innerHTML = active.map((k, i) => row(k, i, true)).join("") + inactive.map(k => row(k, 0, false)).join("");
+  const cnt = document.getElementById("statsActiveCount");
+  if (cnt) cnt.textContent = "(চালু: " + active.length + "/" + STAT_MAX_ACTIVE + ")";
+}
+function saveStatsActive(arr) {
+  landingData.statsActive = arr;
+  if (firebaseAvailable && landingPageRef) {
+    landingPageRef.child("statsActive").set(arr).catch(err => { console.log("statsActive save failed:", err); showToast("সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন"); });
+  }
+  renderStatsPanel();
+  showToast("পরিসংখ্যান কার্ড সংরক্ষণ করা হয়েছে");
+}
+document.addEventListener("change", e => {
+  const t = e.target.closest ? e.target.closest("[data-stat-toggle]") : null;
+  if (!t) return;
+  const key = t.getAttribute("data-stat-toggle");
+  const active = currentStatsActive();
+  if (t.checked) {
+    if (active.length >= STAT_MAX_ACTIVE) { t.checked = false; showToast("সর্বোচ্চ " + STAT_MAX_ACTIVE + "টি কার্ড চালু রাখা যায় — আগে একটি বন্ধ করুন"); return; }
+    active.push(key);
+  } else {
+    if (active.length <= 1) { t.checked = true; showToast("কমপক্ষে ১টি কার্ড চালু থাকতে হবে"); return; }
+    active.splice(active.indexOf(key), 1);
+  }
+  saveStatsActive(active);
+});
+document.addEventListener("click", e => {
+  const mv = e.target.closest ? e.target.closest("[data-stat-move]") : null;
+  if (mv && !mv.disabled) {
+    const key = mv.getAttribute("data-stat-move"), dir = parseInt(mv.getAttribute("data-dir"), 10);
+    const active = currentStatsActive();
+    const i = active.indexOf(key), j = i + dir;
+    if (i < 0 || j < 0 || j >= active.length) return;
+    const tmp = active[i]; active[i] = active[j]; active[j] = tmp;
+    saveStatsActive(active);
+    return;
+  }
+  if (e.target.closest && e.target.closest("[data-stats-reset]")) {
+    if (!window.confirm("পরিসংখ্যান কার্ড ডিফল্টে ফিরিয়ে নেবেন?")) return;
+    saveStatsActive(STAT_DEFAULT_ACTIVE.slice());
+  }
+});
+
 function renderLayoutPanel() {
   const navBox = document.getElementById("listNavOrder");
   const homeBox = document.getElementById("listHomeOrder");
   if (navBox) navBox.innerHTML = fixedOrderRow(1, "fa-house", "হোম", "সবসময় প্রথমে") + orderRowsHtml("navOrder", 1);
   if (homeBox) homeBox.innerHTML = orderRowsHtml("homeOrder", 0);
+  renderStatsPanel();
 }
 function saveOrder(which, order) {
   landingData[which] = order;
@@ -2113,7 +2465,7 @@ function renderGalleryList() {
     el.innerHTML = emptyStateHtml("fa-image", "এখনও কোনো ছবি যোগ করা হয়নি");
   } else {
     el.innerHTML = landingData.donationPhotos.map(p =>
-      '<div class="partnerCard"><div class="logoWrap" style="height:90px;">' + (p.src ? '<img src="' + escAttr(p.src) + '" alt="" style="max-height:90px;">' : '<i class="fa-solid fa-image" aria-hidden="true"></i>') + '</div>' +
+      '<div class="partnerCard"><div class="logoWrap" style="height:90px;">' + (p.src ? '<img loading="lazy" decoding="async" src="' + escAttr(p.src) + '" alt="" style="max-height:90px;">' : '<i class="fa-solid fa-image" aria-hidden="true"></i>') + '</div>' +
       '<div class="acts"><button class="iconBtn" data-edit-item="galleryPhoto" data-id="' + p.id + '"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></div></div>'
     ).join("");
   }
@@ -2150,6 +2502,7 @@ function donationSerialMap() {
 }
 let donationSearchTerm = "";
 let donationGroupFilter = "";
+let donationShowLimit = 100; // বড় তালিকায় শুরুতে ১০০টি; বাকিগুলো "আরও দেখান" চাপলে
 function renderDonationsList() {
   const el = document.getElementById("listDonations");
   let records = landingData.donationRecords;
@@ -2166,6 +2519,9 @@ function renderDonationsList() {
   // সর্বশেষ রক্তদানের তারিখ অনুযায়ী: সবচেয়ে নতুন উপরে, সবচেয়ে পুরনো সবার নিচে
   const serialMap = donationSerialMap();
   records = records.slice().sort((a, b) => donationDateCompare(b, a));
+  const totalRecs = records.length;
+  const allRecs = records;
+  records = records.slice(0, donationShowLimit);
   if (!records.length) {
     el.innerHTML = emptyStateHtml("fa-hand-holding-droplet", donationSearchTerm ? "কোনো রেকর্ড খুঁজে পাওয়া যায়নি" : "এখনও কোনো রেকর্ড যোগ করা হয়নি");
   } else {
@@ -2175,18 +2531,23 @@ function renderDonationsList() {
       records.map((r, idx) =>
         '<div class="donationRow' + (idx === 0 ? ' topRow' : '') + '">' +
           '<div class="donationRank">' + (idx === 0 ? '<i class="fa-solid fa-crown" aria-hidden="true"></i>' : (serialMap.get(r) || idx + 1)) + '</div>' +
-          '<div class="rowThumb">' + (r.image && !r.hidePhoto ? '<img src="' + escAttr(r.image) + '" alt="">' : '<i class="fa-solid fa-user" aria-hidden="true"></i>') + '</div>' +
+          '<div class="rowThumb">' + (r.image && !r.hidePhoto ? '<img loading="lazy" decoding="async" src="' + escAttr(r.image) + '" alt="">' : '<i class="fa-solid fa-user" aria-hidden="true"></i>') + '</div>' +
           '<div class="donationNoBadge">#' + escHtml(r.donationNo) + '</div>' +
           '<div class="donationInfo"><b>' + escHtml(r.name) + '</b><span class="hosp"><i class="fa-solid fa-hospital" aria-hidden="true"></i>' + escHtml(r.hospitalName || "—") + '</span></div>' +
           '<div class="bloodGroupPill">' + escHtml(r.bloodGroup) + '</div>' +
           '<div class="rowActions"><a class="iconBtn" href="https://ourbnb.org/?id=' + encodeURIComponent(r.donationNo || "") + '" target="_blank" rel="noopener" title="দেখুন"><i class="fa-solid fa-eye" aria-hidden="true"></i></a><button class="iconBtn" data-edit-item="donationRecord" data-id="' + r.id + '" title="এডিট করুন"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></div>' +
         '</div>'
-      ).join("") + '</div>';
+      ).join("") + '</div>' +
+      (totalRecs > records.length ? '<div style="text-align:center;padding:14px"><button type="button" class="btn" id="donMoreBtn">আরও দেখান (' + (totalRecs - records.length) + 'টি বাকি)</button></div>' : '');
   }
   document.getElementById("navBadgeDonations").textContent = landingData.donationRecords.length;
 }
+document.addEventListener("click", e => {
+  if (e.target.closest && e.target.closest("#donMoreBtn")) { donationShowLimit += 200; renderDonationsList(); }
+});
 document.getElementById("donationSearchBox").addEventListener("input", e => {
   donationSearchTerm = e.target.value.trim();
+  donationShowLimit = 100;
   renderDonationsList();
 });
 
@@ -2196,12 +2557,17 @@ function emptyStateHtml(icon, msg) {
 
 function renderDashboardStats() {
   document.getElementById("statTotalDonors").textContent = donorsCount || 0;
-  document.getElementById("statTotalDonations").textContent = landingData.donationRecords.reduce((sum, r) => sum + (parseInt(r.visitCount, 10) || 1), 0);
+  document.getElementById("statTotalDonations").textContent = Number(siteTotalDonations || 0).toLocaleString("en-US");
+  const _rc = document.getElementById("statRecordCards"); if (_rc) _rc.textContent = landingData.donationRecords.length;
   document.getElementById("statVisitors").textContent = Number(totalViews || 0).toLocaleString("en-US");
   document.getElementById("statTeamCount").textContent = landingData.team.length;
   const _ai = document.getElementById("statAppInstalls");
   if (_ai) _ai.textContent = Number(appInstallCount || 0).toLocaleString("en-US");
-  renderDashCharts();
+  sched("dash", () => {
+    renderDashCharts();
+    try { renderDataCheck(); } catch (e) { /* ignore */ }
+    try { renderReqCheck(); } catch (e) { /* ignore */ }
+  }, 120);
 }
 
 
@@ -2263,7 +2629,7 @@ function renderRecentList() {
   const el = document.getElementById("chRecent"); if (!el) return;
   const list = drRecords().slice().sort((a, b) => donationDateCompare(b, a)).slice(0, 6);
   if (!list.length) { el.innerHTML = '<div class="chartEmpty">এখনও কোনো রেকর্ড নেই</div>'; return; }
-  el.innerHTML = list.map(r => '<div class="recentItem"><div class="rowThumb">' + (r.image && !r.hidePhoto ? '<img src="' + escAttr(r.image) + '" alt="">' : '<i class="fa-solid fa-user"></i>') + '</div>' +
+  el.innerHTML = list.map(r => '<div class="recentItem"><div class="rowThumb">' + (r.image && !r.hidePhoto ? '<img loading="lazy" decoding="async" src="' + escAttr(r.image) + '" alt="">' : '<i class="fa-solid fa-user"></i>') + '</div>' +
     '<div class="meta"><b>' + escHtml(r.name) + '</b><span>#' + escHtml(r.donationNo) + ' · ' + escHtml(r.hospitalName || "—") + (r.date ? ' · ' + escHtml(r.date) : '') + '</span></div>' +
     '<div class="bloodGroupPill" style="min-width:40px">' + escHtml(r.bloodGroup) + '</div></div>').join("");
 }
@@ -2275,13 +2641,14 @@ function renderRecentList() {
 let liveEntries = {}, totalViews = 0, dailyViews = {}, viewsRange = 30, serverOffset = 0;
 function bdDateKey(ts) { return new Date((ts || Date.now()) + 6 * 3600 * 1000).toISOString().slice(0, 10); }
 
-function renderLiveCount() {
+function renderLiveCount() { sched("live", _renderLiveCountNow); }
+function _renderLiveCountNow() {
   const cutoff = Date.now() + serverOffset - 5 * 60 * 1000;
   let n = 0;
   Object.keys(liveEntries || {}).forEach(k => { if ((parseInt(liveEntries[k], 10) || 0) >= cutoff) n++; });
   ["liveNowNum", "liveNowTop"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = n; });
 }
-setInterval(renderLiveCount, 30000);
+setInterval(() => { if (!document.hidden) renderLiveCount(); }, 30000);
 
 const BN_DIGITS = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
 function bnNum(n) { return String(n).replace(/[0-9]/g, d => BN_DIGITS[d]); }
@@ -2309,7 +2676,8 @@ function buildViewsPoints(N) {
   return pts;
 }
 
-function renderViewsChart() {
+function renderViewsChart() { sched("views", _renderViewsChartNow); }
+function _renderViewsChartNow() {
   const el = document.getElementById("chViews"); if (!el) return;
   const N = viewsRange, pts0 = buildViewsPoints(N), L = pts0.length;
   const sum = pts0.reduce((a, b) => a + b.n, 0);
@@ -2395,7 +2763,7 @@ function renderDonationSummary() {
 }
 document.addEventListener("click", e => {
   const c = e.target.closest && e.target.closest(".chip[data-grp]");
-  if (c) { donationGroupFilter = c.getAttribute("data-grp"); renderDonationsList(); }
+  if (c) { donationGroupFilter = c.getAttribute("data-grp"); donationShowLimit = 100; renderDonationsList(); }
 });
 document.getElementById("heroViewDonations").addEventListener("click", () => goToPanel("donations"));
 document.getElementById("recentViewAll").addEventListener("click", () => goToPanel("donations"));
@@ -2608,7 +2976,7 @@ function fieldRowHtml(f, value) {
   }
   if (f.type === "image") {
     return '<div class="field span2"><label>' + f.label + '</label><div class="imgUpload">' +
-      '<div class="imgUploadPreview" id="modalPrev_' + f.key + '">' + (value ? '<img src="' + escAttr(value) + '" alt="">' : '<i class="fa-solid fa-image" aria-hidden="true"></i>') + '</div>' +
+      '<div class="imgUploadPreview" id="modalPrev_' + f.key + '">' + (value ? '<img loading="lazy" decoding="async" src="' + escAttr(value) + '" alt="">' : '<i class="fa-solid fa-image" aria-hidden="true"></i>') + '</div>' +
       '<div class="imgUploadBtns">' +
       '<button type="button" class="btn small" data-modal-imgpick="' + f.key + '"><i class="fa-solid fa-upload" aria-hidden="true"></i> আপলোড</button>' +
       '<button type="button" class="btn small danger" data-modal-imgclear="' + f.key + '"><i class="fa-solid fa-trash" aria-hidden="true"></i> মুছুন</button>' +
@@ -2811,7 +3179,7 @@ hiddenFileInput.addEventListener("change", async function () {
       itemRef[modalKey] = url;
       // only touch the preview if the same item's modal is still open
       const prev = currentModalItem === itemRef ? document.getElementById("modalPrev_" + modalKey) : null;
-      if (prev) prev.innerHTML = '<img src="' + escAttr(url) + '" alt="">';
+      if (prev) prev.innerHTML = '<img loading="lazy" decoding="async" src="' + escAttr(url) + '" alt="">';
     }
     showToast("ছবি যোগ হয়েছে");
   } catch (err) {
@@ -2833,7 +3201,7 @@ function renderImagesField(key) {
   const list = (currentModalItem[key] || []).filter(Boolean);
   currentModalItem[key] = list;
   box.innerHTML = list.map((u, i) =>
-    '<div class="reportImgItem"><img src="' + escAttr(u) + '" alt="">' +
+    '<div class="reportImgItem"><img loading="lazy" decoding="async" src="' + escAttr(u) + '" alt="">' +
     '<button type="button" class="reportImgDel" data-imgs-del="' + key + '" data-i="' + i + '" aria-label="মুছুন"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
   ).join("") + (list.length < MAX_REPORT_IMAGES
     ? '<button type="button" class="reportImgAdd" id="imgAdd_' + key + '" data-imgs-add="' + key + '"><i class="fa-solid fa-plus" aria-hidden="true"></i>ছবি যোগ</button>' : "");
@@ -2994,8 +3362,10 @@ function showDashboard(user) {
   document.getElementById("adminAvatar").title = email;
   fetchLandingOnce();
   fetchDonorsOnce();
+  startAdminMonitor();
 }
 function showLogin() {
+  stopDonorWatch();
   appShell.style.display = "none";
   loginScreen.style.display = "flex";
   loginEmail.value = ""; loginPass.value = "";
@@ -3004,19 +3374,382 @@ function showLogin() {
 /* ============================================================
    FIREBASE DATA FETCH
    ============================================================ */
+/* ডোনার ও রক্তদানের সংখ্যা — আসল donors তালিকা থেকে লাইভ হিসাব (assets/js/bnb-core.js-এর একই নিয়মে),
+   আর সেই হিসাব siteStats-এও মিলিয়ে রাখা হয়। তাই পাবলিক সাইট, ডোনার লিস্ট ও অ্যাডমিন — তিন জায়গায় সংখ্যা সবসময় এক।
+   ডোনার লিস্ট অ্যাপ বন্ধ থাকলেও অ্যাডমিন খোলা থাকলে পাবলিক সাইটের সংখ্যা নিজে ঠিক হয়ে যায়। */
+let donorWatch = null;
 function fetchDonorsOnce() {
-  return donorsRef.once("value").then(snapshot => {
-    const val = snapshot.val() || {};
-    donorsCount = Object.keys(val).length;
+  if (donorWatch) return Promise.resolve();
+  donorWatch = BNB.watchDonorStats(db, stats => {
+    donorsCount = stats.donorCount;
+    siteTotalDonations = stats.totalDonations;
     renderDashboardStats();
-  }).catch(err => console.log("Donors fetch failed:", err));
+  });
+  startRequestWatch();
+  return Promise.resolve();
 }
+function stopDonorWatch() { if (donorWatch) { donorWatch.stop(); donorWatch = null; } stopRequestWatch(); }
+
+/* ---- ডেটা মিল-যাচাই: donors ↔ siteStats ↔ ডোনেশন কার্ড ---- */
+let dcLastCheck = null;
+function bnDigits(n) { return String(n).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+function renderDataCheck() {
+  const body = document.getElementById("dcBody"); if (!body) return;
+  if (!donorWatch || !donorWatch.isReady()) return;
+  const donors = donorWatch.getDonors();
+  const cards = (landingData && landingData.donationRecords) || [];
+  const chk = BNB.checkCards(donors, cards);
+  dcLastCheck = chk;
+  const withDonation = donors.filter(d => BNB.donorCardFields(d).total > 0).length;
+  const issues = chk.orphans.length + chk.stale.length;
+  const row = (ok, txt) => '<div>' + (ok ? '<span style="color:var(--sage)">●</span> ' : '<span style="color:var(--crimson)">●</span> ') + txt + '</div>';
+  body.innerHTML =
+    row(true, 'নিবন্ধিত রক্তদাতা <b>' + bnDigits(donors.length) + '</b> · মোট রক্তদান (১৩ আগস্ট ২০২৬ থেকে) <b>' + bnDigits(siteTotalDonations) + '</b> — পাবলিক সাইটেও এই সংখ্যাই দেখায়') +
+    row(true, 'প্রকাশিত রক্তদান কার্ড <b>' + bnDigits(cards.length) + '</b> · রক্তদানের ইতিহাস আছে এমন রক্তদাতা <b>' + bnDigits(withDonation) + '</b>') +
+    row(!chk.orphans.length, 'রক্তদাতা মুছে গেছে কিন্তু কার্ড রয়ে গেছে: <b>' + bnDigits(chk.orphans.length) + '</b>' + (chk.orphans.length ? ' (' + chk.orphans.map(r => r.donationNo || r.name || "?").join(", ") + ')' : '')) +
+    row(!chk.stale.length, 'কার্ডের সংখ্যা/তারিখ/ID রক্তদাতার সাথে মিলছে না: <b>' + bnDigits(chk.stale.length) + '</b>' + (chk.stale.length ? ' (' + chk.stale.map(x => x.donor.donorNo || x.donor.name).join(", ") + ')' : '')) +
+    row(!chk.missing.length, 'রক্তদান আছে কিন্তু কার্ড নেই: <b>' + bnDigits(chk.missing.length) + '</b>' + (chk.missing.length ? ' — নিচের বাটনে চাপলে কার্ড বানানো হবে (কার্ডে নাম পাবলিক সাইটে দেখায়, তাই নিজে থেকে বানানো হয় না)' : ''));
+  document.getElementById("dcTag").textContent = (issues || chk.missing.length) ? "অমিল আছে" : "সব মিলে আছে ✓";
+  document.getElementById("dcFixBtn").style.display = issues ? "" : "none";
+  document.getElementById("dcCreateBtn").style.display = chk.missing.length ? "" : "none";
+  document.getElementById("dcBtns").style.display = (issues || chk.missing.length) ? "flex" : "none";
+}
+async function runCardReconcile(createMissing) {
+  if (!donorWatch || !donorWatch.isReady()) { showToast("ডোনার তালিকা এখনো লোড হচ্ছে, একটু পরে চেষ্টা করুন"); return; }
+  const chk = dcLastCheck || BNB.checkCards(donorWatch.getDonors(), landingData.donationRecords || []);
+  const msg = createMissing
+    ? chk.missing.length + "টি কার্ড নতুন বানানো হবে (নাম, রক্তের গ্রুপ, তারিখ পাবলিক সাইটে দেখাবে)। চালিয়ে যাবেন?"
+    : chk.orphans.length + "টি ডোনার-নেই কার্ড সরানো হবে এবং " + chk.stale.length + "টি কার্ড রক্তদাতার তথ্যে মিলিয়ে দেওয়া হবে। ছবি অপরিবর্তিত থাকবে। চালিয়ে যাবেন?";
+  if (!confirm(msg)) return;
+  const btns = [document.getElementById("dcFixBtn"), document.getElementById("dcCreateBtn")];
+  btns.forEach(b => b.disabled = true);
+  try {
+    const res = await BNB.reconcileCards(db, donorWatch.getDonors(), { createMissing: !!createMissing });
+    landingData.donationRecords = res.list;
+    renderAll();
+    showToast("ঠিক হয়েছে — সরানো " + bnDigits(res.summary.removed) + ", মেলানো " + bnDigits(res.summary.fixed) + ", নতুন " + bnDigits(res.summary.created));
+  } catch (err) {
+    console.log("Card reconcile failed:", err);
+    showToast("ঠিক করা যায়নি — আবার চেষ্টা করুন");
+  }
+  btns.forEach(b => b.disabled = false);
+  renderDataCheck();
+}
+document.getElementById("dcFixBtn").addEventListener("click", () => runCardReconcile(false));
+document.getElementById("dcCreateBtn").addEventListener("click", () => runCardReconcile(true));
+
+/* ---- রক্তের অনুরোধ খাতা (bloodRequests) ↔ ডোনারের ইতিহাস মিল-যাচাই ----
+   ডোনার লিস্টে "Blood Requests" সম্পন্ন করলে অনুরোধে ডোনারের নাম ও রক্তদানের তারিখ থাকে, কিন্তু ডোনারের নিজের
+   রক্তদান-ইতিহাস (যা থেকে মোট রক্তদান ও কার্ড হিসাব হয়) আলাদা রেকর্ড। এই প্যানেল দুটো মিলিয়ে দেখায়। */
+const reqWatch = { blood: {}, emerg: {}, refs: [], loaded: { blood: false, emerg: false }, failed: { blood: false, emerg: false } };
+let rcLast = null;
+function startRequestWatch() {
+  if (reqWatch.refs.length) return;
+  [["blood", "bloodRequests"], ["emerg", "emergencyRequests"]].forEach(pair => {
+    const ref = db.ref(pair[1]);
+    ref.on("value", snap => { reqWatch[pair[0]] = snap.val() || {}; reqWatch.loaded[pair[0]] = true; reqWatch.failed[pair[0]] = false; renderReqCheck(); },
+      err => { console.log(pair[1] + " read failed:", err); reqWatch.failed[pair[0]] = true; reqWatch.loaded[pair[0]] = true; renderReqCheck(); });
+    reqWatch.refs.push(ref);
+  });
+}
+function stopRequestWatch() {
+  reqWatch.refs.forEach(r => r.off()); reqWatch.refs = [];
+  reqWatch.blood = {}; reqWatch.emerg = {}; reqWatch.loaded = { blood: false, emerg: false };
+}
+/* ডোনার লিস্টের মতোই: ওয়েবসাইট থেকে আসা অপেক্ষমাণ অনুরোধ + খাতা; একই id হলে খাতার রেকর্ডই জেতে */
+function allBloodRequests() {
+  const map = {};
+  Object.keys(reqWatch.emerg || {}).forEach(k => { const r = reqWatch.emerg[k]; if (r) map[r.id || k] = Object.assign({}, r, { id: r.id || k }); });
+  Object.keys(reqWatch.blood || {}).forEach(k => { const r = reqWatch.blood[k]; if (r) map[r.id || k] = Object.assign({}, r, { id: r.id || k }); });
+  return Object.keys(map).map(k => map[k]);
+}
+function renderReqCheck() {
+  const body = document.getElementById("rcBody"); if (!body) return;
+  if (!donorWatch || !donorWatch.isReady() || !reqWatch.loaded.blood) return;
+  if (reqWatch.failed.blood) {
+    body.textContent = "bloodRequests পড়া যাচ্ছে না — Firebase Rules-এ অ্যাডমিনের read অনুমতি দিন।";
+    document.getElementById("rcTag").textContent = "পড়া যাচ্ছে না";
+    document.getElementById("rcBtns").style.display = "none"; return;
+  }
+  const chk = BNB.checkRequests(donorWatch.getDonors(), allBloodRequests());
+  rcLast = chk;
+  const c = chk.counts;
+  const nm = r => (r.patientId || r.id) + (r.donorName ? " (" + r.donorName + ")" : "");
+  const list = (arr, f, max) => arr.slice(0, max || 6).map(f).join(", ") + (arr.length > (max || 6) ? " …আরও " + bnDigits(arr.length - (max || 6)) : "");
+  const row = (ok, txt) => '<div>' + (ok ? '<span style="color:var(--sage)">●</span> ' : '<span style="color:var(--crimson)">●</span> ') + txt + '</div>';
+  const diff = chk.ledgerDonations - chk.historyDonations;
+  const unmatched = chk.gone.length + chk.ambiguous.length + chk.noDonor.length + chk.noDate.length;
+  body.innerHTML =
+    row(true, 'মোট অনুরোধ <b>' + bnDigits(c.total) + '</b> · চলমান <b>' + bnDigits(c.active) + '</b> · সম্পন্ন <b>' + bnDigits(c.completed) + '</b> · বাতিল <b>' + bnDigits(c.cancelled) + '</b> · ফেরত <b>' + bnDigits(c.returned) + '</b>') +
+    row(diff === 0 && !unmatched && !chk.historyNoRequest.length,
+      'সম্পন্ন অনুরোধ <b>' + bnDigits(chk.ledgerDonations) + '</b> · রক্তদাতার ইতিহাসে (১৩ আগস্ট ২০২৬ থেকে) <b>' + bnDigits(chk.historyDonations) + '</b>' + (diff === 0 ? ' — সমান' : ' — পার্থক্য <b>' + bnDigits(Math.abs(diff)) + '</b>')) +
+    row(!chk.needLink.length, 'সম্পন্ন অনুরোধে রক্তদাতার ID সংযুক্ত নেই (নাম দিয়ে মিলেছে): <b>' + bnDigits(chk.needLink.length) + '</b>' + (chk.needLink.length ? ' — "রক্তদাতা সংযুক্ত করুন" চাপলে ID বসবে' : '')) +
+    row(!chk.missingHistory.length, 'অনুরোধে রক্তদান আছে কিন্তু রক্তদাতার ইতিহাসে নেই: <b>' + bnDigits(chk.missingHistory.length) + '</b>' + (chk.missingHistory.length ? ' (' + list(chk.missingHistory, x => (x.donor.donorNo || x.donor.name) + " · " + x.date) + ')' : '')) +
+    row(!chk.gone.length, 'সম্পন্ন অনুরোধ, কিন্তু রক্তদাতা তালিকায় নেই (মুছে গেছে বা নাম মেলেনি): <b>' + bnDigits(chk.gone.length) + '</b>' + (chk.gone.length ? ' (' + list(chk.gone, nm) + ') — এগুলো নিজে থেকে ঠিক হয় না' : '')) +
+    row(!chk.ambiguous.length, 'একই নামে একাধিক রক্তদাতা, কোনটি বোঝা যায়নি: <b>' + bnDigits(chk.ambiguous.length) + '</b>' + (chk.ambiguous.length ? ' (' + list(chk.ambiguous, nm) + ')' : '')) +
+    row(!chk.historyNoRequest.length, 'ইতিহাসে রক্তদান আছে কিন্তু কোনো সম্পন্ন অনুরোধ নেই: <b>' + bnDigits(chk.historyNoRequest.length) + '</b>' + (chk.historyNoRequest.length ? ' (' + list(chk.historyNoRequest, x => (x.donor.donorNo || x.donor.name) + " · " + x.date) + ') — ডোনার লিস্টে অনুরোধ যোগ করতে হবে' : '')) +
+    (reqWatch.failed.emerg ? row(false, 'ওয়েবসাইটের অপেক্ষমাণ অনুরোধ (emergencyRequests) পড়া যায়নি — চলমান সংখ্যা কম দেখাতে পারে') : '');
+  const fixable = chk.needLink.length + chk.missingHistory.length;
+  const clean = !fixable && !unmatched && !chk.historyNoRequest.length && diff === 0;
+  document.getElementById("rcTag").textContent = clean ? "সব মিলে আছে ✓" : "অমিল আছে";
+  document.getElementById("rcLinkBtn").style.display = chk.needLink.length ? "" : "none";
+  document.getElementById("rcHistBtn").style.display = chk.missingHistory.length ? "" : "none";
+  document.getElementById("rcBtns").style.display = fixable ? "flex" : "none";
+}
+async function runRequestReconcile(mode) {
+  if (!donorWatch || !donorWatch.isReady() || !rcLast) { showToast("তালিকা এখনো লোড হচ্ছে, একটু পরে চেষ্টা করুন"); return; }
+  const link = mode === "link", hist = mode === "history";
+  const msg = link
+    ? rcLast.needLink.length + "টি সম্পন্ন অনুরোধে রক্তদাতার ID (donorId/donorNo) বসানো হবে। অনুরোধের অন্য কিছু বদলাবে না। চালিয়ে যাবেন?"
+    : rcLast.missingHistory.length + "টি রক্তদান সংশ্লিষ্ট রক্তদাতার ইতিহাসে যোগ হবে (মোট রক্তদান, শেষ রক্তদানের তারিখ ও আগে থেকে থাকা কার্ড মিলে যাবে; নতুন কার্ড বানানো হবে না)। চালিয়ে যাবেন?";
+  if (!confirm(msg)) return;
+  const btns = [document.getElementById("rcLinkBtn"), document.getElementById("rcHistBtn")];
+  btns.forEach(b => b.disabled = true);
+  try {
+    const res = await BNB.reconcileRequests(db, donorWatch.getDonors(), allBloodRequests(), { link: link, addHistory: hist });
+    if (res.cards) { landingData.donationRecords = res.cards; renderAll(); }
+    showToast("ঠিক হয়েছে — সংযুক্ত " + bnDigits(res.summary.linked) + ", ইতিহাসে যোগ " + bnDigits(res.summary.historyAdded) + ", কার্ড মেলানো " + bnDigits(res.summary.cardsSynced));
+  } catch (err) {
+    console.log("Request reconcile failed:", err);
+    showToast("ঠিক করা যায়নি — আবার চেষ্টা করুন");
+  }
+  btns.forEach(b => b.disabled = false);
+  renderReqCheck(); renderDataCheck();
+}
+document.getElementById("rcLinkBtn").addEventListener("click", () => runRequestReconcile("link"));
+document.getElementById("rcHistBtn").addEventListener("click", () => runRequestReconcile("history"));
 function fetchLandingOnce() {
   return landingPageRef.once("value").then(snapshot => {
     const val = snapshot.val() || {};
     landingData = Object.assign({}, DEFAULT_LANDING, val);
     renderAll();
   }).catch(err => console.log("Landing fetch failed:", err));
+}
+
+/* ============================================================
+   ADMIN TEAM & ACTIVITY  (data written by the Donor List app)
+     adminPresence/{uid}  — name, email, online, state, view, lastSeen, lastAction
+     adminActivity/{id}   — type, target, detail, adminUid/Name/Email, device, app, view, time
+     adminAccess/{uid}    — canDelete (false = Donor delete blocked in the list), updatedAt, updatedBy
+   ============================================================ */
+const ATM_VIEW = { dashboard: "Dashboard", list: "Donor List", settings: "Settings", requests: "Donor Requests", emergencyRequests: "Blood Requests" };
+// type -> [Bengali wording, dot class, filter group]
+const ATM_TYPES = {
+  add: ["ডোনার যোগ করেছেন", "add", "donor"], update: ["ডোনার আপডেট করেছেন", "update", "donor"], delete: ["ডোনার মুছেছেন", "delete", "donor"],
+  donor_accept: ["জয়েন রিকোয়েস্ট গ্রহণ করে ডোনার যোগ করেছেন", "add", "donor"], donor_deny: ["জয়েন রিকোয়েস্ট বাতিল করেছেন", "delete", "donor"],
+  rec_add: ["ডোনেশন রেকর্ড যোগ করেছেন", "add", "record"], rec_edit: ["ডোনেশন রেকর্ড এডিট করেছেন", "update", "record"], rec_remove: ["ডোনেশন রেকর্ড মুছেছেন", "delete", "record"],
+  req_new: ["ব্লাড রিকোয়েস্ট খুলেছেন", "add", "request"], req_done: ["রক্তদান সম্পন্ন করেছেন", "add", "request"], req_cancel: ["ব্লাড রিকোয়েস্ট বাতিল করেছেন", "delete", "request"],
+  req_edit: ["ব্লাড রিকোয়েস্ট এডিট করেছেন", "update", "request"], req_delete: ["ব্লাড রিকোয়েস্ট মুছেছেন", "delete", "request"],
+  login: ["লগইন করেছেন:", "access", "access"], open: ["খুলেছেন:", "access", "access"], logout: ["লগআউট করেছেন:", "access", "access"],
+  delete_blocked: ["মুছতে চেষ্টা করেছেন (ব্লক হয়েছে):", "delete", "access"],
+  access_on: ["Donor delete access চালু করেছেন:", "access", "access"], access_off: ["Donor delete access বন্ধ করেছেন:", "access", "access"]
+};
+let atmPresence = {}, atmAccess = {}, atmActivity = {}, atmStarted = false, atmError = false;
+let atmGroup = "", atmAdmin = "", atmQuery = "";
+
+function atmWhen(ts) {
+  if (!ts) return ["", ""];
+  const d = new Date(ts);
+  return [d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }), d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })];
+}
+function atmAgo(ts) {
+  const mins = Math.floor(Math.max(0, Date.now() - ts) / 60000);
+  if (mins < 1) return "এইমাত্র";
+  if (mins < 60) return mins + " মিনিট আগে";
+  const h = Math.floor(mins / 60);
+  if (h < 24) return h + " ঘণ্টা আগে";
+  return Math.floor(h / 24) + " দিন আগে";
+}
+function atmDeviceLabel() {
+  const ua = navigator.userAgent || "";
+  const os = /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac OS/i.test(ua) ? "Mac" : /Linux/i.test(ua) ? "Linux" : "Device";
+  const br = /Edg\//i.test(ua) ? "Edge" : /OPR\/|Opera/i.test(ua) ? "Opera" : /Firefox/i.test(ua) ? "Firefox" : /Chrome|CriOS/i.test(ua) ? "Chrome" : /Safari/i.test(ua) ? "Safari" : "Browser";
+  return os + " · " + br;
+}
+function atmCanDelete(uid) { return !(atmAccess[uid] && atmAccess[uid].canDelete === false); }
+function atmAdminList() {
+  const map = {};
+  Object.keys(atmPresence).forEach(k => { const p = atmPresence[k]; if (p && p.uid) map[p.uid] = Object.assign({}, p); });
+  Object.keys(atmAccess).forEach(uid => { if (!map[uid]) map[uid] = { uid, name: "(অজানা অ্যাডমিন)", email: "" }; });
+  return Object.values(map).sort((a, b) => {
+    const r = p => (p.online ? (p.state === "away" ? 1 : 0) : 2);
+    return r(a) - r(b) || (b.lastSeen || 0) - (a.lastSeen || 0);
+  });
+}
+function atmTodayCount() {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  return Object.values(atmActivity).filter(a => a && (a.time || 0) >= start.getTime()).length;
+}
+function atmPerAdminCount(uid) {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  return Object.values(atmActivity).filter(a => a && a.adminUid === uid && a.type !== "open" && (a.time || 0) >= start.getTime()).length;
+}
+
+function renderAdminTeamPanel() { sched("team", _renderAdminTeamPanelNow); }
+function _renderAdminTeamPanelNow() {
+  const el = document.getElementById("atmTeamList");
+  if (!el) return;
+  const me = (auth && auth.currentUser) ? auth.currentUser.uid : "";
+  const list = atmAdminList();
+  const online = list.filter(p => p.online).length;
+  document.getElementById("atmOnline").textContent = online;
+  document.getElementById("atmTotal").textContent = list.length;
+  document.getElementById("atmToday").textContent = atmTodayCount();
+  document.getElementById("atmNoDelete").textContent = list.filter(p => !atmCanDelete(p.uid)).length;
+  const badge = document.getElementById("navBadgeAdmins"); if (badge) badge.textContent = online;
+  // admin filter options (keep the current choice)
+  const sel = document.getElementById("atmAdminFilter");
+  if (sel) {
+    const opts = `<option value="">সব অ্যাডমিন</option>` + list.map(p => `<option value="${escAttr(p.uid)}">${escHtml(p.name || p.email || "Admin")}</option>`).join("");
+    if (sel.getAttribute("data-sig") !== opts) { sel.innerHTML = opts; sel.setAttribute("data-sig", opts); sel.value = atmAdmin; }
+  }
+  if (atmError) {
+    el.innerHTML = `<div class="atmEmpty">ডেটা পড়া যায়নি — Firebase Rules-এ <b>adminPresence</b>, <b>adminActivity</b> ও <b>adminAccess</b> পড়ার অনুমতি যোগ করুন (README দেখুন)।</div>`;
+    return;
+  }
+  if (!list.length) { el.innerHTML = `<div class="atmEmpty">এখনো কোনো অ্যাডমিন Donor List অ্যাপ খোলেননি।</div>`; return; }
+  el.innerHTML = list.map(p => {
+    const cls = p.online ? (p.state === "away" ? "is-away" : "is-online") : "";
+    const status = p.online ? (p.state === "away" ? "AWAY" : "ONLINE") : "OFFLINE";
+    const on = atmCanDelete(p.uid);
+    const line1 = p.online ? "এখন দেখছেন: " + (ATM_VIEW[p.view] || p.view || "-") : "শেষ দেখা: " + (p.lastSeen ? atmWhen(p.lastSeen).join(", ") + " (" + atmAgo(p.lastSeen) + ")" : "-");
+    const line2 = p.lastAction ? "শেষ কাজ: " + p.lastAction + (p.lastActionAt ? " · " + atmAgo(p.lastActionAt) : "") : "";
+    const cnt = atmPerAdminCount(p.uid);
+    const acc = atmAccess[p.uid];
+    const accLine = acc && acc.updatedAt ? "Delete access সর্বশেষ বদলেছেন " + (acc.updatedBy || "-") + " · " + atmWhen(acc.updatedAt).join(", ") : "";
+    return `
+    <div class="atmRow ${cls}">
+      <div class="atmAvatar">${escHtml((p.name || "?").trim().charAt(0).toUpperCase() || "?")}</div>
+      <div class="atmInfo">
+        <div class="atmName">${escHtml(p.name || "Admin")}${p.uid === me ? '<span class="atmMe">YOU</span>' : ""}<span class="atmState">${status}</span></div>
+        <div class="atmSub">${escHtml(p.email || "")}</div>
+        <div class="atmSub">${escHtml(line1)}</div>
+        ${line2 ? `<div class="atmSub">${escHtml(line2)}</div>` : ""}
+        <div class="atmSub">আজ ${cnt} টি কাজ${accLine ? " · " + escHtml(accLine) : ""}</div>
+      </div>
+      <div class="atmSwitchBox">
+        <button type="button" class="atmSwitch${on ? " on" : ""}" data-atm-uid="${escAttr(p.uid)}" data-atm-allowed="${on ? "1" : "0"}" role="switch" aria-checked="${on}" aria-label="Donor delete access"></button>
+        <div class="atmSwitchLbl">Donor delete <br>${on ? "চালু" : "বন্ধ"}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderAdminActivity() { sched("act", _renderAdminActivityNow); }
+function _renderAdminActivityNow() {
+  const el = document.getElementById("atmActivityList");
+  if (!el) return;
+  if (atmError) { el.innerHTML = `<div class="atmEmpty">অ্যাক্টিভিটি পড়া যায়নি — Firebase Rules-এ <b>adminActivity</b> যোগ করুন।</div>`; return; }
+  const q = atmQuery.trim().toLowerCase();
+  const items = Object.values(atmActivity).filter(a => a && a.type).sort((x, y) => (y.time || 0) - (x.time || 0)).filter(a => {
+    const t = ATM_TYPES[a.type] || ["", "update", "donor"];
+    if (atmGroup && t[2] !== atmGroup) return false;
+    if (atmAdmin && a.adminUid !== atmAdmin) return false;
+    if (q && ![a.adminName, a.adminEmail, a.target, a.detail, a.type, a.device].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (!items.length) { el.innerHTML = `<div class="atmEmpty">কোনো অ্যাক্টিভিটি নেই।</div>`; return; }
+  el.innerHTML = items.slice(0, 150).map(a => {
+    const t = ATM_TYPES[a.type] || [a.type, "update", "donor"];
+    const [day, tm] = atmWhen(a.time);
+    const meta = [a.adminEmail, a.app, a.view && a.view !== a.app ? a.view : "", a.device].filter(Boolean).join(" · ");
+    return `
+    <div class="atmAct">
+      <span class="atmDot k-${t[1]}"></span>
+      <div class="atmActMain">
+        <div class="atmActLine"><b>${escHtml(a.adminName || "Admin")}</b> ${escHtml(t[0])} <b>${escHtml(a.target || "")}</b></div>
+        ${a.detail ? `<div class="atmActDetail">${escHtml(a.detail)}</div>` : ""}
+        ${meta ? `<div class="atmActMeta">${escHtml(meta)}</div>` : ""}
+      </div>
+      <div class="atmActTime"><b>${a.time ? escHtml(tm) : ""}</b><span>${escHtml(day)}</span><span>${a.time ? escHtml(atmAgo(a.time)) : ""}</span></div>
+    </div>`;
+  }).join("") + (items.length > 150 ? `<div class="atmEmpty">সবচেয়ে নতুন ১৫০টি দেখানো হচ্ছে (মোট ${items.length}টি মিলেছে)।</div>` : "");
+}
+
+function atmLogAccess(type, targetName, uidList) {
+  try {
+    const u = auth.currentUser; if (!u) return;
+    const email = u.email || "";
+    db.ref("adminActivity").push({
+      type, target: String(targetName || "").slice(0, 80), detail: type === "access_on" ? "Donor delete access ON" : "Donor delete access OFF",
+      adminUid: u.uid, adminName: email ? email.split("@")[0] : "Admin", adminEmail: email, view: "Admin Panel", device: atmDeviceLabel(), app: "Admin Web",
+      time: firebase.database.ServerValue.TIMESTAMP
+    }).catch(() => {});
+  } catch (err) { /* ignore */ }
+}
+function setDeleteAccess(uids, allowed, label) {
+  if (!uids.length) return Promise.resolve();
+  const u = auth.currentUser; if (!u) return Promise.resolve();
+  const TS = firebase.database.ServerValue.TIMESTAMP, upd = {};
+  uids.forEach(uid => {
+    upd["adminAccess/" + uid + "/canDelete"] = allowed;
+    upd["adminAccess/" + uid + "/updatedAt"] = TS;
+    upd["adminAccess/" + uid + "/updatedBy"] = u.email || "admin";
+  });
+  return db.ref().update(upd).then(() => {
+    atmLogAccess(allowed ? "access_on" : "access_off", label, uids);
+    showToast(allowed ? "Donor delete access চালু হয়েছে" : "Donor delete access বন্ধ হয়েছে");
+  }).catch(err => {
+    console.log("Access write failed:", err);
+    atmIsSuper = false; renderSuperWarn();
+    showToast("অনুমতি নেই — superAdmins-এ আপনার UID যোগ করতে হবে (পেজের উপরের হলুদ বক্স দেখুন)");
+  });
+}
+
+let atmIsSuper = true;
+function renderSuperWarn() {
+  const box = document.getElementById("atmSuperWarn"); if (!box) return;
+  const u = auth && auth.currentUser;
+  box.style.display = atmIsSuper ? "none" : "block";
+  document.getElementById("atmMyUid").textContent = u ? u.uid : "—";
+}
+function startAdminMonitor() {
+  if (atmStarted || !db) return;
+  atmStarted = true;
+  // Is this account in superAdmins? (only those can change adminAccess — see firebase-rules.json)
+  if (auth.currentUser) {
+    db.ref("superAdmins/" + auth.currentUser.uid).on("value", snap => { atmIsSuper = snap.val() === true; renderSuperWarn(); },
+      () => { atmIsSuper = false; renderSuperWarn(); });
+  }
+  document.getElementById("atmCopyUid").addEventListener("click", () => {
+    const u = auth.currentUser; if (!u) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(u.uid) : Promise.reject()).then(() => showToast("UID কপি হয়েছে"), () => showToast(u.uid));
+  });
+  const onErr = err => { console.log("Admin monitor read failed:", err); atmError = true; renderAdminTeamPanel(); renderAdminActivity(); };
+  db.ref("adminPresence").on("value", snap => { atmError = false; atmPresence = snap.val() || {}; renderAdminTeamPanel(); renderAdminActivity(); }, onErr);
+  db.ref("adminAccess").on("value", snap => { atmAccess = snap.val() || {}; renderAdminTeamPanel(); }, onErr);
+  db.ref("adminActivity").limitToLast(300).on("child_added", snap => {
+    atmActivity[snap.key] = snap.val();
+    renderAdminActivity(); renderAdminTeamPanel();
+  }, onErr);
+  setInterval(() => { if (!document.hidden) { renderAdminTeamPanel(); renderAdminActivity(); } }, 30000);
+
+  document.getElementById("atmTeamList").addEventListener("click", e => {
+    const btn = e.target.closest(".atmSwitch"); if (!btn) return;
+    const uid = btn.getAttribute("data-atm-uid");
+    const turnOn = btn.getAttribute("data-atm-allowed") !== "1";
+    const p = atmAdminList().find(x => x.uid === uid);
+    const name = (p && (p.name || p.email)) || "admin";
+    if (!turnOn && !confirm(`${name}-এর Donor delete access বন্ধ করবেন?`)) return;
+    btn.disabled = true;
+    setDeleteAccess([uid], turnOn, name).then(() => { btn.disabled = false; });
+  });
+  const bulk = (allowed) => {
+    const list = atmAdminList();
+    if (!list.length) { showToast("কোনো অ্যাডমিন নেই"); return; }
+    if (!confirm(allowed ? "সব অ্যাডমিনের Donor delete access চালু করবেন?" : "সব অ্যাডমিনের Donor delete access বন্ধ করবেন?")) return;
+    setDeleteAccess(list.map(p => p.uid), allowed, "সব অ্যাডমিন (" + list.length + ")");
+  };
+  document.getElementById("atmAllOff").addEventListener("click", () => bulk(false));
+  document.getElementById("atmAllOn").addEventListener("click", () => bulk(true));
+  document.getElementById("atmAdminFilter").addEventListener("change", e => { atmAdmin = e.target.value; renderAdminActivity(); });
+  document.getElementById("atmSearch").addEventListener("input", e => { atmQuery = e.target.value; renderAdminActivity(); });
+  document.getElementById("atmGroupChips").addEventListener("click", e => {
+    const c = e.target.closest("[data-atm-group]"); if (!c) return;
+    atmGroup = c.getAttribute("data-atm-group");
+    document.querySelectorAll("#atmGroupChips .chip").forEach(x => x.classList.toggle("on", x === c));
+    renderAdminActivity();
+  });
 }
 
 function initFirebase() {
@@ -3050,7 +3783,7 @@ function initFirebase() {
     /* সংবাদের লাইক — লাইভ: পাবলিক সাইটে কেউ লাইক দিলেই এখানে সংখ্যা বদলে যায় */
     db.ref("newsLikes").on("value", snapshot => {
       newsLikes = snapshot.val() || {};
-      renderNewsList();
+      sched("news", renderNewsList, 150);
     });
 
     auth.onAuthStateChanged(user => {
@@ -3067,11 +3800,11 @@ function initFirebase() {
   }
 }
 
-loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
-  .then(() => Promise.all([
-    loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"),
-    loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js")
-  ]))
+Promise.all([
+  loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"),
+  loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"),
+  loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js")
+])
   .then(initFirebase)
   .catch(err => {
     console.log("Firebase SDK failed to load:", err);
