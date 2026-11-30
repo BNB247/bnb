@@ -9,14 +9,14 @@
    - Firebase database traffic, non-GET requests, other origins: never touched.
    BUMP CACHE_VERSION when you change files, so old caches are dropped.
    ============================================================ */
-const CACHE_VERSION = "bnb-v23";
+const CACHE_VERSION = "bnb-v48";
 const CACHE_NAME = "bnb-shell-" + CACHE_VERSION;
 
 const APP_SHELL = [
   "/", "/index.html",
   "/how-it-works/", "/blood-group-chart/", "/donations/", "/news/", "/hospitals/", "/gallery/", "/about/", "/privacy/",
   "/assets/css/style.css",
-  "/assets/js/app.js", "/assets/js/i18n.js", "/assets/js/early.js", "/assets/js/install-bar.js",
+  "/assets/js/app.js", "/assets/js/bnb-core.js", "/assets/js/i18n.js", "/assets/js/early.js", "/assets/js/install-bar.js", "/assets/js/hero-map.js", "/assets/js/bd-map-data.js",
   "/manifest.json",
   "/assets/images/fav.jpeg", "/assets/images/fav-128.webp", "/assets/images/icon-192.png"
 ];

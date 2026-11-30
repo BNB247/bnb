@@ -2,7 +2,7 @@
 
 <img src="assets/images/icon-512.png" alt="Blood Network Baraikhali logo" width="128" height="128">
 
-# Blood Network Baraikhali (B.N.B)
+# Blood Network Baraikhali (BNB)
 
 **জরুরি মুহূর্তে বিশ্বস্ত রক্তদাতা খুঁজে পাওয়ার সবচেয়ে সহজ উপায়।**
 *The simplest way to find a trusted blood donor in an emergency.*
@@ -36,7 +36,7 @@
 
 ## 🩸 Overview
 
-**Blood Network Baraikhali (B.N.B)** is a volunteer blood-donor network serving **Baraikhali, Bangladesh**. The website, hosted at **[ourbnb.org](https://ourbnb.org)**, connects people who urgently need blood with verified donors — **completely free of charge**.
+**Blood Network Baraikhali (BNB)** is a volunteer blood-donor network serving **Baraikhali, Bangladesh**. The website, hosted at **[ourbnb.org](https://ourbnb.org)**, connects people who urgently need blood with verified donors — **completely free of charge**.
 
 Visitors can:
 
@@ -112,7 +112,7 @@ A separate installable app (own manifest + service worker) for the team:
 | `/news/` | `news/` | News & updates |
 | `/hospitals/` | `hospitals/` | Hospitals & blood banks |
 | `/gallery/` | `gallery/` | Photo gallery |
-| `/about/` | `about/` | About B.N.B, what we do, contact, data correction/removal request |
+| `/about/` | `about/` | About BNB, what we do, contact, data correction/removal request |
 | `/privacy/` | `privacy/` | Privacy policy |
 | `/admin/` | `admin/` | 🔐 Admin Panel (private, not cached, not indexed) |
 | `/list/` | `list/` | 🔐 Donor List app (private, own service worker) |
@@ -317,7 +317,7 @@ When adding new Bangla text, add its English equivalent to the dictionary so it 
 
 | | |
 |---|---|
-| **Name** | Blood Network Baraikhali (short name: B.N.B) |
+| **Name** | Blood Network Baraikhali (short name: BNB) |
 | **Display** | Standalone |
 | **Theme colour** | `#9E1B32` (blood red) |
 | **Language** | `bn` |
@@ -344,7 +344,7 @@ An install bar at the top of the site shows **"App Download"** (or **"Open App"*
 
 ## 🇧🇩 বাংলায় সারসংক্ষেপ
 
-**Blood Network Baraikhali (B.N.B)** বড়াইখালীর একটি স্বেচ্ছাসেবী রক্তদাতা নেটওয়ার্ক। এই ওয়েবসাইটের মাধ্যমে—
+**Blood Network Baraikhali (BNB)** বাড়ৈখালীর একটি স্বেচ্ছাসেবী রক্তদাতা নেটওয়ার্ক। এই ওয়েবসাইটের মাধ্যমে—
 
 - জরুরি প্রয়োজনে **রক্তের অনুরোধ** পাঠানো যায়,
 - **রক্তদাতা হিসেবে যোগ দেওয়া** যায় (অনলাইন ফর্ম বা ফোনে),
@@ -366,10 +366,27 @@ For donor requests, emergencies, corrections or removal of your data, use the **
 
 <div align="center">
 
-**© Blood Network Baraikhali (B.N.B)** — All rights reserved.
+**© Blood Network Baraikhali (BNB)** — All rights reserved.
 
 *Every drop of blood is the story of a new life.* 🩸
 
 [ourbnb.org](https://ourbnb.org)
 
 </div>
+
+
+---
+
+## 🛡️ Admin Team, Activity & Donor-delete access (Firebase Rules)
+
+The **Admin Panel → অ্যাডমিন টিম ও অ্যাক্টিভিটি** page shows every admin's live status and activity and switches
+**Donor delete access** on/off per admin (`adminAccess/{uid}/canDelete`).
+
+The complete, ready-to-paste rules are in [`firebase-rules.json`](firebase-rules.json). Setup:
+
+1. Firebase Console → Realtime Database → **Rules** → paste the file → **Publish**.
+2. Firebase Console → Realtime Database → **Data** → add `superAdmins` → `<your Firebase UID>` = `true`
+   (Authentication → Users shows the UID). Only these accounts can change `adminAccess`.
+
+Important: in the `donors` node the `.write` rule must live on `$donorId` (not on `donors` itself). A `.write` on the
+parent grants access to every child and would make the delete condition useless.
