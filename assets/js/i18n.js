@@ -1,4 +1,4 @@
-/*! B.N.B — Language system (বাংলা / English)
+/*! BNB — Language system (বাংলা / English)
  *
  * How it works
  * ------------
@@ -78,6 +78,7 @@
     ["জরুরি মুহূর্তে নির্ভরযোগ্য রক্তদাতা খুঁজে পাওয়ার সবচেয়ে সহজ উপায়। বিনামূল্যে ও স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্কে আজই যুক্ত হোন, জীবন বাঁচাতে হাত বাড়ান।",
       "The easiest way to find a reliable blood donor in an emergency. Join our free, volunteer donor network today and lend a hand to save a life."],
     ["জরুরি রক্তের প্রয়োজন? অনুরোধ পাঠান", "Need blood urgently? Send a request"],
+    ["নিচে স্ক্রল করুন", "Scroll down"],
     ["নাম ১", "Name 1"], ["নাম ২", "Name 2"], ["নাম ৩", "Name 3"], ["নাম", "Name"],
     ["ID, নাম বা হাসপাতাল দিয়ে খুঁজুন...", "Search by ID, name or hospital..."],
     ["নাম, ID বা হাসপাতাল দিয়ে খুঁজুন...", "Search by name, ID or hospital..."],
@@ -125,6 +126,9 @@
     /* ---- about ---- */
     ["আমাদের সম্পর্কে", "About Us"],
     ["আমরা কারা", "Who We Are"],
+    ["তালিকাভুক্ত প্রতিটি রক্তদাতার তথ্য মিলিয়ে নেওয়া হয়", "Every listed donor's details are checked"],
+    ["জরুরি প্রয়োজনে যেকোনো সময় যোগাযোগ করা যায়", "Reach us any time in an emergency"],
+    ["রক্তদাতা খুঁজতে বা হতে কোনো খরচ নেই", "No cost to find or become a donor"],
     ["Blood Network Baraikhali একটি স্বেচ্ছাসেবী রক্তদাতা প্ল্যাটফর্ম, যেখানে যাচাইকৃত রক্তদাতাদের তথ্য একত্রে রাখা হয় যাতে জরুরি প্রয়োজনে দ্রুত সঠিক রক্তদাতার সাথে যোগাযোগ করা যায়। আমাদের লক্ষ্য — প্রতিটি এলাকায় যেন রক্তের অভাবে কোনো জীবন ঝুঁকিতে না পড়ে।",
       "Blood Network Baraikhali is a volunteer blood donor platform that keeps the details of verified donors in one place, so the right donor can be reached quickly in an emergency. Our goal is that no life in any community is put at risk for lack of blood."],
     ["আমরা যা নিশ্চিত করি", "What We Ensure"],
@@ -194,6 +198,13 @@
 
     /* ---- donation records & search ---- */
     ["সকল রক্তদান রেকর্ড", "All Donation Records"],
+    ["রক্তদানের তালিকা", "Donation Records"],
+    ["বাড়ৈখালীর রক্তদাতা নেটওয়ার্ক", "Baraikhali Blood Donor Network"],
+    ["যাচাইকৃত দাতা", "Verified donors"],
+    ["ডোনার হোন", "Become a donor"],
+    ["রক্তদানের রেকর্ড খুঁজুন", "Find a donation record"],
+    ["ID, নাম, হাসপাতাল বা গ্রুপ লিখুন", "Enter ID, name, hospital or group"],
+    ["আরও দেখুন", "View more"],
     ["ডোনেশন রেকর্ড", "Donation Records"],
     ["ডোনেশন হিস্ট্রি রিপোর্ট", "Donation History Report"],
     ["এখনও কোনো রেকর্ড যোগ করা হয়নি", "No records have been added yet"],
@@ -272,6 +283,21 @@
 
     /* ---- forms ---- */
     ["জরুরি রক্তের অনুরোধ", "Urgent Blood Request"],
+    ["বাংলাদেশের সব জেলা", "All districts of Bangladesh"],
+    ["আমাদের কর্মএলাকা", "Our service area"],
+    ["বাড়ৈখালী ইউনিয়ন", "Baraikhali Union"],
+    ["শ্রীনগর উপজেলা", "Sreenagar Upazila"],
+    ["মুন্সিগঞ্জ জেলা", "Munshiganj District"],
+    ["বাংলাদেশ", "Bangladesh"],
+    ["বিশ্ব", "World"],
+    ["আমাদের লক্ষ্য", "Our Goal"],
+    ["বাড়ৈখালী থেকে সারা বাংলাদেশ", "From Baraikhali to all of Bangladesh"],
+    ["বাড়ৈখালী থেকে সারা বিশ্বে — প্রতিটি মানুষের জন্য নিরাপদ রক্ত", "From Baraikhali to the whole world — safe blood for every person"],
+    ["মুন্সিগঞ্জ জেলার উপজেলা", "Upazilas of Munshiganj"],
+    ["শ্রীনগর উপজেলার ইউনিয়ন", "Unions of Sreenagar"],
+    ["বাড়ৈখালী ইউনিয়ন", "Baraikhali Union"],
+    ["ম্যাপ আবার দেখুন", "Replay map"],
+    ["বাংলাদেশ থেকে মুন্সিগঞ্জ ও শ্রীনগর হয়ে বাড়ৈখালী ইউনিয়ন পর্যন্ত ম্যাপ", "Map from Bangladesh to Munshiganj, Sreenagar and Baraikhali Union"],
     ["নিচের তথ্যগুলো পূরণ করে পাঠান। আপনার অনুরোধ সরাসরি এডমিনের কাছে চলে যাবে, তারা দ্রুত যোগাযোগ করবে।",
       "Fill in the details below and submit. Your request goes directly to the admin team, who will contact you quickly."],
     ["নিচের তথ্যগুলো পূরণ করে পাঠান। আমাদের এডমিন টিম যাচাই করে আপনার রিকোয়েস্ট অনুমোদন করবে।",

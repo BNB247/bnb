@@ -1,4 +1,4 @@
-/* B.N.B "অ্যাপ ডাউনলোড" বার — সাইটের একদম উপরে
+/* BNB "অ্যাপ ডাউনলোড" বার — সাইটের একদম উপরে
    - [✕]  [আইকন + লেখা]  [অ্যাপ ডাউনলোড]  → ইনস্টল না থাকলে
    - [✕]  [আইকন + লেখা]  [অ্যাপ খুলুন]     → ইনস্টল করা থাকলে
    - ✕ চাপলে ৩ দিন আর দেখাবে না | অ্যাপের ভেতর থেকে খুললে বারটি দেখাবেই না */
@@ -97,7 +97,7 @@
   function render() {
     if (!bar) return;
     var open = installed && !deferred;
-    bar.querySelector(".ibText").textContent = open ? "B.N.B অ্যাপ ইনস্টল করা আছে" : "B.N.B অ্যাপ ইনস্টল করুন";
+    bar.querySelector(".ibText").textContent = open ? "BNB অ্যাপ ইনস্টল করা আছে" : "BNB অ্যাপ ইনস্টল করুন";
     bar.querySelector(".ibBtn").textContent = open ? "অ্যাপ খুলুন" : "অ্যাপ ডাউনলোড";
   }
 
@@ -130,7 +130,7 @@
 
   function howToModal() {
     var steps;
-    if (isIOS) steps = ["Safari ব্রাউজারে সাইটটি খুলুন", "নিচের <b>Share</b> (⬆️) বাটনে চাপুন", "<b>“Add to Home Screen”</b> বেছে নিন", "<b>Add</b> চাপুন, হোম স্ক্রিনে B.N.B আইকন আসবে"];
+    if (isIOS) steps = ["Safari ব্রাউজারে সাইটটি খুলুন", "নিচের <b>Share</b> (⬆️) বাটনে চাপুন", "<b>“Add to Home Screen”</b> বেছে নিন", "<b>Add</b> চাপুন, হোম স্ক্রিনে BNB আইকন আসবে"];
     else if (isAndroid) steps = ["Chrome-এর উপরের ডানে <b>⋮</b> মেনুতে চাপুন", "<b>“Install app”</b> বা <b>“Add to Home screen”</b> বেছে নিন", "<b>Install</b> চাপুন"];
     else steps = ["ঠিকানা বারের ডানদিকে <b>ইনস্টল (⊕)</b> আইকনে চাপুন", "<b>Install</b> চাপুন"];
     var m = document.createElement("div"); m.id = "ibModal";
@@ -144,7 +144,7 @@
   function openApp() {
     var url = location.origin + "/";   // সাইটের মূল ফোল্ডার
     if (isAndroid) {
-      // Android: সিস্টেমকে বলা হয় এই ঠিকানা খোলার অ্যাপ (ইনস্টল করা B.N.B) চালু করতে
+      // Android: সিস্টেমকে বলা হয় এই ঠিকানা খোলার অ্যাপ (ইনস্টল করা BNB) চালু করতে
       var intent = "intent://" + url.replace(/^https?:\/\//, "") +
         "#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=" + encodeURIComponent(url) + ";end";
       var hidden = false;
@@ -153,10 +153,10 @@
       location.href = intent;
       setTimeout(function () {
         document.removeEventListener("visibilitychange", onVis);
-        if (!hidden) toast("অ্যাপ না খুললে হোম স্ক্রিনের B.N.B আইকনে চাপুন");
+        if (!hidden) toast("অ্যাপ না খুললে হোম স্ক্রিনের BNB আইকনে চাপুন");
       }, 1800);
     } else {
-      toast("হোম স্ক্রিন বা ডেস্কটপের B.N.B আইকন থেকে অ্যাপ খুলুন");
+      toast("হোম স্ক্রিন বা ডেস্কটপের BNB আইকন থেকে অ্যাপ খুলুন");
     }
   }
 
