@@ -779,6 +779,27 @@
   .atmActTime { flex-shrink: 0; text-align: right; font-size: 11px; color: var(--muted); font-family: var(--font-mono); line-height: 1.5; }
   .atmActTime b, .atmActTime span { display: block; }
   .atmActTime b { color: var(--ink-soft); font-weight: 600; }
+  /* ---- Delete requests (super admin) ---- */
+  .drStats { grid-template-columns: repeat(2, 1fr); }
+  .drToolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 2px 12px; border-bottom: 1px solid var(--line-soft); }
+  .drSelAll { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; margin-right: auto; }
+  .drSelAll input, .drCheck input { width: 17px; height: 17px; accent-color: var(--crimson); cursor: pointer; }
+  .drList { display: flex; flex-direction: column; }
+  .drCard { display: flex; align-items: flex-start; gap: 12px; padding: 14px 2px; border-bottom: 1px solid var(--line-soft); }
+  .drCard:last-child { border-bottom: none; }
+  .drCheck { padding-top: 10px; }
+  .drInfo { min-width: 0; flex: 1; }
+  .drName { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .drGroup { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--crimson); background: var(--crimson-tint); border-radius: 999px; padding: 1px 9px; }
+  .drNo { font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-weight: 600; }
+  .drSub { font-size: 12px; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
+  .drReq { font-size: 12px; color: var(--ink-soft); background: var(--amber-tint); border: 1px solid #E8CFA9; border-radius: 8px; padding: 5px 9px; margin-top: 6px; line-height: 1.5; overflow-wrap: anywhere; }
+  .drActions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .drActions .btn { justify-content: center; white-space: nowrap; }
+  @media (max-width: 720px) {
+    .drCard { flex-wrap: wrap; }
+    .drActions { flex-direction: row; width: 100%; margin-left: 52px; flex-wrap: wrap; }
+  }
   @media (max-width: 720px) {
     .atmStats { grid-template-columns: repeat(2, 1fr); }
     .atmRow { flex-wrap: wrap; }
@@ -937,6 +958,7 @@
 
       <div class="sidebarGroupLabel">অ্যাডমিন</div>
       <button type="button" class="navItem" data-panel="admins"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> অ্যাডমিন টিম ও অ্যাক্টিভিটি <span class="navBadge" id="navBadgeAdmins">0</span></button>
+      <button type="button" class="navItem" data-panel="deleteRequests" id="navDeleteRequests" style="display:none;"><i class="fa-solid fa-trash-can-arrow-up" aria-hidden="true"></i> ডিলিট রিকোয়েস্ট <span class="navBadge" id="navBadgeDeleteReq">0</span></button>
 
       <div class="sidebarGroupLabel">সেটিংস</div>
       <button type="button" class="navItem" data-panel="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i> সাইট সেটিংস</button>
@@ -1440,7 +1462,7 @@
             </div>
           </div>
           <div id="atmTeamList" class="atmTeamList"><div class="atmEmpty">লোড হচ্ছে…</div></div>
-          <div class="atmNote">Delete access বন্ধ করলে ওই অ্যাডমিনের Donor List থেকে Donor মোছার বাটন (একক ও বাল্ক) সরে যায় এবং চেষ্টা করলে ব্লক হয়ে নিচের অ্যাক্টিভিটিতে লেখা থাকে। শুধু Donor List অ্যাপ একবার খুলেছেন এমন অ্যাডমিনরাই এই তালিকায় আসেন।</div>
+          <div class="atmNote">Delete access বন্ধ করলে ওই অ্যাডমিনের Donor List থেকে Donor ডিলিট/ডিলিট-রিকোয়েস্টের বাটন (একক ও বাল্ক) সরে যায় এবং চেষ্টা করলে ব্লক হয়ে নিচের অ্যাক্টিভিটিতে লেখা থাকে। শুধু Donor List অ্যাপ একবার খুলেছেন এমন অ্যাডমিনরাই এই তালিকায় আসেন।</div>
         </div>
 
         <div class="card">
@@ -1459,6 +1481,36 @@
             <button type="button" class="chip" data-atm-group="access">লগইন ও অ্যাক্সেস</button>
           </div>
           <div id="atmActivityList" class="atmActivityList"><div class="atmEmpty">লোড হচ্ছে…</div></div>
+        </div>
+      </section>
+
+      <!-- ============ DELETE REQUESTS (Super Admin only) ============ -->
+      <section class="panel" data-panel="deleteRequests">
+        <div class="panelHead">
+          <div><h2>ডিলিট রিকোয়েস্ট</h2><p>Donor List থেকে “ডিলিট” করা ডোনার সরাসরি মুছে যায় না — এখানে জমা হয়। Super Admin চাইলে স্থায়ীভাবে মুছতে পারবেন, অথবা Restore করে আবার Donor List-এ ফিরিয়ে আনতে পারবেন।</p></div>
+        </div>
+        <div class="atmWarn" id="drLockBox" style="display:none;">
+          <b><i class="fa-solid fa-lock" aria-hidden="true"></i> শুধু Super Admin এই পাতা ব্যবহার করতে পারবেন</b>
+          <div>আপনার অ্যাকাউন্ট <code>superAdmins</code>-এ নেই। “অ্যাডমিন টিম ও অ্যাক্টিভিটি” পাতার হলুদ বক্সে বলা নিয়মে UID যোগ করুন, তারপর পেজ রিফ্রেশ করুন।</div>
+        </div>
+        <div id="drBody">
+          <div class="atmStats drStats">
+            <div class="atmStat"><b id="drCount">0</b><span>অপেক্ষমাণ রিকোয়েস্ট</span></div>
+            <div class="atmStat"><b id="drToday">0</b><span>আজকের রিকোয়েস্ট</span></div>
+          </div>
+          <div class="card">
+            <div class="atmHead">
+              <h3><i class="fa-solid fa-trash-can-arrow-up" aria-hidden="true"></i> Pending Delete Requests · <span class="atmLive"><span class="liveDot"></span>Live</span></h3>
+              <div class="atmFilters"><input type="search" id="drSearch" class="atmSearch" placeholder="নাম, ID, মোবাইল, অ্যাডমিন…"></div>
+            </div>
+            <div class="drToolbar">
+              <label class="drSelAll"><input type="checkbox" id="drSelectAll"> সব সিলেক্ট</label>
+              <button type="button" class="btn small" id="drRestoreSel" disabled><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restore</button>
+              <button type="button" class="btn small danger" id="drDeleteSel" disabled><i class="fa-solid fa-trash" aria-hidden="true"></i> স্থায়ীভাবে মুছুন</button>
+            </div>
+            <div id="drList" class="drList"><div class="atmEmpty">লোড হচ্ছে…</div></div>
+            <div class="atmNote"><b>Restore</b> করলে ডোনার তার আগের সব তথ্যসহ Donor List-এ ফিরে আসবে। <b>স্থায়ীভাবে মুছুন</b> চাপলে তথ্য আর ফেরত আনা যাবে না।</div>
+          </div>
         </div>
       </section>
 
@@ -2088,6 +2140,7 @@ const PANEL_TITLES = {
   gallery: ["গ্যালারি", "হোমপেজ গ্যালারি ছবি ব্যবস্থাপনা"],
   "calling-card": ["কলিং কার্ড", "জরুরি যোগাযোগ নাম্বার ও কলিং কার্ড ছবি ব্যবস্থাপনা"],
   admins: ["অ্যাডমিন টিম ও অ্যাক্টিভিটি", "কোন অ্যাডমিন এখন অনলাইন, কী করেছেন এবং Donor delete access চালু/বন্ধ"],
+  deleteRequests: ["ডিলিট রিকোয়েস্ট", "Donor List থেকে আসা ডিলিট রিকোয়েস্ট — Restore বা স্থায়ীভাবে মুছুন (শুধু Super Admin)"],
   settings: ["সাইট সেটিংস", "সাইটের নাম ও ফুটার তথ্য"]
 };
 function goToPanel(name) {
@@ -3542,6 +3595,7 @@ const ATM_TYPES = {
   req_edit: ["ব্লাড রিকোয়েস্ট এডিট করেছেন", "update", "request"], req_delete: ["ব্লাড রিকোয়েস্ট মুছেছেন", "delete", "request"],
   login: ["লগইন করেছেন:", "access", "access"], open: ["খুলেছেন:", "access", "access"], logout: ["লগআউট করেছেন:", "access", "access"],
   delete_blocked: ["মুছতে চেষ্টা করেছেন (ব্লক হয়েছে):", "delete", "access"],
+  delete_request: ["ডিলিট রিকোয়েস্ট পাঠিয়েছেন:", "delete", "donor"], delete_approved: ["ডোনার স্থায়ীভাবে মুছেছেন:", "delete", "donor"], delete_restored: ["ডোনার Restore করেছেন:", "add", "donor"],
   access_on: ["Donor delete access চালু করেছেন:", "access", "access"], access_off: ["Donor delete access বন্ধ করেছেন:", "access", "access"]
 };
 let atmPresence = {}, atmAccess = {}, atmActivity = {}, atmStarted = false, atmError = false;
@@ -3708,8 +3762,8 @@ function startAdminMonitor() {
   atmStarted = true;
   // Is this account in superAdmins? (only those can change adminAccess — see firebase-rules.json)
   if (auth.currentUser) {
-    db.ref("superAdmins/" + auth.currentUser.uid).on("value", snap => { atmIsSuper = snap.val() === true; renderSuperWarn(); },
-      () => { atmIsSuper = false; renderSuperWarn(); });
+    db.ref("superAdmins/" + auth.currentUser.uid).on("value", snap => { atmIsSuper = snap.val() === true; renderSuperWarn(); drSetSuper(atmIsSuper); },
+      () => { atmIsSuper = false; renderSuperWarn(); drSetSuper(false); });
   }
   document.getElementById("atmCopyUid").addEventListener("click", () => {
     const u = auth.currentUser; if (!u) return;
@@ -3751,6 +3805,173 @@ function startAdminMonitor() {
     renderAdminActivity();
   });
 }
+
+/* ============================================================
+   DELETE REQUESTS  (Super Admin only)
+   Donor List does not erase a "deleted" donor any more: it moves it to
+     deleteRequests/{donorId} = { donor: <full snapshot>, requestedBy…, requestedAt }
+   Here a super admin can
+     Restore            -> donors/{id} = snapshot, request removed
+     Delete permanently -> request (and the snapshot) removed for good
+   ============================================================ */
+let drData = {}, drStarted = false, drIsSuper = false, drQuery = "";
+let drSelected = new Set();
+
+function drSetSuper(isSuper) {
+  drIsSuper = !!isSuper;
+  const nav = document.getElementById("navDeleteRequests");
+  if (nav) nav.style.display = drIsSuper ? "" : "none";
+  const lock = document.getElementById("drLockBox"), body = document.getElementById("drBody");
+  if (lock) lock.style.display = drIsSuper ? "none" : "block";
+  if (body) body.style.display = drIsSuper ? "" : "none";
+  if (drIsSuper) drStart();
+}
+function drStart() {
+  if (drStarted || !db) return;
+  drStarted = true;
+  db.ref("deleteRequests").on("value", snap => {
+    drData = snap.val() || {};
+    drSelected = new Set(Array.from(drSelected).filter(id => drData[id]));
+    renderDeleteRequests();
+  }, err => {
+    console.log("deleteRequests read failed:", err);
+    const el = document.getElementById("drList");
+    if (el) el.innerHTML = `<div class="atmEmpty">ডেটা পড়া যায়নি — নতুন <b>firebase-rules.json</b> Firebase-এ Publish করুন (deleteRequests নোড)।</div>`;
+  });
+}
+function drItems() {
+  return Object.keys(drData).map(id => Object.assign({}, drData[id], { id })).filter(r => r && r.donor)
+    .sort((x, y) => (y.requestedAt || 0) - (x.requestedAt || 0));
+}
+function renderDeleteRequests() { sched("dr", _renderDeleteRequestsNow, 60); }
+function _renderDeleteRequestsNow() {
+  const el = document.getElementById("drList"); if (!el) return;
+  const all = drItems();
+  const badge = document.getElementById("navBadgeDeleteReq"); if (badge) badge.textContent = all.length;
+  document.getElementById("drCount").textContent = all.length;
+  const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
+  document.getElementById("drToday").textContent = all.filter(r => (r.requestedAt || 0) >= startOfDay.getTime()).length;
+
+  const q = drQuery.trim().toLowerCase();
+  const items = !q ? all : all.filter(r => [r.donorName, r.donorNo, r.mobile, r.bloodGroup, r.requestedByName, r.requestedByEmail, r.id].join(" ").toLowerCase().includes(q));
+  const selAll = document.getElementById("drSelectAll");
+  if (selAll) selAll.checked = items.length > 0 && items.every(r => drSelected.has(r.id));
+  const n = drSelected.size;
+  const rb = document.getElementById("drRestoreSel"), db2 = document.getElementById("drDeleteSel");
+  rb.disabled = db2.disabled = n === 0;
+  rb.innerHTML = `<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restore${n ? " (" + n + ")" : ""}`;
+  db2.innerHTML = `<i class="fa-solid fa-trash" aria-hidden="true"></i> স্থায়ীভাবে মুছুন${n ? " (" + n + ")" : ""}`;
+
+  if (!items.length) { el.innerHTML = `<div class="atmEmpty">${all.length ? "কিছু মেলেনি।" : "কোনো ডিলিট রিকোয়েস্ট নেই 🎉"}</div>`; return; }
+  el.innerHTML = items.map(r => {
+    const d = r.donor || {};
+    const cnt = d.donationCount != null ? d.donationCount : (Array.isArray(d.donationHistory) ? d.donationHistory.length : 0);
+    const [day, tm] = atmWhen(r.requestedAt);
+    const who = (r.requestedByName || "Admin") + (r.requestedByEmail ? " (" + r.requestedByEmail + ")" : "");
+    const sub1 = [d.mobile, d.address].filter(Boolean).join(" · ");
+    const sub2 = [d.donorType, cnt + " বার রক্তদান"].filter(Boolean).join(" · ");
+    return `
+    <div class="drCard" data-dr-id="${escAttr(r.id)}">
+      <label class="drCheck"><input type="checkbox" data-dr-check="${escAttr(r.id)}" ${drSelected.has(r.id) ? "checked" : ""} aria-label="সিলেক্ট"></label>
+      <div class="atmAvatar">${escHtml((d.name || "?").trim().charAt(0).toUpperCase() || "?")}</div>
+      <div class="drInfo">
+        <div class="drName">${escHtml(d.name || r.donorName || "Unknown")}${d.bloodGroup ? `<span class="drGroup">${escHtml(d.bloodGroup)}</span>` : ""}${d.donorNo ? `<span class="drNo">#${escHtml(d.donorNo)}</span>` : ""}</div>
+        ${sub1 ? `<div class="drSub">${escHtml(sub1)}</div>` : ""}
+        <div class="drSub">${escHtml(sub2)}</div>
+        <div class="drReq"><i class="fa-solid fa-user-clock" aria-hidden="true"></i> রিকোয়েস্ট: <b>${escHtml(who)}</b> · ${escHtml(day)}, ${escHtml(tm)}${r.requestedAt ? " (" + escHtml(atmAgo(r.requestedAt)) + ")" : ""}</div>
+      </div>
+      <div class="drActions">
+        <button type="button" class="btn small" data-dr-act="restore" data-dr-id="${escAttr(r.id)}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restore</button>
+        <button type="button" class="btn small danger" data-dr-act="delete" data-dr-id="${escAttr(r.id)}"><i class="fa-solid fa-trash" aria-hidden="true"></i> স্থায়ীভাবে মুছুন</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function drLog(type, target, detail) {
+  try {
+    const u = auth.currentUser; if (!u) return;
+    const email = u.email || "";
+    db.ref("adminActivity").push({
+      type, target: String(target || "").slice(0, 80), detail: String(detail || "").slice(0, 220),
+      adminUid: u.uid, adminName: email ? email.split("@")[0] : "Admin", adminEmail: email,
+      view: "Delete Requests", device: atmDeviceLabel(), app: "Admin Web", time: firebase.database.ServerValue.TIMESTAMP
+    }).catch(() => {});
+  } catch (err) { /* ignore */ }
+}
+function drInfoLine(r) {
+  const d = r.donor || {};
+  return [d.donorNo, d.bloodGroup, d.mobile, "requested by " + (r.requestedByName || "Admin")].filter(Boolean).join(" · ");
+}
+function drRestore(ids) {
+  ids = ids.filter(id => drData[id] && drData[id].donor);
+  if (!ids.length) return Promise.resolve();
+  return Promise.all(ids.map(id => db.ref("donors/" + id).once("value").then(s => s.exists()))).then(exists => {
+    const upd = {}, done = [];
+    let conflicts = 0;
+    ids.forEach((id, i) => {
+      if (exists[i]) { conflicts++; return; }          // never overwrite a donor that already exists under this ID
+      const donor = JSON.parse(JSON.stringify(drData[id].donor));
+      donor.id = id;
+      upd["donors/" + id] = donor;
+      upd["deleteRequests/" + id] = null;
+      done.push(id);
+    });
+    if (!done.length) { showToast("Restore করা যায়নি — এই ID-তে ডোনার আগে থেকেই আছে"); return; }
+    return db.ref().update(upd).then(() => {
+      done.forEach(id => { drLog("delete_restored", drData[id].donorName || (drData[id].donor || {}).name, drInfoLine(drData[id])); drSelected.delete(id); });
+      showToast(done.length + " জন ডোনার Restore হয়েছে" + (conflicts ? " (" + conflicts + "টি বাদ — ID আগে থেকেই আছে)" : ""));
+    });
+  }).catch(err => {
+    console.log("Restore failed:", err);
+    showToast("Restore ব্যর্থ — Super Admin ও Firebase Rules ঠিক আছে কিনা দেখুন");
+  });
+}
+function drDeleteForever(ids) {
+  ids = ids.filter(id => drData[id]);
+  if (!ids.length) return Promise.resolve();
+  const upd = {};
+  ids.forEach(id => { upd["deleteRequests/" + id] = null; });
+  return db.ref().update(upd).then(() => {
+    ids.forEach(id => { drLog("delete_approved", drData[id].donorName || (drData[id].donor || {}).name, drInfoLine(drData[id])); drSelected.delete(id); });
+    showToast(ids.length + " জন ডোনার স্থায়ীভাবে মুছে ফেলা হয়েছে");
+  }).catch(err => {
+    console.log("Permanent delete failed:", err);
+    showToast("মোছা যায়নি — Super Admin ও Firebase Rules ঠিক আছে কিনা দেখুন");
+  });
+}
+function drNameOf(id) { const r = drData[id] || {}; return r.donorName || (r.donor || {}).name || "donor"; }
+function drConfirmRestore(ids) {
+  const msg = ids.length === 1 ? `“${drNameOf(ids[0])}” কে Restore করে Donor List-এ ফিরিয়ে আনবেন?` : `${ids.length} জন ডোনার Restore করে Donor List-এ ফিরিয়ে আনবেন?`;
+  if (confirm(msg)) drRestore(ids);
+}
+function drConfirmDelete(ids) {
+  const msg = ids.length === 1 ? `“${drNameOf(ids[0])}” কে স্থায়ীভাবে মুছে ফেলবেন?\n\nএটি আর ফেরত আনা যাবে না।` : `${ids.length} জন ডোনার স্থায়ীভাবে মুছে ফেলবেন?\n\nএটি আর ফেরত আনা যাবে না।`;
+  if (confirm(msg)) drDeleteForever(ids);
+}
+(function wireDeleteRequests() {
+  const list = document.getElementById("drList"); if (!list) return;
+  list.addEventListener("click", e => {
+    const b = e.target.closest("[data-dr-act]"); if (!b) return;
+    const id = b.getAttribute("data-dr-id");
+    if (b.getAttribute("data-dr-act") === "restore") drConfirmRestore([id]); else drConfirmDelete([id]);
+  });
+  list.addEventListener("change", e => {
+    const c = e.target.closest("[data-dr-check]"); if (!c) return;
+    const id = c.getAttribute("data-dr-check");
+    if (c.checked) drSelected.add(id); else drSelected.delete(id);
+    renderDeleteRequests();
+  });
+  document.getElementById("drSelectAll").addEventListener("change", e => {
+    const q = drQuery.trim().toLowerCase();
+    drItems().filter(r => !q || [r.donorName, r.donorNo, r.mobile, r.bloodGroup, r.requestedByName, r.requestedByEmail, r.id].join(" ").toLowerCase().includes(q))
+      .forEach(r => { if (e.target.checked) drSelected.add(r.id); else drSelected.delete(r.id); });
+    renderDeleteRequests();
+  });
+  document.getElementById("drSearch").addEventListener("input", e => { drQuery = e.target.value; renderDeleteRequests(); });
+  document.getElementById("drRestoreSel").addEventListener("click", () => drConfirmRestore(Array.from(drSelected)));
+  document.getElementById("drDeleteSel").addEventListener("click", () => drConfirmDelete(Array.from(drSelected)));
+})();
+
 
 function initFirebase() {
   try {
