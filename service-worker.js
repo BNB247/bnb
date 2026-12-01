@@ -9,7 +9,7 @@
    - Firebase database traffic, non-GET requests, other origins: never touched.
    BUMP CACHE_VERSION when you change files, so old caches are dropped.
    ============================================================ */
-const CACHE_VERSION = "bnb-v49";
+const CACHE_VERSION = "bnb-v50";
 const CACHE_NAME = "bnb-shell-" + CACHE_VERSION;
 
 const APP_SHELL = [
@@ -45,7 +45,7 @@ self.addEventListener("activate", event => {
 });
 
 function putInCache(request, response) {
-  if (response && response.ok && response.type !== "opaque") {
+  if (response && response.ok && response.type !== "opaque" && !response.redirected) {
     const copy = response.clone();
     caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
   }
@@ -62,6 +62,12 @@ self.addEventListener("fetch", event => {
   /* Private pages (/admin/, /list/) are never cached or touched by the public site's worker.
      /list/ has its own worker (/list/sw.js); /admin/ always goes straight to the network. */
   if (sameOrigin && /^\/(admin|list)(\/|$)/.test(url.pathname)) return;
+  /* শেষে স্ল্যাশ ছাড়া পেজ-ঠিকানা (/news, /donations ...) — GitHub এটাকে /news/ এ redirect করে।
+     service worker redirect সামলাতে গিয়ে ERR_FAILED দেয়, তাই এগুলো সরাসরি ব্রাউজারের হাতে ছেড়ে দিই। */
+  if (sameOrigin && request.mode === "navigate") {
+    const lastSeg = url.pathname.split("/").pop();
+    if (lastSeg !== "" && lastSeg.indexOf(".") === -1) return;
+  }
   const cdn = CDN_HOSTS.indexOf(url.hostname) !== -1;
   if (!sameOrigin && !cdn) return;   // Firebase DB, Drive images, QR service ... go straight to the network
 
