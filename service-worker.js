@@ -9,7 +9,7 @@
    - Firebase database traffic, non-GET requests, other origins: never touched.
    BUMP CACHE_VERSION when you change files, so old caches are dropped.
    ============================================================ */
-const CACHE_VERSION = "bnb-v48";
+const CACHE_VERSION = "bnb-v49";
 const CACHE_NAME = "bnb-shell-" + CACHE_VERSION;
 
 const APP_SHELL = [
@@ -62,6 +62,10 @@ self.addEventListener("fetch", event => {
   /* Private pages (/admin/, /list/) are never cached or touched by the public site's worker.
      /list/ has its own worker (/list/sw.js); /admin/ always goes straight to the network. */
   if (sameOrigin && /^\/(admin|list)(\/|$)/.test(url.pathname)) return;
+
+  /* Folder pages typed without a trailing slash (/news, /about ...): GitHub Pages answers with a 301 redirect
+     to /news/. Let the browser handle that redirect itself - never route it through the worker. */
+  if (sameOrigin && request.mode === "navigate" && !url.pathname.endsWith("/") && !/\.[a-z0-9]+$/i.test(url.pathname)) return;
   const cdn = CDN_HOSTS.indexOf(url.hostname) !== -1;
   if (!sameOrigin && !cdn) return;   // Firebase DB, Drive images, QR service ... go straight to the network
 
