@@ -1256,16 +1256,6 @@
   @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
 
-  .stmtColsTitle { font-size: 12px; font-weight: 600; color: var(--ink); margin-top: 14px; }
-  .stmtColsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
-  .stmtColItem {
-    display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer;
-    border: 1px solid var(--line); border-radius: 8px; background: var(--paper);
-    font-size: 12.5px; font-weight: 500; color: var(--ink); user-select: none;
-  }
-  .stmtColItem input { width: 16px; height: 16px; margin: 0; accent-color: var(--crimson); flex-shrink: 0; }
-  .stmtColItem.isHidden { background: var(--cream); color: var(--muted); }
-  .stmtColItem .stmtColState { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
   .statementPreviewOverlay { z-index: 50; } /* above Settings (40), below toast (60) */
   .statementPreviewModal { max-width: 760px; max-height: 94vh; display: flex; flex-direction: column; }
   .statementPreviewFrame { width: 100%; height: 68vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
@@ -1476,7 +1466,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <div class="appTitleBlock">
-      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.1.0 · 30-Nov-2026</span></div>
+      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.0.0 · 14-Nov-2026</span></div>
       <div class="appTagline">BNB</div>
     </div>
   </div>
@@ -1522,7 +1512,7 @@
   </div>
 </nav>
 
-<p class="credit">Development by <u>IBRAHIM KHALIL</u> | <u>v-3.1.0</u></p>
+<p class="credit">Development by <u>IBRAHIM KHALIL</u> | <u>v-3.0.0</u></p>
 
 <svg class="pulseDivider" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true">
   <path d="M0,13 L200,13 L215,2 L230,23 L245,7 L258,18 L270,13 L600,13"/>
@@ -1814,9 +1804,6 @@
         </select>
       </div>
     </div>
-    <div class="stmtColsTitle">Columns in statement</div>
-    <div class="stmtColsGrid" id="statementColsGrid" role="group" aria-label="Columns in statement"></div>
-    <div class="settingsFieldHint" style="margin-top:8px;">টিক দেওয়া কলামের ডেটা পুরো দেখাবে। টিক তুলে দিলে (uncheck) ওই কলামের ডেটা <b>ab****</b> এভাবে লুকানো থাকবে। পছন্দ এই ডিভাইসে সেভ থাকে।</div>
     <div class="zoomShortcuts" style="margin-top:10px;">
       <button type="button" class="zoomChip statementPresetBtn" data-days="28">Last 28 Days</button>
       <button type="button" class="zoomChip statementPresetBtn" data-days="90">Last 90 Days</button>
@@ -2544,7 +2531,7 @@ function getAdminIdentity() {
 const VIEW_LABELS = { dashboard: "Dashboard", list: "Donor List", settings: "Settings", requests: "Donor Requests", emergencyRequests: "Blood Requests" };
 // [wording, dot colour class]
 const ACTIVITY_TEXT = {
-  add: ["added donor", "add"], update: ["updated donor", "update"], delete: ["deleted donor", "delete"],
+  add: ["added donor", "add"], update: ["updated donor", "update"], delete: ["deleted donor", "delete"], delete_request: ["sent delete request for", "delete"],
   donor_accept: ["accepted join request of", "add"], donor_deny: ["denied join request of", "delete"],
   rec_add: ["added donation record for", "add"], rec_remove: ["removed donation record of", "delete"], rec_edit: ["edited donation record of", "update"],
   login: ["logged in to", "add"], open: ["opened", "update"], logout: ["logged out of", "delete"], delete_blocked: ["tried to delete (blocked)", "delete"],
@@ -2830,10 +2817,15 @@ function queueDeleteAction(id) {
   const hadPendingAdd = queue.some(a => a.type === "add" && a.donor && a.donor.id === id);
   let filtered = queue.filter(a => !(a.donor && a.donor.id === id));
   if (!hadPendingAdd) {
-    filtered.push({ type: "delete", donorId: id, timestamp: Date.now(), _qid: genQueueId() });
+    // Not a hard delete: on sync the donor moves into deleteRequests/{id} (with this snapshot)
+    // and a super admin decides in the Admin Panel — delete permanently, or restore.
+    let snap = null;
+    if (donorRecord) { try { snap = JSON.parse(JSON.stringify(donorRecord)); delete snap._pending; } catch (err) { snap = null; } }
+    const meNow = getAdminIdentity();
+    filtered.push({ type: "delete", donorId: id, donorSnap: snap, requestedByName: meNow ? meNow.name : "", timestamp: Date.now(), _qid: genQueueId() });
   }
   setQueue(filtered);
-  logActivity("delete", donorRecord ? donorRecord.name : "Unknown",
+  logActivity(hadPendingAdd ? "delete" : "delete_request", donorRecord ? donorRecord.name : "Unknown",
     donorRecord ? [donorRecord.donorNo, donorRecord.bloodGroup, donorRecord.mobile, (donorRecord.donationCount || 0) + " donation(s)"].filter(Boolean).join(" · ") : "");
   selectedDonorIds.delete(id);
   renderDonors();
@@ -2863,7 +2855,31 @@ function trySyncQueue() {
     return;
   }
   if (action.type === "delete") {
-    opPromise = donorsRef.child(action.donorId).remove();
+    // Delete REQUEST, not an erase: donors/{id} -> deleteRequests/{id} in one atomic write.
+    const snap = action.donorSnap || firebaseDonors.find(d => d.id === action.donorId);
+    if (!snap) {
+      opPromise = Promise.resolve();   // already gone from the server — nothing left to request
+    } else {
+      const donor = JSON.parse(JSON.stringify(snap));
+      delete donor._pending;
+      donor.id = action.donorId;
+      const u = auth.currentUser;
+      const upd = {};
+      upd["donors/" + action.donorId] = null;
+      upd["deleteRequests/" + action.donorId] = {
+        donorId: action.donorId,
+        donor: donor,
+        donorName: String(donor.name || "").slice(0, 120),
+        donorNo: donor.donorNo ? String(donor.donorNo) : "",
+        bloodGroup: String(donor.bloodGroup || ""),
+        mobile: String(donor.mobile || ""),
+        requestedAt: firebase.database.ServerValue.TIMESTAMP,
+        requestedByUid: u.uid,
+        requestedByName: String(action.requestedByName || (u.email ? u.email.split("@")[0] : "Admin")).slice(0, 60),
+        requestedByEmail: u.email || ""
+      };
+      opPromise = db.ref().update(upd);
+    }
   } else {
     const donorToSave = { ...action.donor };
     delete donorToSave._pending;
@@ -2885,6 +2901,10 @@ function trySyncQueue() {
     trySyncQueue();
   }).catch(err => {
     console.log("Sync failed, will retry later:", err);
+    if (action.type === "delete" && err && err.code === "PERMISSION_DENIED" && !window._delReqRulesWarned) {
+      window._delReqRulesWarned = true;
+      showToast("Delete request পাঠানো যায়নি — নতুন firebase-rules.json Firebase-এ Publish করুন");
+    }
     syncing = false;
     updateSyncStatus();
     setTimeout(trySyncQueue, 5000);
@@ -3983,71 +4003,6 @@ const statementMonthSelect = document.getElementById("statementMonthSelect");
 const statementTypeSelect = document.getElementById("statementTypeSelect");
 wireMonthSelect(statementMonthSelect, statementFromDate, statementToDate);
 
-/* ---------- Column visibility for the statement ----------
-   Checked   = column data is shown in full.
-   Unchecked = column data is masked, e.g. "Rahim Uddin" -> "Ra****".
-   The choice is remembered on this device. Applies to every table in the
-   PDF (donation records and the Full Details request tables). */
-const STATEMENT_COLS = [
-  { key: "name",     label: "Name",          heads: ["Name", "Patient", "Donor"] },
-  { key: "phone",    label: "Phone",         heads: ["Phone"] },
-  { key: "address",  label: "Address",       heads: ["Address"] },
-  { key: "group",    label: "Blood Group",   heads: ["Group"] },
-  { key: "hospital", label: "Hospital",      heads: ["Hospital"] },
-  { key: "date",     label: "Dates",         heads: ["Donate Date", "Needed By", "Added", "Donation Date", "Cancel Date", "Return Date"] },
-  { key: "problem",  label: "Problem",       heads: ["Problem"] },
-  { key: "note",     label: "Reason & Note", heads: ["Reason", "Note"] },
-  { key: "id",       label: "ID",            heads: ["ID"] },
-  { key: "bags",     label: "Bags",          heads: ["Bags"] }
-];
-const STATEMENT_COLS_KEY = "bnb_statement_hidden_cols";
-let statementHiddenCols = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem(STATEMENT_COLS_KEY) || "[]");
-  if (Array.isArray(saved)) statementHiddenCols = new Set(saved.filter(k => STATEMENT_COLS.some(c => c.key === k)));
-} catch (err) { /* ignore corrupt value */ }
-
-function saveStatementCols() {
-  try { localStorage.setItem(STATEMENT_COLS_KEY, JSON.stringify(Array.from(statementHiddenCols))); } catch (err) { /* storage full / blocked */ }
-}
-function isStatementHeadHidden(head) {
-  const col = STATEMENT_COLS.find(c => c.heads.includes(head));
-  return !!col && statementHiddenCols.has(col.key);
-}
-// "Rahim Uddin" -> "Ra****"; very short values keep only one character ("A+" -> "A****").
-function maskStatementValue(v) {
-  const s = String(v == null ? "" : v).trim();
-  if (!s || s === "-") return "-";
-  const chars = Array.from(s);
-  return chars.slice(0, chars.length > 2 ? 2 : 1).join("") + "****";
-}
-function stmtCell(head, v) {
-  return isStatementHeadHidden(head) ? maskStatementValue(v) : v;
-}
-(function renderStatementCols() {
-  const grid = document.getElementById("statementColsGrid");
-  if (!grid) return;
-  grid.innerHTML = STATEMENT_COLS.map(c =>
-    '<label class="stmtColItem" data-col="' + c.key + '">' +
-      '<input type="checkbox" data-col="' + c.key + '"' + (statementHiddenCols.has(c.key) ? "" : " checked") + '>' +
-      '<span>' + c.label + '</span><span class="stmtColState"></span>' +
-    '</label>'
-  ).join("");
-  const paint = () => grid.querySelectorAll(".stmtColItem").forEach(item => {
-    const hidden = statementHiddenCols.has(item.dataset.col);
-    item.classList.toggle("isHidden", hidden);
-    item.querySelector(".stmtColState").textContent = hidden ? "ab****" : "";
-  });
-  grid.addEventListener("change", e => {
-    const cb = e.target.closest("input[data-col]");
-    if (!cb) return;
-    if (cb.checked) statementHiddenCols.delete(cb.dataset.col); else statementHiddenCols.add(cb.dataset.col);
-    saveStatementCols();
-    paint();
-  });
-  paint();
-})();
-
 document.querySelectorAll(".statementPresetBtn").forEach(btn => {
   btn.addEventListener("click", () => {
     const days = parseInt(btn.dataset.days, 10);
@@ -4406,14 +4361,7 @@ downloadStatementBtn.addEventListener("click", async () => {
     const CELL_PAD = 4;
     const AVAIL = pageW - MARGIN * 2;
     const headers = ["No.", "Name", "Address", "Group", "Hospital", "Donate Date"];
-    const tableRows = records.map((r, i) => [
-      String(i + 1),
-      stmtCell("Name", r.name),
-      stmtCell("Address", r.address || "-"),
-      stmtCell("Group", r.group),
-      stmtCell("Hospital", r.hospital || "-"),
-      stmtCell("Donate Date", r.date)
-    ]);
+    const tableRows = records.map((r, i) => [String(i + 1), r.name, r.address || "-", r.group, r.hospital || "-", r.date]);
 
     const measureCtx = document.createElement("canvas").getContext("2d");
     function measureText(t, fs, bold) {
@@ -4515,7 +4463,6 @@ downloadStatementBtn.addEventListener("click", async () => {
           doc.lastAutoTable = { finalY: ty + 22 };
           return;
         }
-        rows = rows.map(row => row.map((v, c) => stmtCell(head[c], v)));
         const fs = 7, pad = 3;
         const sum = weights.reduce((a, b) => a + b, 0);
         const widths = weights.map(w => w / sum * AVAIL);
@@ -4675,7 +4622,7 @@ downloadStatementBtn.addEventListener("click", async () => {
         const cy = top + i * rowH + rowH / 2;
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
         ctx.fillStyle = "#000000"; ctx.font = `500 9px ${BN_FONT_STACK}`;
-        let lab = isStatementHeadHidden("Hospital") ? maskStatementValue(r.label) : r.label;
+        let lab = r.label;
         if (ctx.measureText(lab).width > labelW) {
           while (lab.length > 1 && ctx.measureText(lab + "…").width > labelW) lab = lab.slice(0, -1);
           lab += "…";
@@ -5612,8 +5559,8 @@ function editDonor(id) {
 
 function deleteDonor(id) {
   if (!canDeleteDonors) { const d = getMergedDonors().find(x => x.id === id); requireDeleteAccess(d && d.name); return; }
-  if (!confirm("Are you sure you want to delete this donor?")) return;
-  if (queueDeleteAction(id)) showToast("Donor deleted");
+  if (!confirm("Send a delete request for this donor?\n\nThe donor is removed from this list, but the data is NOT erased. A super admin can restore it or delete it permanently from the Admin Panel.")) return;
+  if (queueDeleteAction(id)) showToast("Delete request sent to super admin");
 }
 
 /* ============================================================
@@ -6610,7 +6557,7 @@ function renderDonors() {
           <button type="button" class="profileBtn" onclick="openDonorProfile('${donor.id}')" title="View Profile" aria-label="View donor profile">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
           </button>
-          <button type="button" class="deleteBtn" onclick="deleteDonor('${donor.id}')" title="Delete" aria-label="Delete donor">
+          <button type="button" class="deleteBtn" onclick="deleteDonor('${donor.id}')" title="Send delete request" aria-label="Send donor delete request">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
           </button>
         </div>
@@ -6661,9 +6608,9 @@ bulkDeleteBtn.addEventListener("click", () => {
   const count = selectedDonorIds.size;
   if (!count) return;
   if (!canDeleteDonors) { requireDeleteAccess("bulk delete (" + count + ")"); return; }
-  if (!confirm(`Delete ${count} selected donor(s)? This cannot be undone.`)) return;
+  if (!confirm(`Send delete requests for ${count} selected donor(s)?\n\nThey are removed from this list but NOT erased. A super admin can restore them or delete them permanently from the Admin Panel.`)) return;
   Array.from(selectedDonorIds).forEach(id => queueDeleteAction(id));
-  showToast(count + " donor(s) deleted");
+  showToast(count + " delete request(s) sent to super admin");
 });
 
 bulkExportBtn.addEventListener("click", () => {
