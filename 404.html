@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <script>
+/* /news, /donations ... (শেষে স্ল্যাশ ছাড়া) কোনো কারণে 404 এলে সরাসরি ঠিক পেজে পাঠায় (/news → /news/) */
+(function () {
+  try {
+    var m = location.pathname.match(/^\/(how-it-works|blood-group-chart|donations|news|hospitals|gallery|about|privacy)(?:\/index(?:\.html)?|\.html)?\/*$/);
+    if (m && location.protocol !== "file:") location.replace("/" + m[1] + "/" + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script>
 /* GitHub shows this page at ANY wrong URL depth (/a, /a/b/c ...). On the website, <base href="/"> makes the
    relative links below resolve from the site root; opened as a local file, no base is needed. */
 if (location.protocol !== "file:") document.write('<base href="/">');

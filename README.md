@@ -75,7 +75,7 @@ Administrators manage all content, donors and requests through a private **Admin
 - 📴 **Offline-ready** — service worker caches the app shell; the site still opens without internet.
 - 🌐 **Bilingual** — Bangla (default) with a reversible English layer.
 - 🔗 **Clean URLs** — `/how-it-works/`, `/donations/` … with in-app navigation and **no page reload**.
-- 🔍 **SEO-ready** — Open Graph, Twitter Card, JSON-LD (`Organization`, `WebSite`), canonical links, `sitemap.xml`, `robots.txt`.
+- 🔍 **SEO-ready** — JSON-LD (`Organization`, `WebSite`), canonical links, `sitemap.xml`, `robots.txt`.
 - 🛡️ **Hardened** — strict Content-Security-Policy, referrer policy, locked-down database rules, login rate limiting.
 - ⚡ **Bandwidth-saving** — cached Firebase reads with TTL, background-refreshed images, async font loading.
 
@@ -160,7 +160,21 @@ Access is controlled by `firebase/database.rules.json` (default **deny all**).
 | `bloodRequests` | — | read / write |
 | `appConfig`, `landingPage` | 👁️ read (site content) | write |
 | `siteStats`, `newsLikes` | 👁️ read / limited counters | write |
+| `deleteRequests` | ❌ | any admin can **create** (from the Donor List); only **super admins** can restore / delete permanently |
 | `admins`, `adminPresence`, `adminActivity`, `settings` | ❌ | restricted to admins |
+
+
+### 🗑️ Donor delete → request → super admin decides
+
+Deleting a donor in the **Donor List** no longer erases it from the database.
+
+1. The admin taps *Delete* (single or bulk). The donor disappears from the list and is moved, **with a full snapshot**, to `deleteRequests/{donorId}` together with who asked and when.
+2. In the **Admin Panel → ডিলিট রিকোয়েস্ট** (visible only to super admins) the request is listed.
+3. A super admin can **Restore** (donor returns to `donors/` with all its data) or **স্থায়ীভাবে মুছুন** (snapshot erased for good). Both actions are written to the admin activity log.
+
+Enforced by the database rules too: a donor can only be removed from `donors/` in the same write that creates its `deleteRequests/{id}` entry (or by a super admin). Super admins are listed in `superAdmins/{uid} = true` (Firebase Console). The per-admin *Donor delete access* switch still works: when OFF, that admin cannot even send a request.
+
+> After updating, publish `firebase-rules.json` to **Realtime Database → Rules** — without it the Donor List cannot send delete requests.
 
 ---
 
@@ -390,3 +404,17 @@ The complete, ready-to-paste rules are in [`firebase-rules.json`](firebase-rules
 
 Important: in the `donors` node the `.write` rule must live on `$donorId` (not on `donors` itself). A `.write` on the
 parent grants access to every child and would make the delete condition useless.
+
+
+---
+
+## ⚡ Performance build (CSS/JS minify)
+
+`assets/css/style.css` ও `assets/js/*.js` এখন **minified** (ছোট ও দ্রুত)। পড়ার উপযোগী মূল সোর্স আছে `_src/` ফোল্ডারে।
+CSS/JS বদলাতে হলে `_src/css` বা `_src/js` এর ফাইল এডিট করে চালান:
+
+```bash
+bash _tools/build_assets.sh      # Node.js লাগবে
+```
+
+এরপর `service-worker.js` এর `CACHE_VERSION` এক ধাপ বাড়ান। `index.html` বদলালে আগের মতোই `python3 _tools/build_pages.py`।
