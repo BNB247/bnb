@@ -659,6 +659,21 @@
   .chartHead h3{margin:0;}
   .chartHead small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:3px;}
   .chartTag{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--sage-tint);color:var(--sage);white-space:nowrap;font-family:var(--font-mono);}
+  .chartTag.ok{background:var(--sage-tint);color:var(--sage)}
+  .chartTag.bad{background:var(--crimson-tint);color:var(--crimson)}
+  .chartTag.wait{background:#f1ece6;color:var(--muted)}
+  .chkCard{border-left:5px solid var(--line)}
+  .chkCard.ok{border-left-color:var(--sage)}
+  .chkCard.bad{border-left-color:var(--crimson)}
+  .chkOk{display:flex;align-items:center;gap:8px;color:var(--sage);font-weight:700;font-size:13px}
+  .chkOk i{font-size:16px}
+  .chkSub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.7}
+  .chkErr{border:1px solid var(--crimson-tint);background:#fff8f9;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .chkErr .t{color:var(--crimson);font-weight:800}
+  .chkErr .n{font-family:var(--font-mono);font-size:12px;margin-top:2px}
+  .chkErr .it{font-size:12px;color:var(--muted);margin-top:3px;word-break:break-word}
+  .chkErr .fx{font-size:12.5px;margin-top:6px;color:var(--ink)}
+  .chkErr .fx b{color:var(--sage)}
   .chartBox{width:100%;}
   .chartBox svg{width:100%;height:auto;display:block;overflow:visible;}
   .gridLine{stroke:var(--line);stroke-dasharray:3 4;}
@@ -920,7 +935,7 @@
     </div>
     <div class="loginError" id="loginError">ইমেইল বা পাসওয়ার্ড ভুল, আবার চেষ্টা করুন।</div>
     <button type="button" class="btnLogin" id="loginBtn">লগইন করুন</button>
-    <div class="loginFoot">BLOOD DONOR NETWORK · ADMIN · 11 Nov 2026</div>
+    <div class="loginFoot">BLOOD DONOR NETWORK · ADMIN · 03 Dec 2026</div>
   </div>
 </div>
 
@@ -1030,26 +1045,29 @@
             <div class="lbl">অ্যাপ ইনস্টল (ডিভাইস)</div>
           </div>
         </div>
-        <div class="card chartCard" id="dataCheckCard" style="margin-bottom:18px;">
+        <div class="card chartCard chkCard" id="dataCheckCard" style="margin-bottom:18px;">
           <div class="chartHead">
-            <div><h3><i class="fa-solid fa-scale-balanced"></i> ডেটা মিল-যাচাই</h3><small>ডোনার তালিকা, পাবলিক সাইটের সংখ্যা ও রক্তদান কার্ড একই উৎস থেকে মিলছে কি না — লাইভ</small></div>
-            <span class="chartTag" id="dcTag">যাচাই হচ্ছে…</span>
+            <div><h3><i class="fa-solid fa-scale-balanced"></i> ডেটা মিল-যাচাই</h3><small>ডোনার তালিকা ↔ পাবলিক সাইটের সংখ্যা ↔ রক্তদান কার্ড — সব মিললে সবুজ, অমিল থাকলে লাল ও ঠিক করার উপায় — লাইভ</small></div>
+            <span class="chartTag wait" id="dcTag">যাচাই হচ্ছে…</span>
           </div>
           <div id="dcBody" style="font-size:13px; line-height:1.9; color:var(--ink);">ডোনার তালিকা লোড হচ্ছে…</div>
           <div class="btnRow" id="dcBtns" style="justify-content:flex-start; flex-wrap:wrap; display:none;">
-            <button type="button" class="btn primary small" id="dcFixBtn"><i class="fa-solid fa-wrench"></i> অমিল ঠিক করুন</button>
+            <button type="button" class="btn primary small" id="dcFixBtn"><i class="fa-solid fa-wrench"></i> কার্ডের অমিল ঠিক করুন</button>
+            <button type="button" class="btn primary small" id="dcSyncBtn"><i class="fa-solid fa-rotate"></i> সারাংশ মিলিয়ে দিন</button>
+            <button type="button" class="btn small" id="dcFieldBtn"><i class="fa-solid fa-list-check"></i> রক্তদাতার সংখ্যা/তারিখ মেলান</button>
             <button type="button" class="btn small" id="dcCreateBtn"><i class="fa-solid fa-id-card"></i> কার্ড নেই এমন রক্তদাতার কার্ড বানান</button>
           </div>
         </div>
-        <div class="card chartCard" id="reqCheckCard" style="margin-bottom:18px;">
+        <div class="card chartCard chkCard" id="reqCheckCard" style="margin-bottom:18px;">
           <div class="chartHead">
-            <div><h3><i class="fa-solid fa-hand-holding-medical"></i> রক্তের অনুরোধ মিল-যাচাই</h3><small>ডোনার লিস্টের "Blood Requests" খাতা ↔ রক্তদাতার রক্তদান-ইতিহাস — লাইভ</small></div>
-            <span class="chartTag" id="rcTag">যাচাই হচ্ছে…</span>
+            <div><h3><i class="fa-solid fa-hand-holding-medical"></i> রক্তের অনুরোধ মিল-যাচাই</h3><small>ডোনার লিস্টের "Blood Requests" (মোট / সম্পন্ন / বাতিল / ফেরত) ↔ রক্তদাতার ইতিহাস — সব মিললে সবুজ, অমিল থাকলে লাল — লাইভ</small></div>
+            <span class="chartTag wait" id="rcTag">যাচাই হচ্ছে…</span>
           </div>
           <div id="rcBody" style="font-size:13px; line-height:1.9; color:var(--ink);">অনুরোধের তালিকা লোড হচ্ছে…</div>
           <div class="btnRow" id="rcBtns" style="justify-content:flex-start; flex-wrap:wrap; display:none;">
             <button type="button" class="btn primary small" id="rcLinkBtn"><i class="fa-solid fa-link"></i> রক্তদাতা সংযুক্ত করুন</button>
             <button type="button" class="btn small" id="rcHistBtn"><i class="fa-solid fa-calendar-plus"></i> ইতিহাসে রক্তদান যোগ করুন</button>
+            <button type="button" class="btn small" id="rcDupBtn"><i class="fa-solid fa-broom"></i> পুরনো অপেক্ষমাণ কপি মুছুন</button>
           </div>
         </div>
         <div class="card chartCard" style="margin-bottom:18px;">
@@ -1696,7 +1714,9 @@ const IMAGE_CROP_CONFIG = {
   "partner.logo":       { displayW: 78,   displayH: 78,  scale: 3, shape: "circle",  label: "সহযোগীর লোগো" },
   /* স্পনসরের লোগো ক্রপ ছাড়াই পুরো থাকে (চওড়া/লম্বা যেকোনো লোগো) */
   "sponsor.logo":       { free: true, maxSide: 900, label: "স্পনসরের লোগো" },
-  "donationRecord.image": { displayW: 300, displayH: 300, scale: 2, shape: "rect",   label: "ডোনেশন রেকর্ড ছবি" },
+  /* ডোনারের ছবি একবারই আপলোড হয় — ক্রপ ছাড়া পুরো ছবি থাকে (বড় দিক ১২০০px)। অনুপাত শুধু সাইটে বদলায়:
+     ডোনেশন রেকর্ড কার্ড ১৬:৯ (assets/css/style.css → --record-photo-ratio), গ্যালারি ১:১ (--gallery-photo-ratio) */
+  "donationRecord.image": { free: true, maxSide: 1200, label: "ডোনেশন রেকর্ড ছবি" },
   "galleryPhoto.src":   { displayW: 356,  displayH: 356, scale: 2, shape: "rect",    label: "গ্যালারি ছবি", note: "প্রতি ৪টির ১টি ঘর লম্বা — সেখানে মাঝের অংশ দেখা যায়" },
   "news.newsImage":     { displayW: 240,  displayH: 240, scale: 2, shape: "rect",    label: "সংবাদের থাম্বনেইল" },
   /* free:true = ক্রপ ছাড়াই পুরো ছবি (রিপোর্ট/ডকুমেন্টের ছবি কাটা যাবে না); বড় দিক maxSide px-এ ছোট করা হয় */
@@ -2017,7 +2037,7 @@ cropModalOverlay.addEventListener("click", e => { if (e.target === cropModalOver
    DATA MODEL — same shape as the public site's landingPage node
    ============================================================ */
 const DEFAULT_LANDING = {
-  siteName: "Blood Network Baraikhali", siteVersion: "11-Nov-2026",
+  siteName: "Blood Network Baraikhali", siteVersion: "03-Dec-2026",
   importantNotice: "", importantNoticeActive: false,
   heroTitle: "প্রতিটি ফোঁটা রক্ত, একটি নতুন জীবনের গল্প",
   heroSubtitle: "জরুরি মুহূর্তে নির্ভরযোগ্য রক্তদাতা খুঁজে পাওয়ার সবচেয়ে সহজ উপায়। বিনামূল্যে ও স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্কে আজই যুক্ত হোন, জীবন বাঁচাতে হাত বাড়ান।",
@@ -2311,7 +2331,6 @@ const NAV_ITEMS = {
   "hospitals":   { label: "হাসপাতাল",               icon: "fa-hospital" }
 };
 const HOME_ITEMS = {
-  map:        { label: "ম্যাপ সেকশন (শুধু মোবাইলে — ডেস্কটপে ম্যাপ হিরোর ডানে থাকে)", icon: "fa-map-location-dot" },
   stats:      { label: "পরিসংখ্যান ও ব্লাড গ্রুপ কাউন্ট",     icon: "fa-chart-simple" },
   heroDonor:  { label: "আজকের হিরো (২৪ ঘণ্টা)",              icon: "fa-medal" },
   gallery:    { label: "সাম্প্রতিক রক্তদান (ছবির গ্যালারি)",  icon: "fa-images" },
@@ -2977,7 +2996,7 @@ const SCHEMAS = {
   donationRecord: {
     title: "ডোনেশন রেকর্ড", listKey: "donationRecords",
     fields: [
-      { key: "image", label: "ছবি", type: "image" },
+      { key: "image", label: "ছবি", type: "image", hint: "একবার আপলোড করলেই হবে — ছবিটি ডোনেশন রেকর্ডে ১৬:৯ ও গ্যালারিতে ১:১ অনুপাতে নিজে থেকে দেখাবে (ছবি কাটা/ক্রপ হয় না)" },
       { key: "name", label: "নাম", type: "text" },
       { key: "gender", label: "ভাই / বোন", type: "select", options: ["ভাই","বোন"] },
       { key: "bloodGroup", label: "রক্তের গ্রুপ", type: "select", options: ["A+","A-","B+","B-","AB+","AB-","O+","O-"] },
@@ -3033,7 +3052,7 @@ function fieldRowHtml(f, value) {
       '<div class="imgUploadBtns">' +
       '<button type="button" class="btn small" data-modal-imgpick="' + f.key + '"><i class="fa-solid fa-upload" aria-hidden="true"></i> আপলোড</button>' +
       '<button type="button" class="btn small danger" data-modal-imgclear="' + f.key + '"><i class="fa-solid fa-trash" aria-hidden="true"></i> মুছুন</button>' +
-      '</div></div></div>';
+      '</div></div>' + (f.hint ? '<div class="hint">' + escHtml(f.hint) + '</div>' : '') + '</div>';
   }
   return '<div class="field span2"><label>' + f.label + '</label><input type="text" class="textInput" id="' + id + '" value="' + escAttr(value || "") + '"></div>';
 }
@@ -3119,6 +3138,34 @@ function renderListByKey(listKey) {
   renderDashboardStats();
 }
 
+/* ---- ডোনেশন রেকর্ডের ছবি → গ্যালারি ----
+   রেকর্ডে ডোনারের ছবি দিলে একই ছবিটি (আলাদা আপলোড ছাড়াই) গ্যালারিতেও যোগ হয়; ছবির লিংক একই থাকে,
+   শুধু দেখানোর অনুপাত আলাদা। গ্যালারির এন্ট্রিতে recordId থাকে, তাই রেকর্ডের ছবি বদলালে/মুছলে/লুকালে
+   (hidePhoto) গ্যালারির কপিও মিলে যায়। সংশ্লিষ্ট এন্ট্রি হাতে মুছলে, ছবি না বদলানো পর্যন্ত আর ফেরে না। */
+function syncRecordGalleryPhoto(rec, prev) {
+  if (!rec || !rec.id) return false;
+  const photos = landingData.donationPhotos = landingData.donationPhotos || [];
+  const idx = photos.findIndex(p => p && p.recordId === rec.id);
+  const visible = !!rec.image && !rec.hidePhoto;
+  if (!visible) {
+    if (idx < 0) return false;
+    photos.splice(idx, 1);
+    return true;
+  }
+  const imageChanged = !prev || prev.image !== rec.image;
+  const unhidden = !!prev && !!prev.hidePhoto && !rec.hidePhoto;
+  if (idx >= 0) {
+    if (photos[idx].src === rec.image) return false;
+    photos[idx] = Object.assign({}, photos[idx], { src: rec.image });
+    return true;
+  }
+  if (!imageChanged && !unhidden) return false;
+  const same = photos.find(p => p && !p.recordId && p.src === rec.image);   // গ্যালারিতে একই ছবি আগেই থাকলে নতুন কপি নয়
+  if (same) { same.recordId = rec.id; return true; }
+  photos.unshift({ id: "rec-" + rec.id, src: rec.image, recordId: rec.id });
+  return true;
+}
+
 document.getElementById("itemModalSaveBtn").addEventListener("click", () => {
   const schema = SCHEMAS[currentModalType];
   if (!schema) return;
@@ -3170,11 +3217,16 @@ document.getElementById("itemModalSaveBtn").addEventListener("click", () => {
     if (dup) { showToast("এই ডোনারের কার্ড আগে থেকেই আছে (" + dup.donationNo + ") — সেটি এডিট করুন"); return; }
     if (!window.confirm("ডোনার কার্ড সাধারণত list.html-এ রক্তদান যোগ করলেই নিজে থেকে তৈরি/আপডেট হয়। তবুও ম্যানুয়াল কার্ড বানাবেন?")) return;
   }
+  const prevItem = idx >= 0 ? list[idx] : null;
   if (idx >= 0) list[idx] = currentModalItem;
   else if (currentModalType === "team" || currentModalType === "sponsor") list.push(currentModalItem); // ক্রম গুরুত্বপূর্ণ — নতুনটি শেষে, তীর দিয়ে সরানো যাবে
   else list.unshift(currentModalItem);
 
   syncListToFirebase(schema.listKey, list);
+  if (currentModalType === "donationRecord" && syncRecordGalleryPhoto(currentModalItem, prevItem)) {
+    syncListToFirebase("donationPhotos", landingData.donationPhotos);
+    renderGalleryList();
+  }
   renderListByKey(schema.listKey);
   showToast(idx >= 0 ? "হালনাগাদ করা হয়েছে" : "যোগ করা হয়েছে");
   closeItemModal();
@@ -3186,6 +3238,11 @@ document.getElementById("itemModalDeleteBtn").addEventListener("click", () => {
   if (!window.confirm("আপনি কি নিশ্চিত এটি মুছে ফেলতে চান?")) return;
   landingData[schema.listKey] = landingData[schema.listKey].filter(x => x.id !== currentModalItem.id);
   syncListToFirebase(schema.listKey, landingData[schema.listKey]);
+  if (currentModalType === "donationRecord") {      // রেকর্ডের ছবি থেকে আসা গ্যালারি-কপিও যাবে
+    const before = (landingData.donationPhotos || []).length;
+    landingData.donationPhotos = (landingData.donationPhotos || []).filter(p => !(p && p.recordId === currentModalItem.id));
+    if (landingData.donationPhotos.length !== before) { syncListToFirebase("donationPhotos", landingData.donationPhotos); renderGalleryList(); }
+  }
   renderListByKey(schema.listKey);
   showToast("মুছে ফেলা হয়েছে");
   closeItemModal();
@@ -3220,7 +3277,13 @@ hiddenFileInput.addEventListener("change", async function () {
   uploadsInFlight++;
   showToast("ছবি আপলোড হচ্ছে…");
   try {
-    const url = await uploadImageToDrive(cropped, "img-" + Date.now() + ".jpg");
+    // ডোনেশন রেকর্ডের ডোনার-ছবির ফাইলের নাম = ডোনার আইডি (donationNo), যেমন 0001.jpg; বাকি সব ছবি আগের মতোই
+    let upName = "img-" + Date.now() + ".jpg";
+    if (modalKey === "image" && schemaRef && schemaRef.listKey === "donationRecords" && itemRef && itemRef.donationNo) {
+      const safe = String(itemRef.donationNo).trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+      if (safe) upName = safe + ".jpg";
+    }
+    const url = await uploadImageToDrive(cropped, upName);
     if (scalarKey) {
       landingData[scalarKey] = url;
       renderImagePreview(scalarKey);
@@ -3439,34 +3502,85 @@ function fetchDonorsOnce() {
     renderDashboardStats();
   });
   startRequestWatch();
+  startStatsWatch();
   return Promise.resolve();
 }
-function stopDonorWatch() { if (donorWatch) { donorWatch.stop(); donorWatch = null; } stopRequestWatch(); }
+function stopDonorWatch() { if (donorWatch) { donorWatch.stop(); donorWatch = null; } stopRequestWatch(); stopStatsWatch(); }
 
 /* ---- ডেটা মিল-যাচাই: donors ↔ siteStats ↔ ডোনেশন কার্ড ---- */
 let dcLastCheck = null;
 function bnDigits(n) { return String(n).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+/* সব সারি একই ছাঁচে: শুধু অমিল থাকলে লাল সারি (কী ভুল + সংখ্যা + ঠিক করার উপায়); সব ঠিক থাকলে সবুজ */
+function chkRowsHtml(rows) {
+  return rows.filter(r => !r.ok).map(r => {
+    let nums = "";
+    if (r.found !== undefined && r.found !== null) nums = 'পাওয়া গেছে <b>' + bnDigits(r.found) + '</b>' + (r.expected !== undefined ? ' · হওয়া উচিত <b>' + bnDigits(r.expected) + '</b>' : "");
+    const items = (r.items || []).slice(0, 8).map(x => escHtml(String(x))).join(", ") + ((r.items || []).length > 8 ? " …আরও " + bnDigits(r.items.length - 8) : "");
+    return '<div class="chkErr"><div class="t"><span style="color:var(--crimson)">●</span> ' + escHtml(r.title) + '</div>' +
+      (nums ? '<div class="n">' + nums + '</div>' : '') + (items ? '<div class="it">' + items + '</div>' : '') +
+      (r.fix ? '<div class="fx"><b>ঠিক করার উপায়:</b> ' + escHtml(r.fix) + '</div>' : '') + '</div>';
+  }).join("");
+}
+function chkSetState(cardId, tagId, ok, okText, badText) {
+  const card = document.getElementById(cardId), tag = document.getElementById(tagId);
+  if (card) { card.classList.toggle("ok", !!ok); card.classList.toggle("bad", !ok); }
+  if (tag) { tag.className = "chartTag " + (ok ? "ok" : "bad"); tag.textContent = ok ? okText : badText; }
+}
+/* পাবলিক সাইট শুধু siteStats পড়ে; তাই সার্ভারে থাকা siteStats-ও এখানে লাইভ শোনা হয় */
+const statsWatch = { stored: {}, loaded: {}, refs: [], timer: null };
+function startStatsWatch() {
+  if (statsWatch.refs.length) return;
+  ["donorCount", "totalDonations", "bloodGroups", "lastDonateDates"].forEach(k => {
+    const ref = db.ref("siteStats/" + k);
+    ref.on("value", snap => {
+      statsWatch.stored[k] = snap.val(); statsWatch.loaded[k] = true;
+      clearTimeout(statsWatch.timer); statsWatch.timer = setTimeout(() => { try { renderDataCheck(); } catch (e) { /* ignore */ } }, 1500); /* অ্যাডমিন নিজেই সিঙ্ক করে — ক্ষণিকের অমিলে লাল ঝলক এড়াতে */
+    }, err => { console.log("siteStats/" + k + " read failed:", err); statsWatch.stored[k] = undefined; statsWatch.loaded[k] = true; });
+    statsWatch.refs.push(ref);
+  });
+}
+function stopStatsWatch() { statsWatch.refs.forEach(r => r.off()); statsWatch.refs = []; statsWatch.stored = {}; statsWatch.loaded = {}; clearTimeout(statsWatch.timer); }
+let dcAudit = null;
 function renderDataCheck() {
   const body = document.getElementById("dcBody"); if (!body) return;
-  if (!donorWatch || !donorWatch.isReady()) return;
+  if (!donorWatch || !donorWatch.isReady() || !landingData) return;
+  if (!["donorCount", "totalDonations", "bloodGroups", "lastDonateDates"].every(k => statsWatch.loaded[k])) return;
   const donors = donorWatch.getDonors();
-  const cards = (landingData && landingData.donationRecords) || [];
-  const chk = BNB.checkCards(donors, cards);
-  dcLastCheck = chk;
-  const withDonation = donors.filter(d => BNB.donorCardFields(d).total > 0).length;
-  const issues = chk.orphans.length + chk.stale.length;
-  const row = (ok, txt) => '<div>' + (ok ? '<span style="color:var(--sage)">●</span> ' : '<span style="color:var(--crimson)">●</span> ') + txt + '</div>';
-  body.innerHTML =
-    row(true, 'নিবন্ধিত রক্তদাতা <b>' + bnDigits(donors.length) + '</b> · মোট রক্তদান (১৩ আগস্ট ২০২৬ থেকে) <b>' + bnDigits(siteTotalDonations) + '</b> — পাবলিক সাইটেও এই সংখ্যাই দেখায়') +
-    row(true, 'প্রকাশিত রক্তদান কার্ড <b>' + bnDigits(cards.length) + '</b> · রক্তদানের ইতিহাস আছে এমন রক্তদাতা <b>' + bnDigits(withDonation) + '</b>') +
-    row(!chk.orphans.length, 'রক্তদাতা মুছে গেছে কিন্তু কার্ড রয়ে গেছে: <b>' + bnDigits(chk.orphans.length) + '</b>' + (chk.orphans.length ? ' (' + chk.orphans.map(r => r.donationNo || r.name || "?").join(", ") + ')' : '')) +
-    row(!chk.stale.length, 'কার্ডের সংখ্যা/তারিখ/ID রক্তদাতার সাথে মিলছে না: <b>' + bnDigits(chk.stale.length) + '</b>' + (chk.stale.length ? ' (' + chk.stale.map(x => x.donor.donorNo || x.donor.name).join(", ") + ')' : '')) +
-    row(!chk.missing.length, 'রক্তদান আছে কিন্তু কার্ড নেই: <b>' + bnDigits(chk.missing.length) + '</b>' + (chk.missing.length ? ' — নিচের বাটনে চাপলে কার্ড বানানো হবে (কার্ডে নাম পাবলিক সাইটে দেখায়, তাই নিজে থেকে বানানো হয় না)' : ''));
-  document.getElementById("dcTag").textContent = (issues || chk.missing.length) ? "অমিল আছে" : "সব মিলে আছে ✓";
-  document.getElementById("dcFixBtn").style.display = issues ? "" : "none";
-  document.getElementById("dcCreateBtn").style.display = chk.missing.length ? "" : "none";
-  document.getElementById("dcBtns").style.display = (issues || chk.missing.length) ? "flex" : "none";
+  const cards = landingData.donationRecords || [];
+  dcLastCheck = BNB.checkCards(donors, cards);
+  const a = BNB.auditData({ donors: donors, stored: statsWatch.stored, cards: cards });
+  dcAudit = a;
+  const bad = a.rows.filter(r => !r.ok), acts = {}; bad.forEach(r => { if (r.action) acts[r.action] = 1; });
+  if (a.ok) {
+    body.innerHTML = '<div class="chkOk"><i class="fa-solid fa-circle-check"></i> সব মিলে আছে — অ্যাডমিন, ডোনার লিস্ট ও পাবলিক সাইটে একই সংখ্যা দেখাচ্ছে</div>' +
+      '<div class="chkSub">রক্তদাতা <b>' + bnDigits(a.info.donors) + '</b> · মোট রক্তদান (১৩ আগস্ট ২০২৬ থেকে) <b>' + bnDigits(a.info.totalDonations) + '</b> · রক্তদান কার্ড <b>' + bnDigits(a.info.cards) + '</b></div>';
+  } else {
+    body.innerHTML = '<div class="chkSub" style="margin:0 0 8px"><b style="color:var(--crimson)">' + bnDigits(bad.length) + 'টি অমিল পাওয়া গেছে</b> — নিচে কোথায় ভুল ও কীভাবে ঠিক করবেন লেখা আছে:</div>' + chkRowsHtml(a.rows);
+  }
+  chkSetState("dataCheckCard", "dcTag", a.ok, "সব মিলে আছে ✓", "অমিল আছে");
+  document.getElementById("dcFixBtn").style.display = acts.fixCards ? "" : "none";
+  document.getElementById("dcCreateBtn").style.display = acts.createCards ? "" : "none";
+  document.getElementById("dcSyncBtn").style.display = acts.syncStats ? "" : "none";
+  document.getElementById("dcFieldBtn").style.display = acts.fixDonorFields ? "" : "none";
+  document.getElementById("dcBtns").style.display = (acts.fixCards || acts.createCards || acts.syncStats || acts.fixDonorFields) ? "flex" : "none";
 }
+document.getElementById("dcSyncBtn").addEventListener("click", async () => {
+  if (!donorWatch || !donorWatch.isReady()) { showToast("ডোনার তালিকা এখনো লোড হচ্ছে, একটু পরে চেষ্টা করুন"); return; }
+  const btn = document.getElementById("dcSyncBtn"); btn.disabled = true;
+  try {
+    await BNB.pushStatsIfChanged(db, BNB.computeAggregateStats(donorWatch.getDonors()));
+    showToast("পাবলিক সাইটের সংখ্যা মিলিয়ে দেওয়া হয়েছে");
+  } catch (err) { console.log("Stats sync failed:", err); showToast("মেলানো যায়নি — Firebase Rules-এ siteStats লেখার অনুমতি দেখুন"); }
+  btn.disabled = false;
+});
+document.getElementById("dcFieldBtn").addEventListener("click", async () => {
+  if (!donorWatch || !donorWatch.isReady()) { showToast("ডোনার তালিকা এখনো লোড হচ্ছে, একটু পরে চেষ্টা করুন"); return; }
+  if (!confirm("রক্তদাতাদের \"মোট রক্তদান\" ও \"শেষ রক্তদানের তারিখ\" তাদের রক্তদান-ইতিহাস অনুযায়ী মিলিয়ে দেওয়া হবে। ইতিহাস অপরিবর্তিত থাকবে। চালিয়ে যাবেন?")) return;
+  const btn = document.getElementById("dcFieldBtn"); btn.disabled = true;
+  try { const res = await BNB.fixDonorFields(db, donorWatch.getDonors()); showToast("মেলানো হয়েছে — " + bnDigits(res.fixed) + " জন রক্তদাতা"); }
+  catch (err) { console.log("fixDonorFields failed:", err); showToast("ঠিক করা যায়নি — আবার চেষ্টা করুন"); }
+  btn.disabled = false;
+});
 async function runCardReconcile(createMissing) {
   if (!donorWatch || !donorWatch.isReady()) { showToast("ডোনার তালিকা এখনো লোড হচ্ছে, একটু পরে চেষ্টা করুন"); return; }
   const chk = dcLastCheck || BNB.checkCards(donorWatch.getDonors(), landingData.donationRecords || []);
@@ -3510,45 +3624,35 @@ function stopRequestWatch() {
   reqWatch.blood = {}; reqWatch.emerg = {}; reqWatch.loaded = { blood: false, emerg: false };
 }
 /* ডোনার লিস্টের মতোই: ওয়েবসাইট থেকে আসা অপেক্ষমাণ অনুরোধ + খাতা; একই id হলে খাতার রেকর্ডই জেতে */
-function allBloodRequests() {
-  const map = {};
-  Object.keys(reqWatch.emerg || {}).forEach(k => { const r = reqWatch.emerg[k]; if (r) map[r.id || k] = Object.assign({}, r, { id: r.id || k }); });
-  Object.keys(reqWatch.blood || {}).forEach(k => { const r = reqWatch.blood[k]; if (r) map[r.id || k] = Object.assign({}, r, { id: r.id || k }); });
-  return Object.keys(map).map(k => map[k]);
-}
+function allBloodRequests() { return BNB.mergeRequests(reqWatch.emerg, reqWatch.blood); }
 function renderReqCheck() {
   const body = document.getElementById("rcBody"); if (!body) return;
   if (!donorWatch || !donorWatch.isReady() || !reqWatch.loaded.blood) return;
-  if (reqWatch.failed.blood) {
-    body.textContent = "bloodRequests পড়া যাচ্ছে না — Firebase Rules-এ অ্যাডমিনের read অনুমতি দিন।";
-    document.getElementById("rcTag").textContent = "পড়া যাচ্ছে না";
-    document.getElementById("rcBtns").style.display = "none"; return;
+  const a = BNB.auditRequests({ donors: donorWatch.getDonors(), emerg: reqWatch.emerg, blood: reqWatch.blood, emergFailed: reqWatch.failed.emerg, bloodFailed: reqWatch.failed.blood });
+  rcLast = a.chk;
+  const bad = a.rows.filter(r => !r.ok), acts = {}; bad.forEach(r => { if (r.action) acts[r.action] = 1; });
+  if (a.ok) {
+    const c = a.info.counts;
+    body.innerHTML = '<div class="chkOk"><i class="fa-solid fa-circle-check"></i> সব মিলে আছে — ডোনার লিস্ট ও অ্যাডমিনে একই সংখ্যা</div>' +
+      '<div class="chkSub">মোট অনুরোধ <b>' + bnDigits(c.total) + '</b> · চলমান <b>' + bnDigits(c.active) + '</b> · সম্পন্ন (Donated) <b>' + bnDigits(c.completed) + '</b> · বাতিল <b>' + bnDigits(c.cancelled) + '</b> · ফেরত (Donor Return) <b>' + bnDigits(c.returned) + '</b> · রক্তদাতাদের ইতিহাসে রক্তদান <b>' + bnDigits(a.info.history) + '</b></div>';
+  } else {
+    const c = a.info && a.info.counts;
+    body.innerHTML = (c ? '<div class="chkSub" style="margin:0 0 6px">মোট অনুরোধ <b>' + bnDigits(c.total) + '</b> · চলমান <b>' + bnDigits(c.active) + '</b> · সম্পন্ন <b>' + bnDigits(c.completed) + '</b> · বাতিল <b>' + bnDigits(c.cancelled) + '</b> · ফেরত <b>' + bnDigits(c.returned) + '</b></div>' : '') +
+      '<div class="chkSub" style="margin:0 0 8px"><b style="color:var(--crimson)">' + bnDigits(bad.length) + 'টি অমিল পাওয়া গেছে</b> — নিচে কোথায় ভুল ও কীভাবে ঠিক করবেন লেখা আছে:</div>' + chkRowsHtml(a.rows);
   }
-  const chk = BNB.checkRequests(donorWatch.getDonors(), allBloodRequests());
-  rcLast = chk;
-  const c = chk.counts;
-  const nm = r => (r.patientId || r.id) + (r.donorName ? " (" + r.donorName + ")" : "");
-  const list = (arr, f, max) => arr.slice(0, max || 6).map(f).join(", ") + (arr.length > (max || 6) ? " …আরও " + bnDigits(arr.length - (max || 6)) : "");
-  const row = (ok, txt) => '<div>' + (ok ? '<span style="color:var(--sage)">●</span> ' : '<span style="color:var(--crimson)">●</span> ') + txt + '</div>';
-  const diff = chk.ledgerDonations - chk.historyDonations;
-  const unmatched = chk.gone.length + chk.ambiguous.length + chk.noDonor.length + chk.noDate.length;
-  body.innerHTML =
-    row(true, 'মোট অনুরোধ <b>' + bnDigits(c.total) + '</b> · চলমান <b>' + bnDigits(c.active) + '</b> · সম্পন্ন <b>' + bnDigits(c.completed) + '</b> · বাতিল <b>' + bnDigits(c.cancelled) + '</b> · ফেরত <b>' + bnDigits(c.returned) + '</b>') +
-    row(diff === 0 && !unmatched && !chk.historyNoRequest.length,
-      'সম্পন্ন অনুরোধ <b>' + bnDigits(chk.ledgerDonations) + '</b> · রক্তদাতার ইতিহাসে (১৩ আগস্ট ২০২৬ থেকে) <b>' + bnDigits(chk.historyDonations) + '</b>' + (diff === 0 ? ' — সমান' : ' — পার্থক্য <b>' + bnDigits(Math.abs(diff)) + '</b>')) +
-    row(!chk.needLink.length, 'সম্পন্ন অনুরোধে রক্তদাতার ID সংযুক্ত নেই (নাম দিয়ে মিলেছে): <b>' + bnDigits(chk.needLink.length) + '</b>' + (chk.needLink.length ? ' — "রক্তদাতা সংযুক্ত করুন" চাপলে ID বসবে' : '')) +
-    row(!chk.missingHistory.length, 'অনুরোধে রক্তদান আছে কিন্তু রক্তদাতার ইতিহাসে নেই: <b>' + bnDigits(chk.missingHistory.length) + '</b>' + (chk.missingHistory.length ? ' (' + list(chk.missingHistory, x => (x.donor.donorNo || x.donor.name) + " · " + x.date) + ')' : '')) +
-    row(!chk.gone.length, 'সম্পন্ন অনুরোধ, কিন্তু রক্তদাতা তালিকায় নেই (মুছে গেছে বা নাম মেলেনি): <b>' + bnDigits(chk.gone.length) + '</b>' + (chk.gone.length ? ' (' + list(chk.gone, nm) + ') — এগুলো নিজে থেকে ঠিক হয় না' : '')) +
-    row(!chk.ambiguous.length, 'একই নামে একাধিক রক্তদাতা, কোনটি বোঝা যায়নি: <b>' + bnDigits(chk.ambiguous.length) + '</b>' + (chk.ambiguous.length ? ' (' + list(chk.ambiguous, nm) + ')' : '')) +
-    row(!chk.historyNoRequest.length, 'ইতিহাসে রক্তদান আছে কিন্তু কোনো সম্পন্ন অনুরোধ নেই: <b>' + bnDigits(chk.historyNoRequest.length) + '</b>' + (chk.historyNoRequest.length ? ' (' + list(chk.historyNoRequest, x => (x.donor.donorNo || x.donor.name) + " · " + x.date) + ') — ডোনার লিস্টে অনুরোধ যোগ করতে হবে' : '')) +
-    (reqWatch.failed.emerg ? row(false, 'ওয়েবসাইটের অপেক্ষমাণ অনুরোধ (emergencyRequests) পড়া যায়নি — চলমান সংখ্যা কম দেখাতে পারে') : '');
-  const fixable = chk.needLink.length + chk.missingHistory.length;
-  const clean = !fixable && !unmatched && !chk.historyNoRequest.length && diff === 0;
-  document.getElementById("rcTag").textContent = clean ? "সব মিলে আছে ✓" : "অমিল আছে";
-  document.getElementById("rcLinkBtn").style.display = chk.needLink.length ? "" : "none";
-  document.getElementById("rcHistBtn").style.display = chk.missingHistory.length ? "" : "none";
-  document.getElementById("rcBtns").style.display = fixable ? "flex" : "none";
+  chkSetState("reqCheckCard", "rcTag", a.ok, "সব মিলে আছে ✓", reqWatch.failed.blood ? "পড়া যাচ্ছে না" : "অমিল আছে");
+  document.getElementById("rcLinkBtn").style.display = acts.link ? "" : "none";
+  document.getElementById("rcHistBtn").style.display = acts.history ? "" : "none";
+  document.getElementById("rcDupBtn").style.display = acts.removeEmergDupes ? "" : "none";
+  document.getElementById("rcBtns").style.display = (acts.link || acts.history || acts.removeEmergDupes) ? "flex" : "none";
 }
+document.getElementById("rcDupBtn").addEventListener("click", async () => {
+  if (!confirm("ওয়েবসাইট থেকে আসা অপেক্ষমাণ অনুরোধের যে কপিগুলোর একই id খাতায় (bloodRequests) আছে, সেই পুরনো কপি মোছা হবে। খাতার রেকর্ড অক্ষত থাকবে। চালিয়ে যাবেন?")) return;
+  const btn = document.getElementById("rcDupBtn"); btn.disabled = true;
+  try { const res = await BNB.removeEmergencyDupes(db, reqWatch.emerg, reqWatch.blood); showToast("মোছা হয়েছে — " + bnDigits(res.removed) + "টি পুরনো কপি"); }
+  catch (err) { console.log("dupe removal failed:", err); showToast("মোছা যায়নি — Firebase Rules-এ emergencyRequests মোছার অনুমতি দেখুন"); }
+  btn.disabled = false;
+});
 async function runRequestReconcile(mode) {
   if (!donorWatch || !donorWatch.isReady() || !rcLast) { showToast("তালিকা এখনো লোড হচ্ছে, একটু পরে চেষ্টা করুন"); return; }
   const link = mode === "link", hist = mode === "history";

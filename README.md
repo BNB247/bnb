@@ -75,7 +75,7 @@ Administrators manage all content, donors and requests through a private **Admin
 - 📴 **Offline-ready** — service worker caches the app shell; the site still opens without internet.
 - 🌐 **Bilingual** — Bangla (default) with a reversible English layer.
 - 🔗 **Clean URLs** — `/how-it-works/`, `/donations/` … with in-app navigation and **no page reload**.
-- 🔍 **SEO-ready** — Open Graph, Twitter Card, JSON-LD (`Organization`, `WebSite`), canonical links, `sitemap.xml`, `robots.txt`.
+- 🔍 **SEO-ready** — JSON-LD (`Organization`, `WebSite`), canonical links, `sitemap.xml`, `robots.txt`.
 - 🛡️ **Hardened** — strict Content-Security-Policy, referrer policy, locked-down database rules, login rate limiting.
 - ⚡ **Bandwidth-saving** — cached Firebase reads with TTL, background-refreshed images, async font loading.
 
@@ -404,3 +404,17 @@ The complete, ready-to-paste rules are in [`firebase-rules.json`](firebase-rules
 
 Important: in the `donors` node the `.write` rule must live on `$donorId` (not on `donors` itself). A `.write` on the
 parent grants access to every child and would make the delete condition useless.
+
+
+---
+
+## ⚡ Performance build (CSS/JS minify)
+
+`assets/css/style.css` ও `assets/js/*.js` এখন **minified** (ছোট ও দ্রুত)। পড়ার উপযোগী মূল সোর্স আছে `_src/` ফোল্ডারে।
+CSS/JS বদলাতে হলে `_src/css` বা `_src/js` এর ফাইল এডিট করে চালান:
+
+```bash
+bash _tools/build_assets.sh      # Node.js লাগবে
+```
+
+এরপর `service-worker.js` এর `CACHE_VERSION` এক ধাপ বাড়ান। `index.html` বদলালে আগের মতোই `python3 _tools/build_pages.py`।

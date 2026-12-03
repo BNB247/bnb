@@ -1411,6 +1411,9 @@
   textarea.profileAddInput { height: auto; min-height: 72px; padding: 10px 14px; resize: vertical; }
   .reqSettingsNote { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
   #emergencyRequestsListContainer { gap: 8px; }
+  .brPasteBox { margin-bottom: 14px; padding: 12px; border: 1.5px dashed var(--line); border-radius: var(--radius-md); background: var(--crimson-tint); }
+  .brPasteBox .profileAddLabel { font-weight: 700; }
+  .brPasteText { min-height: 170px; line-height: 1.6; font-size: 13px; resize: vertical; white-space: pre-wrap; }
   .reqRow {
     display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 10px;
     background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md);
@@ -1466,7 +1469,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <div class="appTitleBlock">
-      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.0.0 · 14-Nov-2026</span></div>
+      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.0.0 · 03-Dec-2026</span></div>
       <div class="appTagline">BNB</div>
     </div>
   </div>
@@ -1962,6 +1965,12 @@
       <button type="button" class="modalClose" id="bloodRequestCloseBtn" aria-label="Close">✕</button>
     </div>
     <div class="donationEntryForm">
+      <!-- New request only: paste a WhatsApp / Facebook request message and the form fills itself -->
+      <div class="brPasteBox" id="brPasteBox">
+        <label class="profileAddLabel" for="brPasteText">📋 Paste Request Text (Auto Fill)</label>
+        <textarea id="brPasteText" class="profileAddInput brPasteText" rows="8" placeholder="রক্তের অনুরোধের মেসেজটি এখানে paste করুন — নিচের ফর্ম নিজে থেকেই পূরণ হয়ে যাবে।&#10;&#10;রোগীর সমস্যা: ...&#10;রক্তের গ্রুপ: O-&#10;হিমোগ্লোবিন: 10&#10;রক্তের পরিমাণ: 2&#10;রক্তদানের তারিখ: 2&#10;রক্তদানের সময়: সকাল ১১টা&#10;রক্তদানের স্থান: ...&#10;যোগাযোগ: 01XXXXXXXXX&#10;রেফারেন্স: ..."></textarea>
+        <div class="donationEntryHint" id="brPasteHint" style="margin-top:6px;"></div>
+      </div>
       <div class="donationEntryRow2">
         <div class="profileAddField"><label class="profileAddLabel" for="brGroup">Blood Group *</label>
           <select id="brGroup" class="profileAddInput"><option value="">-- Select --</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
@@ -3080,27 +3089,12 @@ const emergencyRequestsEmptyMsg = document.getElementById("emergencyRequestsEmpt
 
 /* Every request in one list. A request that was closed lives in bloodRequests
    (and is removed from emergencyRequests), so the ledger entry always wins. */
-function normalizeReq(r, src) {
-  return Object.assign({}, r, { status: r.status || "active", source: r.source || src || "admin" });
-}
+/* গণনার নিয়ম assets/js/bnb-core.js-এ — অ্যাডমিন প্যানেলও একই কোডে একই সংখ্যা হিসাব করে, তাই দুই জায়গায় মোট/সম্পন্ন/বাতিল/ফেরত সবসময় সমান */
+function normalizeReq(r, src) { return BNB.normalizeRequest(r, src); }
 function getAllBloodRequests() {
-  const map = {};
-  Object.values(emergencyRequests).forEach(r => { map[r.id] = normalizeReq(r, "website"); });
-  Object.values(bloodRequests).forEach(r => { map[r.id] = normalizeReq(r); });
-  return Object.values(map).sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0));
+  return BNB.mergeRequests(emergencyRequests, bloodRequests).sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0));
 }
-function countRequests(list) {
-  const c = { total: list.length, active: 0, completed: 0, cancelled: 0, returned: 0, bagsTotal: 0, bagsDone: 0 };
-  list.forEach(r => {
-    const bags = parseInt(r.units, 10) || 0;
-    c.bagsTotal += bags;
-    if (r.status === "completed") { c.completed++; c.bagsDone += bags; }
-    else if (r.status === "cancelled") c.cancelled++;
-    else if (r.status === "returned") c.returned++;
-    else c.active++;
-  });
-  return c;
-}
+function countRequests(list) { return BNB.countRequests(list); }
 function localDateStr(ts) {
   const d = new Date(ts);
   const p = n => String(n).padStart(2, "0");
@@ -3246,11 +3240,55 @@ function wireRequestToLocation(selectEl, locInput) {
   });
 }
 
+/* ---- Auto-Donated: when the donation records linked to an Active request reach the bags it needs,
+   the request closes by itself (covers a request whose bag count was lowered after a donation,
+   or records saved before the request got its last bag). Also used by applyDonationToRequest. ---- */
+var _autoClosed = new Set(), _autoCloseTimer = null, _bloodLedgerSynced = false; // auto-check waits until the local ledger matches the server (no writes from ghost copies)
+function scheduleAutoCloseFilledRequests() {
+  clearTimeout(_autoCloseTimer);
+  _autoCloseTimer = setTimeout(autoCloseFilledRequests, 1500);
+}
+function autoCloseFilledRequests() {
+  if (!firebaseAvailable || !db || !_bloodLedgerSynced) return;
+  const me = getAdminIdentity();
+  if (!me) return;
+  const byReq = {};
+  getMergedDonors().forEach(d => {
+    (Array.isArray(d.donationHistory) ? d.donationHistory : []).forEach(e => {
+      const rid = entryRequestId(e);
+      if (!rid) return;
+      const b = byReq[rid] || (byReq[rid] = { n: 0, donor: null, date: "" });
+      b.n++;
+      const dt = historyDate(e);
+      if (!b.donor || dt > b.date) { b.donor = d; b.date = dt; }
+    });
+  });
+  getAllBloodRequests().forEach(req => {
+    if (req.status !== "active" || _autoClosed.has(req.id)) return;
+    const b = byReq[req.id];
+    if (!b || !b.donor || b.n < (parseInt(req.units, 10) || 1)) return;
+    _autoClosed.add(req.id);
+    const updated = Object.assign({}, req, {
+      status: "completed", donorName: b.donor.name, donorNo: b.donor.donorNo, donorId: b.donor.id,
+      donationDate: b.date, closedAt: Date.now(), closedBy: me.name, closedByUid: me.uid, closedByEmail: me.email
+    });
+    ["cancelReason", "cancelDate", "returnDate"].forEach(k => { delete updated[k]; });
+    const updates = {};
+    updates["bloodRequests/" + req.id] = cleanObj(updated);
+    if (emergencyRequests[req.id]) updates["emergencyRequests/" + req.id] = null;
+    db.ref().update(updates).then(() => {
+      logActivity("req_done", (req.patientName && req.patientName !== "N/A") ? req.patientName : (req.hospital || "request"), reqLogDetail(updated, "auto: all " + b.n + " bag record(s) donated"));
+      showToast("Request auto-Donated — সব ব্যাগের রেকর্ড যোগ হয়েছে");
+    }).catch(err => { console.log("auto close failed:", err); });
+  });
+}
+
 /* Called BEFORE the donor record is saved. Resolves true when the request was closed by this donation. */
 function applyDonationToRequest(req, donor, dateVal) {
   const need = parseInt(req.units, 10) || 1;
   if (requestDonatedCount(req.id) + 1 < need) return Promise.resolve(false); // more bags still needed — request stays active
   const me = getAdminIdentity();
+  _autoClosed.add(req.id); // this save closes it — the auto-check must not write it a second time
   const updated = Object.assign({}, req, {
     status: "completed", donorName: donor.name, donorNo: donor.donorNo, donorId: donor.id,
     donationDate: dateVal, closedAt: Date.now(), closedBy: me.name, closedByUid: me.uid, closedByEmail: me.email
@@ -3282,6 +3320,7 @@ function syncRequestDonationDate(reqId, donor, dateVal) {
 }
 
 function renderEmergencyRequests() {
+  scheduleAutoCloseFilledRequests();
   if (!emergencyRequestsListContainer) return;
   const all = getAllBloodRequests();
   updateRequestStats(all);
@@ -3414,6 +3453,157 @@ function getProblemField() {
   return optStr(sel.value);
 }
 
+/* ============================================================
+   PASTE A REQUEST MESSAGE  ->  AUTO FILL THE NEW REQUEST FORM
+   Reads "label: value" lines (Bangla or English, emoji / ":-" / "=" all fine) from a
+   WhatsApp / Facebook request message. The wording and order of the lines may change;
+   a line is recognised by the keyword in its label. Only the fields it finds are filled.
+   ============================================================ */
+function pasteNormDigits(s) { return String(s || "").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)); }
+const PASTE_KEYS = [
+  ["hemoglobin", /হিমো?গ্লো?বিন|হিমগ্লোবিন|হিমোগ্লবিন|হেমোগ্লোবিন|h[ae]moglobin|\bhb\b/i],
+  ["group",      /গ্রুপ|group/i],
+  ["units",      /পরিমা[ণন]|ব্যাগ|\bbags?\b|units?\b|quantity|amount/i],
+  ["time",       /সময়|\btime\b/i],
+  ["date",       /তারিখ|\bdate\b/i],
+  ["place",      /স্থান|জায়গা|ঠিকানা|হাসপাতাল|হসপিটাল|ক্লিনিক|hospital|clinic|location|place|venue|address/i],
+  ["phone",      /যোগাযোগ|ফোন|মোবাইল|নম্বর|নাম্বার|phone|mobile|contact|number|whatsapp|\bcall\b/i],
+  ["reference",  /রেফারেন্স|রেফারেন্স|রেফার|reference|\bref\b/i],
+  ["name",       /নাম|\bname\b/i],
+  ["problem",    /সমস্যা|অসুখ|রোগের|problem|disease|diagnosis/i]
+];
+const PASTE_PROBLEMS = [
+  ["Operation / Surgery", /অপারেশন|সার্জারি|operation|surgery/i],
+  ["Thalassemia", /থ্যালাসেমিয়া|থ্যালেসেমিয়া|thalass?emia/i],
+  ["Accident / Trauma", /দুর্ঘটনা|এক্সিডেন্ট|অ্যাক্সিডেন্ট|accident|trauma/i],
+  ["Anemia", /এনিমিয়া|অ্যানিমিয়া|রক্তস্বল্পতা|রক্তশূন্যতা|an[a]?emia/i],
+  ["Pregnancy / Delivery", /ডেলিভারি|প্রসব|গর্ভ|সিজার|pregnan|delivery|c-?section/i],
+  ["Cancer", /ক্যান্সার|ক্যানসার|cancer/i],
+  ["Dengue", /ডেঙ্গু|dengue/i],
+  ["Kidney / Dialysis", /কিডনি|ডায়ালাইসিস|kidney|dialysis/i]
+];
+const PASTE_MONTHS = [
+  [/jan|জানু/i], [/feb|ফেব্রু/i], [/mar|মার্চ/i], [/apr|এপ্রিল/i], [/may|\bমে\b/i], [/jun|জুন/i],
+  [/jul|জুলাই/i], [/aug|আগস্ট|আগষ্ট/i], [/sep|সেপ্টে/i], [/oct|অক্টো/i], [/nov|নভে/i], [/dec|ডিসে/i]
+];
+function pasteParseGroup(raw) {
+  const low = String(raw || "").trim().toLowerCase().replace(/[−–—]/g, "-");
+  let letter = "";
+  const bn = /^[^\p{L}]*(এবি|এ|বি|ও)/u.exec(low);
+  if (bn) letter = { "এবি": "AB", "এ": "A", "বি": "B", "ও": "O" }[bn[1]];
+  else { const m = /(?:^|[^a-z])(ab|a|b|o)(?![a-z])/.exec(low); if (m) letter = m[1].toUpperCase(); }
+  if (!letter) return "";
+  const sign = /neg|নেগেটিভ|-/.test(low) ? "-" : (/pos|পজিটিভ|\+/.test(low) ? "+" : "");
+  return sign ? letter + sign : "";
+}
+function pasteParseDate(raw) {
+  const v = pasteNormDigits(raw).trim();
+  if (!v) return "";
+  const low = v.toLowerCase();
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const fmt = d => localDateStr(d.getTime());
+  const add = n => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
+  const valid = (y, m, d) => { const x = new Date(y, m, d); return x.getFullYear() === y && x.getMonth() === m && x.getDate() === d ? x : null; };
+  if (/পরশু|day after/.test(low)) return fmt(add(2));
+  if (/আজ|today/.test(low)) return fmt(today);
+  if (/কাল|tomorrow|tmrw/.test(low)) return fmt(add(1));
+  let m = /(\d{1,4})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/.exec(v);
+  if (m) {
+    let y, mo, d;
+    if (m[1].length === 4) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else { d = +m[1]; mo = +m[2]; y = +m[3]; if (y < 100) y += 2000; }
+    const x = valid(y, mo - 1, d); if (x) return fmt(x);
+  }
+  const mi = PASTE_MONTHS.findIndex(r => r[0].test(low));
+  const dn = /(\d{1,2})(?!\d)/.exec(v);
+  if (mi >= 0 && dn) {
+    const yn = /(20\d{2})/.exec(v);
+    let y = yn ? +yn[1] : today.getFullYear();
+    let x = valid(y, mi, +dn[1]);
+    if (x && !yn && x < today) x = valid(y + 1, mi, +dn[1]);
+    if (x) return fmt(x);
+  }
+  m = /^\D*(\d{1,2})\D*$/.exec(v);            // only the day of the month, e.g. "2"
+  if (m) {
+    const d = +m[1];
+    let x = valid(today.getFullYear(), today.getMonth(), d);
+    if (!x || x < today) { const nm = new Date(today.getFullYear(), today.getMonth() + 1, 1); x = valid(nm.getFullYear(), nm.getMonth(), d) || x; }
+    if (x) return fmt(x);
+  }
+  return "";
+}
+function pasteParsePhone(raw) {
+  const digits = pasteNormDigits(raw).replace(/[^\d]/g, "");
+  const m = /(?:880)?(01\d{9})/.exec(digits) || /(?:^|880)(1\d{9})/.exec(digits);
+  if (m) return m[1].length === 10 ? "0" + m[1] : m[1];
+  return String(raw || "").trim();
+}
+function parsePastedRequest(text) {
+  const out = {};
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
+  lines.forEach(line => {
+    const m = /^([^:：=]{1,60}?)\s*[:：=]\s*[-–—]*\s*(.*)$/.exec(line.trim());
+    if (!m) return;
+    const label = m[1].replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+    const value = m[2].trim();
+    if (!label || !value) return;
+    const key = (PASTE_KEYS.find(k => k[1].test(label)) || [])[0];
+    if (key && out[key] === undefined) out[key] = value;
+  });
+  // No labelled line for these? Look for them anywhere in the text.
+  if (out.group === undefined) {
+    const g = /(^|[^a-zA-Z])(ab|a|b|o)\s?(\+|-|−|–)(?![a-zA-Z0-9])/i.exec(String(text || ""));
+    if (g) out.group = g[2] + g[3];
+  }
+  if (out.phone === undefined) {
+    const p = /(?:\+?88)?0?1[3-9][\d০-৯\s-]{8,12}/.exec(pasteNormDigits(text));
+    if (p) out.phone = p[0];
+  }
+  return out;
+}
+function applyPastedRequest(text) {
+  const r = parsePastedRequest(text), filled = [];
+  const set = (id, val, label) => { if (val === undefined || val === "") return; brEl(id).value = val; filled.push(label); };
+  const g = r.group !== undefined ? pasteParseGroup(r.group) : "";
+  set("brGroup", g, "Blood Group");
+  if (r.units !== undefined) {
+    const n = parseInt((/\d+/.exec(pasteNormDigits(r.units)) || [""])[0], 10);
+    if (n >= 1 && n <= 20) set("brUnits", String(n), "Bags");
+  }
+  if (r.place !== undefined) {
+    const known = collectHospitalNames().find(n => n.toLowerCase() === r.place.toLowerCase());
+    set("brHospital", (known || r.place).slice(0, 120), "Hospital");
+  }
+  if (r.name !== undefined) set("brName", r.name.slice(0, 80), "Patient Name");
+  if (r.phone !== undefined) set("brPhone", pasteParsePhone(r.phone), "Phone");
+  if (r.date !== undefined) set("brNeedDate", pasteParseDate(r.date), "Needed By");
+  if (r.hemoglobin !== undefined) {
+    const h = /\d+(?:\.\d+)?/.exec(pasteNormDigits(r.hemoglobin));
+    set("brHemoglobin", h ? h[0] : r.hemoglobin.slice(0, 20), "Hemoglobin");
+  }
+  if (r.problem !== undefined) {
+    const hit = PASTE_PROBLEMS.find(p => p[1].test(r.problem));
+    setProblemField(hit ? hit[0] : r.problem.slice(0, 120)); filled.push("Problem");
+  }
+  const note = [];
+  if (r.time !== undefined) note.push("সময়: " + r.time);
+  if (r.reference !== undefined) note.push("Reference: " + r.reference);
+  if (note.length) { brEl("brNote").value = note.join("\n").slice(0, 300); filled.push("Note"); }
+  const hint = brEl("brPasteHint");
+  hint.className = "donationEntryHint" + (filled.length ? " isExisting" : (String(text || "").trim() ? " isError" : ""));
+  hint.textContent = filled.length ? ("✓ ফর্মে বসানো হয়েছে: " + filled.join(" · ") + " — একবার দেখে নিয়ে Save করুন।")
+    : (String(text || "").trim() ? "কোনো তথ্য চেনা যায়নি — প্রতিটি লাইন \"নাম: মান\" আকারে আছে কিনা দেখুন।" : "");
+  return filled.length;
+}
+(function wirePasteBox() {
+  const ta = document.getElementById("brPasteText");
+  if (!ta) return;
+  let t = null;
+  const run = () => { clearTimeout(t); applyPastedRequest(ta.value); };
+  ta.addEventListener("paste", () => { clearTimeout(t); setTimeout(run, 30); });
+  ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 600); });
+})();
+
 function openBloodRequestForm(id) {
   const req = id ? getAllBloodRequests().find(r => r.id === id) : null;
   if (id && !req) return;
@@ -3425,6 +3615,8 @@ function openBloodRequestForm(id) {
   set("brHemoglobin", req && req.hemoglobin); set("brNote", req && req.note);
   setProblemField(req && req.problem);
   refreshHospitalSuggestions();
+  brEl("brPasteBox").style.display = req ? "none" : "";
+  brEl("brPasteText").value = ""; brEl("brPasteHint").textContent = ""; brEl("brPasteHint").className = "donationEntryHint";
 
   const isEdit = !!req;
   brEl("bloodRequestTitle").textContent = isEdit ? "Edit Blood Request" : "New Blood Request";
@@ -3582,10 +3774,15 @@ function deleteBloodRequest() {
   if (!confirm("এই রক্তের অনুরোধটি মুছে ফেলবেন? এটি আর ফেরত পাওয়া যাবে না।")) return;
   const btn = brEl("bloodRequestDeleteBtn");
   btn.disabled = true;
+  // Only touch the places the request really is in (a null-write to an empty path can still be refused by the rules).
   const updates = {};
-  updates["bloodRequests/" + req.id] = null;
-  updates["emergencyRequests/" + req.id] = null;
-  db.ref().update(updates).then(() => {
+  if (bloodRequests[req.id]) updates["bloodRequests/" + req.id] = null;
+  if (emergencyRequests[req.id]) updates["emergencyRequests/" + req.id] = null;
+  const done = Object.keys(updates).length ? db.ref().update(updates) : Promise.resolve();
+  done.then(() => {
+    delete bloodRequests[req.id]; delete emergencyRequests[req.id];   // drop it from this browser right away (also clears a ghost copy)
+    try { localStorage.setItem(BLOOD_REQ_CACHE_KEY, JSON.stringify(bloodRequests)); } catch (err) { /* ignore */ }
+    renderEmergencyRequests();
     logActivity("req_delete", req.patientName && req.patientName !== "N/A" ? req.patientName : (req.hospital || "request"), reqLogDetail(req, "was " + req.status));
     closeBloodRequestForm();
     showToast("অনুরোধটি মুছে ফেলা হয়েছে");
@@ -6821,6 +7018,17 @@ function setupFirebase() {
       delete bloodRequests[snapshot.key];
       onBloodRequestsChanged();
     });
+    /* The ledger is pre-loaded from this browser's local copy so numbers show offline. But Firebase only
+       sends "removed" for rows it has already seen in this session — a request deleted from another
+       browser/phone while this one was closed or offline would stay here as a ghost (shown twice, with an
+       old value, and "undeletable"). So once the server's real list arrives, make the local copy match it. */
+    bloodRequestsRef.once("value").then(snap => {
+      const live = snap.val() || {};
+      Object.keys(bloodRequests).forEach(k => { if (!live[k] || typeof live[k] !== "object") delete bloodRequests[k]; });
+      Object.keys(live).forEach(k => { if (live[k] && typeof live[k] === "object") bloodRequests[k] = { ...live[k], id: k }; });
+      _bloodLedgerSynced = true;
+      onBloodRequestsChanged();
+    }).catch(bloodReqListenError);
 
     /* child_* listeners instead of a single "value" listener: on the
        initial load Firebase still has to send every donor once (same as
@@ -6832,6 +7040,7 @@ function setupFirebase() {
     let donorsRenderTimeout = null;
     function scheduleDonorsUpdate() {
       setCachedDonors(firebaseDonors);
+      scheduleAutoCloseFilledRequests();
       clearTimeout(donorsRenderTimeout);
       donorsRenderTimeout = setTimeout(renderDonors, 60);
       syncSiteStats();                      // সার্ভার-তালিকা বদলালেই সারাংশ মেলানো (প্রথম লোডের আগে নিজে থেকেই থামে)
