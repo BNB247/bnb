@@ -902,9 +902,9 @@ function recordCardTemplate(r) {
         '<span class="recordCardPlaceholder"><i class="fa-solid ' + placeholderIcon + '" aria-hidden="true"></i></span>' +
         '<span class="recordCardNo"><i class="fa-solid fa-hashtag" aria-hidden="true"></i>' + escAttr(r.donationNo || "") + '</span>' +
         '<span class="recordCardBg">' + escAttr(r.bloodGroup || "—") + '</span>' +
-        '<span class="recordCardName">' + escAttr(r.name || "") + '</span>' +
       '</div>' +
       '<div class="recordCardBody">' +
+        '<div class="recordCardName" title="' + escAttr(r.name || "") + '">' + escAttr(r.name || "") + '</div>' +
         '<div class="recordCardHospital"><i class="fa-solid fa-hospital" aria-hidden="true"></i><span class="recordCardHospitalText" title="' + escAttr(r.hospitalName || "") + '">' + escAttr(r.hospitalName || "—") + '</span></div>' +
         '<div class="recordCardMetaRow">' +
           (dateBn ? '<span><i class="fa-regular fa-calendar" aria-hidden="true"></i>' + escAttr(dateBn) + '</span>' : "<span></span>") +
