@@ -895,7 +895,7 @@ function recordCardTemplate(r) {
   const placeholderIcon = r.hidePhoto ? "fa-eye-slash" : "fa-user";
   const dateBn = recordDateBn(r.date);
   return (
-    '<button type="button" class="recordCard" data-record-id="' + escAttr(r.id) + '">' +
+    '<button type="button" class="recordCard" data-record-id="' + escAttr(r.id) + '" aria-label="' + escAttr((r.name || "") + " — কার্ড দেখুন") + '">' +
       '<div class="recordCardPhotoWrap' + (showPhoto ? "" : " placeholderMode") + '">' +
         '<div class="imgSkeleton" aria-hidden="true"></div>' +
         (showPhoto ? '<img class="recordCardImg" alt="' + escAttr(r.name) + '">' + DONOR_LOGO_HTML : "") +
@@ -910,7 +910,6 @@ function recordCardTemplate(r) {
           (dateBn ? '<span><i class="fa-regular fa-calendar" aria-hidden="true"></i>' + escAttr(dateBn) + '</span>' : "<span></span>") +
           '<span class="recordCardCount"><i class="fa-solid fa-droplet" aria-hidden="true"></i>' + ordinalShortBn(r.visitCount || 1) + ' বার</span>' +
         '</div>' +
-        '<div class="recordCardCta"><span>কার্ড দেখুন ও ডাউনলোড</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></div>' +
       '</div>' +
     '</button>'
   );
