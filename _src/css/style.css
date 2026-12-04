@@ -1,6 +1,6 @@
 :root {
   /* একই ছবি দুই অনুপাতে: ডোনেশন রেকর্ড কার্ড ও গ্যালারি। বদলাতে চাইলে শুধু এই দুটি মান বদলান (যেমন 4 / 3, 1 / 1) */
-  --record-photo-ratio: 16 / 9;
+  --record-photo-ratio: 4 / 5;
   --gallery-photo-ratio: 1 / 1;
     --ink: #211613;
     --muted: #7C6F68;
@@ -4310,3 +4310,48 @@ html.photoLbOpen { overflow: hidden; }
 .heroCtaArrow { display: none !important; }
 .heroCta { padding-right: 22px; }
 .heroCtaText { padding-right: 0; }
+
+
+/* ============================================================
+   ফিক্স ১: মোবাইল Chrome-এ স্ক্রল করলে নিচের মেনু বার উপরে উঠে যাওয়া।
+   কারণ: Chrome-এর ঠিকানা-বার লুকালে/দেখালে ভিউপোর্টের উচ্চতা বদলায়। বারটিতে
+   will-change/translateZ (আলাদা কম্পোজিট লেয়ার) আর html-এ overflow-x:hidden + width:100%
+   থাকায় Chrome ফিক্সড বারটিকে নতুন ভিউপোর্টের নিচে বসাতে দেরি করত।
+   সমাধান: ওই লেয়ার-হ্যাক সরানো, বারটিকে সরাসরি ভিউপোর্টের নিচে (bottom:0) আটকানো।
+   ============================================================ */
+html { width: auto; max-width: none; }
+@supports (overflow: clip) {
+  html { overflow-x: clip; }
+  body { overflow-x: clip; }
+}
+@media (max-width: 760px) {
+  .bottomNav, .siteNav { transform: none !important; will-change: auto !important; }
+  .bottomNav {
+    position: fixed; top: auto; bottom: 0; left: 0; right: 0; margin: 0;
+    -webkit-backface-visibility: visible; backface-visibility: visible;
+    contain: none;
+  }
+  .bottomNav .bnItem:active { transform: scale(.96); }
+}
+
+/* ============================================================
+   ফিক্স ২: রক্তদান রেকর্ড কার্ড — "কার্ড দেখুন" বোতাম সরানো, কার্ড লম্বা ও পেশাদার।
+   পুরো কার্ডটাই ট্যাপযোগ্য (আগের মতোই কার্ড খোলে)।
+   ============================================================ */
+.recordCardCta { display: none !important; }
+.recordCardPhotoWrap { aspect-ratio: 4 / 5; }
+.recordCardPhotoWrap::after { height: 58%; background: linear-gradient(0deg, rgba(20,12,10,.78) 0%, rgba(20,12,10,.35) 55%, rgba(20,12,10,0) 100%); }
+.recordCardName { font-size: 17px; line-height: 1.25; bottom: 12px; left: 14px; right: 14px; letter-spacing: .1px; }
+.recordCardBody { padding: 12px 14px 14px; gap: 8px; }
+.recordCardHospital { font-size: 12.5px; }
+.recordCardMetaRow { padding-top: 10px; font-size: 11.5px; }
+.recordCardMetaRow .recordCardCount { padding: 4px 10px; }
+.recordCard { transition: transform .18s var(--ease), box-shadow .18s var(--ease); }
+.recordCard:active { transform: scale(.985); }
+@media (max-width: 640px) {
+  .recordCardPhotoWrap { aspect-ratio: 4 / 5; }
+  .recordCardName { font-size: 14.5px; bottom: 9px; left: 11px; right: 11px; }
+  .recordCardBody { padding: 9px 11px 12px; gap: 6px; }
+  .recordCardHospital { font-size: 11px; }
+  .recordCardMetaRow { font-size: 10.5px; padding-top: 8px; }
+}
