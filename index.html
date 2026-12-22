@@ -61,7 +61,7 @@
 </script>
 
 <title>Blood Network Baraikhali (BNB) — রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ</title>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=1.12.0">
 <script src="assets/js/i18n.js" defer></script>
 <!-- Favicon: Google search results shows this icon (must be square, multiple of 48px, crawlable) -->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -70,6 +70,16 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Network Baraikhali">
+<meta property="og:title" content="Blood Network Baraikhali (BNB) — রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ">
+<meta property="og:description" content="Blood Network Baraikhali (BNB) — বাড়ৈখালীর স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। ব্লাড গ্রুপ অনুযায়ী যাচাইকৃত রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ পাঠান বা রক্তদাতা হিসেবে যোগ দিন — সম্পূর্ণ বিনামূল্যে।">
+<meta property="og:url" content="https://ourbnb.org/">
+<meta property="og:image" content="https://ourbnb.org/assets/images/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood Network Baraikhali (BNB) — রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ">
+<meta name="twitter:description" content="Blood Network Baraikhali (BNB) — বাড়ৈখালীর স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্ক। ব্লাড গ্রুপ অনুযায়ী যাচাইকৃত রক্তদাতা খুঁজুন, জরুরি রক্তের অনুরোধ পাঠান বা রক্তদাতা হিসেবে যোগ দিন — সম্পূর্ণ বিনামূল্যে।">
+<meta name="twitter:image" content="https://ourbnb.org/assets/images/og-image.jpg">
 <meta name="theme-color" content="#9E1B32">
 <!-- PWA: installable home-screen app + offline app-shell (see manifest.json / service-worker.js) -->
 <link rel="manifest" href="/manifest.json">
@@ -90,7 +100,8 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js">
 <link rel="stylesheet" media="print" data-async-css href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
-<script src="assets/js/bnb-core.js" defer></script>
+<script src="assets/js/bnb-core.js?v=1.12.0" defer></script>
+<script src="assets/js/dup-phone.js?v=1.12.0" defer></script>
 <script src="assets/js/early.js"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1757632285513130"
      crossorigin="anonymous"></script>
@@ -601,7 +612,7 @@
 <!-- ============================================================
      রুট পেজ ৪ — সংবাদ ও আপডেট (তালিকা) + বিস্তারিত পেজ
      ============================================================ -->
-<section class="routePage" id="route-news" data-path="news/" data-title="রক্তদান সংবাদ ও আপডেট | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর সর্বশেষ সংবাদ, ঘোষণা ও রক্তদান কার্যক্রমের আপডেট।" data-desc-en="The latest news, announcements and blood donation updates from Blood Network Baraikhali." data-h1="সংবাদ ও আপডেট">
+<section class="routePage" id="route-news" data-path="news/" data-title="রক্তদান সংবাদ ও আপডেট — বাড়ৈখালী | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর সর্বশেষ সংবাদ, ঘোষণা ও রক্তদান কার্যক্রমের আপডেট।" data-desc-en="The latest news, announcements and blood donation updates from Blood Network Baraikhali." data-h1="সংবাদ ও আপডেট">
   <div class="routePageInner">
     <div class="newsLoading" id="newsLoading" role="status" aria-live="polite">
       <span class="newsLoadingSpinner" aria-hidden="true"></span><span>সংবাদ লোড হচ্ছে…</span>
@@ -623,7 +634,7 @@
 <!-- ============================================================
      রুট পেজ — নিকটস্থ হাসপাতাল ও ব্লাড ব্যাংক
      ============================================================ -->
-<section class="routePage" id="route-hospitals" data-path="hospitals/" data-title="হাসপাতাল ও ব্লাড ব্যাংকের তালিকা | Blood Network Baraikhali" data-desc="জরুরি প্রয়োজনে যোগাযোগের জন্য হাসপাতাল ও ব্লাড ব্যাংকের তালিকা — Blood Network Baraikhali।" data-desc-en="A list of hospitals and blood banks to contact in an emergency — Blood Network Baraikhali." data-h1="হাসপাতাল ও ব্লাড ব্যাংক">
+<section class="routePage" id="route-hospitals" data-path="hospitals/" data-title="হাসপাতাল ও ব্লাড ব্যাংকের তালিকা — বাড়ৈখালী | Blood Network Baraikhali" data-desc="জরুরি প্রয়োজনে যোগাযোগের জন্য হাসপাতাল ও ব্লাড ব্যাংকের তালিকা — Blood Network Baraikhali।" data-desc-en="A list of hospitals and blood banks to contact in an emergency — Blood Network Baraikhali." data-h1="হাসপাতাল ও ব্লাড ব্যাংক">
   <div class="routePageInner">
     <div class="hospitalsBody dataSection" id="hospitalsSection">
       <div class="hospitalGrid" id="hospitalsList"></div>
@@ -635,7 +646,7 @@
 <!-- ============================================================
      রুট পেজ ৫ — সকল রক্তদান রেকর্ড (কার্ড আকারে)
      ============================================================ -->
-<section class="routePage" id="route-donations" data-path="donations/" data-title="রক্তদানের রেকর্ড ও তালিকা | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর মাধ্যমে হওয়া সকল রক্তদানের রেকর্ড। নাম, ID বা হাসপাতাল দিয়ে খুঁজুন ও রক্তের গ্রুপ অনুযায়ী ফিল্টার করুন।" data-desc-en="Records of all blood donations made through Blood Network Baraikhali. Search by name, ID or hospital and filter by blood group." data-h1="সকল রক্তদান রেকর্ড">
+<section class="routePage" id="route-donations" data-path="donations/" data-title="রক্তদানের রেকর্ড ও তালিকা — বাড়ৈখালী | Blood Network Baraikhali" data-desc="Blood Network Baraikhali-এর মাধ্যমে হওয়া সকল রক্তদানের রেকর্ড। নাম, ID বা হাসপাতাল দিয়ে খুঁজুন ও রক্তের গ্রুপ অনুযায়ী ফিল্টার করুন।" data-desc-en="Records of all blood donations made through Blood Network Baraikhali. Search by name, ID or hospital and filter by blood group." data-h1="সকল রক্তদান রেকর্ড">
   <div class="routePageInner">
     <div class="recordsToolbar">
       <div class="recordsSearchBox">
@@ -709,7 +720,7 @@
 <section class="routePage" id="route-privacy" data-path="privacy/" data-title="গোপনীয়তা নীতি | Blood Network Baraikhali" data-desc="Blood Network Baraikhali আপনার কোন তথ্য সংগ্রহ করে, কীভাবে ব্যবহার ও সুরক্ষিত রাখে এবং আপনার কী কী অধিকার আছে।" data-desc-en="What information Blood Network Baraikhali collects, how it is used and protected, and what rights you have." data-h1="গোপনীয়তা নীতি">
   <div class="routePageInner">
     <div class="legalBody">
-      <p class="legalUpdated">সর্বশেষ হালনাগাদ: ২১ নভেম্বর ২০২৬</p>
+      <p class="legalUpdated">সর্বশেষ হালনাগাদ: ২২ ডিসেম্বর ২০২৬</p>
 
       <h2>১. আমরা কারা</h2>
       <p>এই ওয়েবসাইট (ourbnb.org) পরিচালনা করে Blood Network Baraikhali (BNB), একটি স্বেচ্ছাসেবী রক্তদাতা নেটওয়ার্ক। এই পেজে বলা আছে আপনার কোন তথ্য আমরা নিই, কেন নিই এবং কীভাবে সুরক্ষিত রাখি।</p>
@@ -838,7 +849,7 @@
   </div>
   <div class="footerBottom">
     <div class="footerVersionRow">
-      <span class="editable-field" data-key="siteName" contenteditable="false">Blood Network Baraikhali</span><span class="footerDivider">•</span>© <span id="footerYear">2026-2027</span> সর্বস্বত্ব সংরক্ষিত (All Rights Reserved)<span class="footerDivider">•</span>last update <span class="editable-field" data-key="siteVersion" contenteditable="false">03 Dec 2026</span>
+      <span class="editable-field" data-key="siteName" contenteditable="false">Blood Network Baraikhali</span><span class="footerDivider">•</span>© <span id="footerYear">2026-2027</span> সর্বস্বত্ব সংরক্ষিত (All Rights Reserved)<span class="footerDivider">•</span>v1.12.0<span class="footerDivider">•</span>last update <span class="editable-field" data-key="siteVersion" contenteditable="false">03 Dec 2026</span>
     </div>
     <div class="footerBottomRow">
       <span>Development by <u class="editable-field" data-key="footerDevName1" contenteditable="false">IBRAHIM KHALIL</u> | <u class="editable-field" data-key="footerDevName2" contenteditable="false">SAMIN KHAN</u></span>
@@ -1101,7 +1112,8 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="assets/js/app.js" defer></script>
+    <script src="assets/js/app.js?v=1.12.0" defer></script>
     <script src="assets/js/install-bar.js?v=5" defer></script>
+    <script src="assets/js/blood3d.js?v=18" defer></script>
 </body>
 </html>

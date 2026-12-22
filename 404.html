@@ -8,6 +8,8 @@
 /* /news, /donations ... (শেষে স্ল্যাশ ছাড়া) কোনো কারণে 404 এলে সরাসরি ঠিক পেজে পাঠায় (/news → /news/) */
 (function () {
   try {
+    var t = location.pathname.match(/^\/team\/([^\/]+)\/?$/);
+    if (t && location.protocol !== "file:") { location.replace("/team/?m=" + t[1]); return; }
     var m = location.pathname.match(/^\/(how-it-works|blood-group-chart|donations|news|hospitals|gallery|about|privacy)(?:\/index(?:\.html)?|\.html)?\/*$/);
     if (m && location.protocol !== "file:") location.replace("/" + m[1] + "/" + location.search + location.hash);
   } catch (e) {}
