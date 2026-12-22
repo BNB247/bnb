@@ -2,11 +2,11 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Admin Panel — Blood Network Baraikhali</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script src="../assets/js/login-guard.js"></script>
-<script src="../assets/js/bnb-core.js"></script>
+<script src="../assets/js/bnb-core.js?v=1.12.0"></script>
 <link rel="apple-touch-icon" href="admin-icon-192.png">
 <link rel="icon" type="image/png" href="admin-icon-192.png">
 <meta name="theme-color" content="#9E1B32">
@@ -266,6 +266,10 @@
     display: flex; align-items: center; gap: 10px;
     font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 16px;
   }
+  #ccExtra { display: flex; flex-direction: column; gap: 18px; }
+  #ccAddBtn { align-self: flex-start; }
+  .ccAddInfo { font-weight: 600; opacity: .7; margin-left: 6px; font-size: 12px; }
+  .ccRemove { margin-left: auto; }
   .ccBadge {
     width: 24px; height: 24px; border-radius: 50%; background: var(--crimson); color: #fff;
     display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; flex-shrink: 0;
@@ -773,6 +777,24 @@
   .atmRow.is-away .atmState { color: var(--amber); }
   .atmSub { font-size: 12px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
   .atmSwitchBox { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; min-width: 84px; }
+.atmPerms { display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: 8px; flex-shrink: 0; }
+.atmPerm { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--cream); min-width: 68px; }
+.atmPerm .atmSwitchLbl { white-space: nowrap; }
+.atmPerm.off { border-color: rgba(158,27,50,.35); }
+.atmPerm.off .atmSwitchLbl { color: var(--crimson, #9E1B32); }
+.atmBulkSel { min-width: 130px; }
+.auForm { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: end; }
+.auForm .field { margin: 0; }
+.auPassRow { position: relative; }
+.auPassRow .textInput { width: 100%; padding-right: 64px; }
+.auPassRow button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 8px; }
+.auHint { font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 10px; }
+.auRoleBadge { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(47,166,106,.14); color: var(--sage); }
+.auRoleBadge.super { background: rgba(158,27,50,.12); color: var(--crimson, #9E1B32); }
+.auActions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+.auActions .btn { white-space: nowrap; }
+@media (max-width: 720px) { .auActions { grid-column: 1 / -1; justify-content: flex-start; } }
+.atmLimited { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(158,27,50,.12); color: var(--crimson, #9E1B32); }
   .atmSwitchLbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.3; }
   .atmSwitch { position: relative; width: 46px; height: 26px; border: none; border-radius: 999px; background: #CFC5BE; cursor: pointer; transition: background .2s; padding: 0; }
   .atmSwitch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform .2s; }
@@ -902,6 +924,9 @@
       background: var(--cream); border: 1px solid var(--line-soft); border-radius: 12px; padding: 9px 12px;
     }
     .atmSwitchLbl { order: -1; text-align: left; font-size: 12.5px; color: var(--ink-soft); }
+    .atmPerms { grid-column: 1 / -1; grid-template-columns: repeat(2, 1fr); }
+    .atmPerm { flex-direction: row; justify-content: space-between; padding: 9px 12px; }
+    .atmPerm .atmSwitchLbl { order: -1; }
     .atmSwitchLbl br { display: none; }
     .atmSwitch { width: 52px; height: 30px; }
     .atmSwitch::after { width: 24px; height: 24px; }
@@ -961,6 +986,37 @@
     .pmSliders label { grid-template-columns: 64px 44px 1fr; gap: 6px; }
   }
 </style>
+<style>
+/* light, clean admin theme + phone layout */
+:root{--sidebar-bg:#fff;--sidebar-line:#EAE0D8;--sidebar-text:#6B5E57;--sidebar-text-active:#9E1B32;--cream:#F8F9FB;--line:#E8E6E6;--shadow:0 1px 3px rgba(20,20,30,.05)}
+body{background:#F8F9FB}
+.sidebar{background:#fff;box-shadow:none;border-right:1px solid var(--line);color:var(--ink)}
+.sidebar .sidebarBrand,.sidebar .sidebarBrand *:not(.mark):not(.mark *),.sidebar .sidebarFoot,.sidebar .sidebarFoot *{color:var(--ink)}
+.sidebar .sidebarGroupLabel{color:var(--muted)}
+.sidebar .navItem{color:var(--sidebar-text)}
+.sidebar .navItem:hover{background:#F6F2F2;color:var(--ink)}
+.sidebar .navItem.active{background:#FBECEE;color:#9E1B32;box-shadow:none}
+.sidebar .navItem.active::before{background:#9E1B32}
+.topbar{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+.card,.statCard{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.content{min-width:0}.card,.panel{min-width:0}
+@media(max-width:700px){
+.content{padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}
+.card{padding:14px;overflow-x:auto}
+.statGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px;max-width:100%}
+.content button{min-height:40px}
+.navItem{min-height:44px}
+.topbarSub{display:none}
+}
+.dashHero{background:linear-gradient(135deg,#FFF 40%,#FBECEE);color:var(--ink);border:1px solid #F0DADD;box-shadow:var(--shadow)}
+.dashHero h1,.dashHero h2,.dashHero h3,.dashHero p{color:var(--ink)}
+.dashHero button,.dashHero a{background:#9E1B32;color:#fff;border-color:#9E1B32}
+.dashHero button+button,.dashHero a+a{background:#fff;color:#9E1B32}
+.sidebar .sidebarFoot a,.sidebar .sidebarFoot button{opacity:1;color:#9E1B32;border-color:var(--line)}
+@media(max-width:700px){.dashHero button,.dashHero a{width:100%;justify-content:center}}
+</style>
+<style>.dashHero button:first-of-type,.dashHero a:first-of-type{background:#9E1B32!important;color:#fff!important}</style>
 </head>
 <body>
 
@@ -1023,6 +1079,7 @@
 
       <div class="sidebarGroupLabel">অ্যাডমিন</div>
       <button type="button" class="navItem" data-panel="admins"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> অ্যাডমিন টিম ও অ্যাক্টিভিটি <span class="navBadge" id="navBadgeAdmins">0</span></button>
+      <button type="button" class="navItem" data-panel="adminUsers"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> অ্যাডমিন ব্যবস্থাপনা <span class="navBadge" id="navBadgeAdminUsers">0</span></button>
       <button type="button" class="navItem" data-panel="deleteRequests" id="navDeleteRequests" style="display:none;"><i class="fa-solid fa-trash-can-arrow-up" aria-hidden="true"></i> ডিলিট রিকোয়েস্ট <span class="navBadge" id="navBadgeDeleteReq">0</span></button>
 
       <div class="sidebarGroupLabel">সেটিংস</div>
@@ -1506,6 +1563,9 @@
               </div>
             </div>
 
+            <div id="ccExtra"></div>
+            <button type="button" class="btn" id="ccAddBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> নতুন নাম্বার যোগ করুন <span id="ccAddInfo" class="ccAddInfo"></span></button>
+
           </form>
           <div class="saveBar"><span class="savedNote">সংরক্ষণ হয়েছে ✓</span><button type="button" class="btn primary" data-save-scalar><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> সংরক্ষণ করুন</button></div>
         </div>
@@ -1515,7 +1575,7 @@
       <!-- ============ ADMIN TEAM & ACTIVITY ============ -->
       <section class="panel" data-panel="admins">
         <div class="panelHead">
-          <div><h2>অ্যাডমিন টিম ও অ্যাক্টিভিটি</h2><p>Donor List অ্যাপ ব্যবহারকারী সব অ্যাডমিনের লাইভ অবস্থা, কে কী করেছেন তার বিস্তারিত এবং প্রত্যেকের Donor delete access এখান থেকেই নিয়ন্ত্রণ করুন।</p></div>
+          <div><h2>অ্যাডমিন টিম ও অ্যাক্টিভিটি</h2><p>Donor List অ্যাপ ব্যবহারকারী সব অ্যাডমিনের লাইভ অবস্থা, কে কী করেছেন তার বিস্তারিত এবং প্রত্যেকের <b>Settings, Delete, Donor edit ও Request access</b> আলাদা আলাদাভাবে এখান থেকেই নিয়ন্ত্রণ করুন।</p></div>
         </div>
         <div class="atmWarn" id="atmSuperWarn" style="display:none;">
           <b><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Delete access বদলানোর অনুমতি এখনো নেই</b>
@@ -1526,19 +1586,26 @@
           <div class="atmStat"><b id="atmOnline">0</b><span>অনলাইন</span></div>
           <div class="atmStat"><b id="atmTotal">0</b><span>মোট অ্যাডমিন</span></div>
           <div class="atmStat"><b id="atmToday">0</b><span>আজকের অ্যাক্টিভিটি</span></div>
-          <div class="atmStat"><b id="atmNoDelete">0</b><span>Delete বন্ধ</span></div>
+          <div class="atmStat"><b id="atmNoDelete">0</b><span>Access সীমিত</span></div>
         </div>
 
         <div class="card">
           <div class="atmHead">
             <h3><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Admin Team · <span class="atmLive"><span class="liveDot"></span>Live</span></h3>
             <div class="atmBulk">
-              <button type="button" class="btn small danger" id="atmAllOff"><i class="fa-solid fa-ban" aria-hidden="true"></i> সবার Delete বন্ধ</button>
-              <button type="button" class="btn small" id="atmAllOn"><i class="fa-solid fa-check" aria-hidden="true"></i> সবার Delete চালু</button>
+              <select id="atmBulkPerm" class="atmSelect atmBulkSel" aria-label="কোন access">
+                <option value="all">সব access</option>
+                <option value="canSettings">Settings</option>
+                <option value="canDelete">Delete</option>
+                <option value="canEdit">Donor edit</option>
+                <option value="canRequests">Request</option>
+              </select>
+              <button type="button" class="btn small danger" id="atmAllOff"><i class="fa-solid fa-ban" aria-hidden="true"></i> সবার বন্ধ</button>
+              <button type="button" class="btn small" id="atmAllOn"><i class="fa-solid fa-check" aria-hidden="true"></i> সবার চালু</button>
             </div>
           </div>
           <div id="atmTeamList" class="atmTeamList"><div class="atmEmpty">লোড হচ্ছে…</div></div>
-          <div class="atmNote">Delete access বন্ধ করলে ওই অ্যাডমিনের Donor List থেকে Donor ডিলিট/ডিলিট-রিকোয়েস্টের বাটন (একক ও বাল্ক) সরে যায় এবং চেষ্টা করলে ব্লক হয়ে নিচের অ্যাক্টিভিটিতে লেখা থাকে। শুধু Donor List অ্যাপ একবার খুলেছেন এমন অ্যাডমিনরাই এই তালিকায় আসেন।</div>
+          <div class="atmNote">প্রতিটি সুইচ আলাদা: <b>Settings</b> বন্ধ করলে ওই অ্যাডমিন Donor List-এর Settings পাতা খুলতে ও সেভ করতে পারবেন না। <b>Delete</b> বন্ধ করলে Donor ডিলিট / ডিলিট-রিকোয়েস্ট (একক ও বাল্ক) বন্ধ। <b>Donor edit</b> বন্ধ করলে Donor ও ডোনেশন রেকর্ড এডিট বন্ধ। <b>Request</b> বন্ধ করলে Donor Requests ও Blood Requests পাতা পুরো বন্ধ। সুইচ বন্ধ থাকা অবস্থায় কেউ চেষ্টা করলে সেটি ব্লক হয়ে নিচের অ্যাক্টিভিটিতে লেখা থাকে। ডিফল্টে সব access চালু থাকে। অ্যাডমিন Donor List অ্যাপ খোলা থাকলে পরিবর্তন সাথে সাথে কার্যকর হয়।</div>
         </div>
 
         <div class="card">
@@ -1557,6 +1624,29 @@
             <button type="button" class="chip" data-atm-group="access">লগইন ও অ্যাক্সেস</button>
           </div>
           <div id="atmActivityList" class="atmActivityList"><div class="atmEmpty">লোড হচ্ছে…</div></div>
+        </div>
+      </section>
+
+      <!-- ============ ADMIN ACCOUNTS (Super Admin only) ============ -->
+      <section class="panel" data-panel="adminUsers">
+        <div class="panelHead">
+          <div><h2>অ্যাডমিন ব্যবস্থাপনা</h2><p>এখান থেকে নতুন অ্যাডমিন তৈরি করুন — ইমেইল ও পাসওয়ার্ড দিন, আর Normal Admin (শুধু Donor List) বা Super Admin (Admin Panel সহ সব) বেছে নিন। সব তথ্য Firebase-এ রিয়েলটাইম সংরক্ষিত হয়।</p></div>
+        </div>
+        <div class="card">
+          <div class="atmHead"><h3><i class="fa-solid fa-user-plus" aria-hidden="true"></i> নতুন অ্যাডমিন তৈরি করুন</h3></div>
+          <div class="auForm">
+            <div class="field"><label>নাম</label><input type="text" class="textInput" id="auName" maxlength="80" placeholder="যেমন: রহিম উদ্দিন" autocomplete="off"></div>
+            <div class="field"><label>ইমেইল</label><input type="email" class="textInput" id="auEmail" maxlength="120" placeholder="admin@example.com" autocomplete="off"></div>
+            <div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><div class="auPassRow"><input type="password" class="textInput" id="auPass" maxlength="60" autocomplete="new-password"><button type="button" id="auPassToggle">দেখুন</button></div></div>
+            <div class="field"><label>রোল</label><select class="selectInput" id="auRole"><option value="admin">Normal Admin (Donor List)</option><option value="super">Super Admin (Admin Panel + সব)</option></select></div>
+            <div class="field"><button type="button" class="btn primary" id="auCreateBtn"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> অ্যাডমিন তৈরি করুন</button></div>
+          </div>
+          <div class="auHint"><b>Normal Admin</b> শুধু Donor List অ্যাপে ঢুকতে পারবেন (access সুইচ “অ্যাডমিন টিম ও অ্যাক্টিভিটি” পাতা থেকে নিয়ন্ত্রণ হবে)। <b>Super Admin</b> এই Admin Panel-এও ঢুকতে পারবেন এবং নতুন অ্যাডমিন বানাতে পারবেন। অ্যাকাউন্ট তৈরির সময় আপনি লগইন-ই থাকবেন। নতুন অ্যাডমিনকে ইমেইল-পাসওয়ার্ড নিজে জানিয়ে দিন; সে চাইলে পরে “রিসেট ইমেইল” দিয়ে পাসওয়ার্ড বদলাতে পারবে।</div>
+        </div>
+        <div class="card">
+          <div class="atmHead"><h3><i class="fa-solid fa-users-gear" aria-hidden="true"></i> সব অ্যাডমিন · <span class="atmLive"><span class="liveDot"></span>Live</span></h3></div>
+          <div id="auList" class="atmTeamList"><div class="atmEmpty">লোড হচ্ছে…</div></div>
+          <div class="atmNote"><b>সরান</b> চাপলে ওই অ্যাকাউন্টের অ্যাডমিন/সুপার অ্যাডমিন অনুমতি ও access সেটিং মুছে যায়, ফলে সে আর Donor List বা Admin Panel কোনোটিতেই ঢুকতে পারবে না। (Firebase Authentication-এর লগইন রেকর্ড Console থেকে চাইলে আলাদাভাবে মুছতে পারেন।) নিজের রোল বদল বা নিজেকে সরানো যায় না।</div>
         </div>
       </section>
 
@@ -1598,7 +1688,7 @@
           <h3><i class="fa-solid fa-signature" aria-hidden="true"></i> সাইট পরিচিতি</h3>
           <form class="formGrid" data-scalar-form>
             <div class="field"><label>সাইটের নাম</label><input type="text" class="textInput" data-key="siteName"></div>
-            <div class="field"><label>ভার্সন</label><input type="text" class="textInput" data-key="siteVersion"></div>
+            <div class="field"><label>শেষ আপডেটের তারিখ (অ্যাপ ভার্সন: v1.12.0)</label><input type="text" class="textInput" data-key="siteVersion"></div>
           </form>
           <div class="saveBar"><span class="savedNote">সংরক্ষণ হয়েছে ✓</span><button type="button" class="btn primary" data-save-scalar><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> সংরক্ষণ করুন</button></div>
         </div>
@@ -2120,7 +2210,7 @@ const DEFAULT_LANDING = {
   contactPhoto2: "", contactWhatsapp2: "", contactMessenger2: "",
   contactPhoto3: "", contactWhatsapp3: "", contactMessenger3: "",
   contactName2: "নাম ২", contactPhone2: "01XXXXXXXXX",
-  contactName3: "নাম ৩", contactPhone3: "01XXXXXXXXX",
+  contactName3: "নাম ৩", contactPhone3: "01XXXXXXXXX", contactCount: 3,
   contactEmail: "contact@bloodnetworkbaraikhali.org", contactAddress: "ঢাকা, বাংলাদেশ",
   footerFacebook: "facebook.com/bloodnetworkbaraikhali", footerDevName1: "IBRAHIM KHALIL", footerDevName2: "SAMIN KHAN"
 };
@@ -2219,6 +2309,7 @@ const PANEL_TITLES = {
   gallery: ["গ্যালারি", "হোমপেজ গ্যালারি ছবি ব্যবস্থাপনা"],
   "calling-card": ["কলিং কার্ড", "জরুরি যোগাযোগ নাম্বার ও কলিং কার্ড ছবি ব্যবস্থাপনা"],
   admins: ["অ্যাডমিন টিম ও অ্যাক্টিভিটি", "কোন অ্যাডমিন এখন অনলাইন, কী করেছেন এবং Donor delete access চালু/বন্ধ"],
+  adminUsers: ["অ্যাডমিন ব্যবস্থাপনা", "নতুন অ্যাডমিন (Normal / Super) তৈরি, রোল বদল, পাসওয়ার্ড রিসেট ও অ্যাডমিন সরানো — শুধু Super Admin"],
   deleteRequests: ["ডিলিট রিকোয়েস্ট", "Donor List থেকে আসা ডিলিট রিকোয়েস্ট — Restore বা স্থায়ীভাবে মুছুন (শুধু Super Admin)"],
   settings: ["সাইট সেটিংস", "সাইটের নাম ও ফুটার তথ্য"]
 };
@@ -2259,6 +2350,7 @@ function renderImagePreview(key) {
 }
 function renderImagePreviews() {
   ["heroBackgroundImage", "aboutImage", "impactImage", "contactPhoto1", "contactPhoto2", "contactPhoto3"].forEach(renderImagePreview);
+  for (let n = 4; n <= CC_MAX; n++) renderImagePreview("contactPhoto" + n);
 }
 
 function newsDateLabel(dateStr) {
@@ -2313,7 +2405,7 @@ function renderTeamList() {
     el.innerHTML = '<table class="dataTable"><thead><tr><th></th><th>নাম</th><th>পদবি</th><th></th></tr></thead><tbody>' +
       landingData.team.map((m, i, arr) =>
         '<tr><td><div class="rowThumb">' + (m.photo ? '<img loading="lazy" decoding="async" src="' + escAttr(m.photo) + '" alt="">' : '<i class="fa-solid fa-user" aria-hidden="true"></i>') + '</div></td>' +
-        '<td><b>' + escHtml(m.name) + '</b></td><td>' + escHtml(m.role) + '</td>' +
+        '<td><b>' + escHtml(m.name) + '</b><br><a href="../team/index.html?m=' + encodeURIComponent(BNB.teamSlugs(arr)[i]) + '" target="_blank" rel="noopener">/team/' + escHtml(BNB.teamSlugs(arr)[i]) + '</a></td><td>' + escHtml(m.role) + '</td>' +
         '<td class="rowActions">' + moveBtnsHtml("team", m.id, i, arr.length, false) + '<button class="iconBtn" data-edit-item="team" data-id="' + m.id + '"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></td></tr>'
       ).join("") + '</tbody></table>';
   }
@@ -2905,6 +2997,7 @@ document.getElementById("heroAddDonor").addEventListener("click", () => {
 
 function renderAll() {
   normalizeLandingData();
+  renderContactExtras();
   fillScalarForms();
   renderImagePreviews();
   renderNewsList();
@@ -2919,6 +3012,113 @@ function renderAll() {
   renderDonationsList();
   renderDashboardStats();
 }
+
+
+/* ============================================================
+   কলিং কার্ড — অতিরিক্ত নাম্বার (৪–১০): যোগ / মুছুন
+   কী-এর নাম আগের মতোই (contactName4, contactPhone4 ...), মোট সংখ্যা contactCount-এ থাকে।
+   ============================================================ */
+var CC_MAX = 10;
+var CC_FIELDS = ["contactName", "contactPhone", "contactWhatsapp", "contactMessenger", "contactPhoto"];
+for (let n = 4; n <= CC_MAX; n++) IMAGE_CROP_CONFIG["contactPhoto" + n] = { displayW: 76, displayH: 76, scale: 3, shape: "rounded", label: "কলিং কার্ড ছবি " + bnDigits(n) };
+function bnDigits(n) { return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+function ccCount() { const c = parseInt(landingData.contactCount, 10); return Math.min(CC_MAX, Math.max(3, isNaN(c) ? 3 : c)); }
+function ccBlockHtml(n) {
+  const b = bnDigits(n);
+  return '<div class="ccContact" data-cc-n="' + n + '">' +
+    '<div class="ccContactHead"><span class="ccBadge">' + b + '</span> যোগাযোগ নাম্বার ' + b +
+      '<button type="button" class="btn small danger ccRemove" data-cc-remove="' + n + '"><i class="fa-solid fa-trash" aria-hidden="true"></i> এই নাম্বার মুছুন</button></div>' +
+    '<div class="ccContactBody"><div class="ccPhoto">' +
+      '<div class="imgUploadPreview" id="prev_contactPhoto' + n + '"><i class="fa-solid fa-image" aria-hidden="true"></i></div>' +
+      '<div class="imgUploadBtns">' +
+        '<button type="button" class="btn small" data-cc-imgpick="contactPhoto' + n + '"><i class="fa-solid fa-upload" aria-hidden="true"></i> আপলোড</button>' +
+        '<button type="button" class="btn small danger" data-cc-imgclear="contactPhoto' + n + '"><i class="fa-solid fa-trash" aria-hidden="true"></i> মুছুন</button>' +
+      '</div></div>' +
+    '<div class="ccFields">' +
+      '<div class="field"><label>নাম</label><input type="text" class="textInput" data-key="contactName' + n + '"></div>' +
+      '<div class="field"><label>ফোন নাম্বার</label><input type="text" class="textInput" data-key="contactPhone' + n + '"></div>' +
+      '<div class="field"><label>WhatsApp নাম্বার</label><input type="text" class="textInput" data-key="contactWhatsapp' + n + '"></div>' +
+      '<div class="field"><label>Messenger লিংক</label><input type="text" class="textInput" data-key="contactMessenger' + n + '"></div>' +
+    '</div></div></div>';
+}
+function renderContactExtras() {
+  const box = document.getElementById("ccExtra");
+  if (!box) return;
+  const count = ccCount();
+  if (box.getAttribute("data-count") !== String(count)) {
+    let html = "";
+    for (let n = 4; n <= count; n++) html += ccBlockHtml(n);
+    box.innerHTML = html;
+    box.setAttribute("data-count", String(count));
+    for (let n = 4; n <= count; n++) renderImagePreview("contactPhoto" + n);
+  }
+  const add = document.getElementById("ccAddBtn"), info = document.getElementById("ccAddInfo");
+  if (add) add.style.display = count >= CC_MAX ? "none" : "";
+  if (info) info.textContent = "(" + bnDigits(count) + "/" + bnDigits(CC_MAX) + ")";
+}
+function ccSyncInputs() {
+  document.querySelectorAll('.ccForm [data-key]').forEach(el => { landingData[el.getAttribute("data-key")] = el.value; });
+}
+function ccPersist(updates) {
+  if (firebaseAvailable && landingPageRef) landingPageRef.update(updates).catch(err => console.log("Save failed:", err));
+}
+(function initContactExtras() {
+  const addBtn = document.getElementById("ccAddBtn");
+  if (addBtn) addBtn.addEventListener("click", () => {
+    const c = ccCount();
+    if (c >= CC_MAX) return;
+    ccSyncInputs();
+    landingData.contactCount = c + 1;
+    ccPersist({ contactCount: c + 1 });
+    renderContactExtras();
+    fillScalarForms();
+    const last = document.querySelector('#ccExtra .ccContact:last-child input');
+    if (last) last.focus();
+    showToast("নতুন নাম্বারের ঘর যোগ হয়েছে — তথ্য দিয়ে সংরক্ষণ করুন");
+  });
+  const extra = document.getElementById("ccExtra");
+  if (!extra) return;
+  extra.addEventListener("click", e => {
+    const pick = e.target.closest("[data-cc-imgpick]");
+    if (pick) {
+      pendingScalarImgKey = pick.getAttribute("data-cc-imgpick");
+      pendingCropKey = pendingScalarImgKey;
+      pendingModalImgKey = null;
+      hiddenFileInput.click();
+      return;
+    }
+    const clr = e.target.closest("[data-cc-imgclear]");
+    if (clr) {
+      const key = clr.getAttribute("data-cc-imgclear");
+      landingData[key] = "";
+      renderImagePreview(key);
+      if (firebaseAvailable && landingPageRef) landingPageRef.child(key).set("").catch(() => {});
+      showToast("ছবি মুছে ফেলা হয়েছে");
+      return;
+    }
+    const rm = e.target.closest("[data-cc-remove]");
+    if (rm) {
+      const n = parseInt(rm.getAttribute("data-cc-remove"), 10), count = ccCount();
+      if (!confirm("যোগাযোগ নাম্বার " + bnDigits(n) + " মুছে ফেলবেন?")) return;
+      ccSyncInputs();
+      const updates = {};
+      for (let k = n; k <= count; k++) {
+        CC_FIELDS.forEach(f => {
+          const v = k < count ? (landingData[f + (k + 1)] || "") : "";
+          landingData[f + k] = v;
+          updates[f + k] = v;
+        });
+      }
+      landingData.contactCount = count - 1;
+      updates.contactCount = count - 1;
+      ccPersist(updates);
+      renderContactExtras();
+      fillScalarForms();
+      renderImagePreviews();
+      showToast("নাম্বার মুছে ফেলা হয়েছে");
+    }
+  });
+})();
 
 /* ============================================================
    SCALAR FIELD SAVING (hero / about / impact / settings forms)
@@ -3002,11 +3202,23 @@ const SCHEMAS = {
       { key: "photo", label: "ছবি", type: "image" },
       { key: "name", label: "নাম", type: "text" },
       { key: "role", label: "পদবি", type: "text" },
+      { key: "slug", label: "প্রোফাইল URL (ourbnb.org/team/…) — খালি রাখলে নাম থেকে তৈরি হবে", type: "text" },
+      { key: "bloodGroup", label: "রক্তের গ্রুপ (ঐচ্ছিক)", type: "text" },
+      { key: "joinDate", label: "যোগদানের তারিখ", type: "date" },
+      { key: "endDate", label: "শেষ তারিখ — খালি থাকলে সদস্য এখনও সক্রিয়", type: "date" },
+      { key: "about", label: "বিস্তারিত পরিচিতি — শুধু প্রোফাইল পেজে দেখাবে", type: "textarea" },
       { key: "bio", label: "সংক্ষিপ্ত পরিচিতি (কার্ডে ৩ লাইন পর্যন্ত দেখাবে)", type: "textarea" },
       { key: "phone", label: "ফোন নম্বর (ঐচ্ছিক) — কার্ডে কল বাটন আসবে", type: "text" },
-      { key: "facebook", label: "ফেসবুক লিংক (ঐচ্ছিক)", type: "text" }
+      { key: "facebook", label: "ফেসবুক লিংক (ঐচ্ছিক)", type: "text" },
+      { key: "profession", label: "পেশা (ঐচ্ছিক)", type: "text" },
+      { key: "address", label: "ঠিকানা / এলাকা (ঐচ্ছিক)", type: "text" },
+      { key: "email", label: "ইমেইল (ঐচ্ছিক)", type: "text" },
+      { key: "duties", label: "দায়িত্বসমূহ — প্রতি লাইনে একটি", type: "textarea" },
+      { key: "extraInfo", label: "আরও তথ্য — প্রতি লাইনে একটি, যেমন  ভাষা: বাংলা", type: "textarea" },
+      { key: "messenger", label: "Messenger লিংক বা ইউজারনেম (যেমন m.me/rakib.hasan)", type: "text" },
+      { key: "whatsapp", label: "WhatsApp নম্বর — খালি রাখলে ফোন নম্বর ব্যবহার হবে", type: "text" }
     ],
-    blank: () => ({ id: genId(), name: "", role: "", bio: "", photo: "", phone: "", facebook: "" })
+    blank: () => ({ id: genId(), joinDate: "", endDate: "", extraInfo: "", profession: "", address: "", email: "", duties: "", messenger: "", whatsapp: "", name: "", slug: "", bloodGroup: "", since: "", about: "", role: "", bio: "", photo: "", phone: "", facebook: "" })
   },
   faq: {
     title: "প্রশ্ন", listKey: "faqs",
@@ -3264,9 +3476,28 @@ document.getElementById("itemModalSaveBtn").addEventListener("click", () => {
     if (!currentModalItem.name) { showToast("স্পনসরের নাম লিখুন"); return; }
     currentModalItem.link = fixUrl(currentModalItem.link);
   }
-  if (currentModalType === "team") currentModalItem.facebook = fixUrl(currentModalItem.facebook);
+  if (currentModalType === "team") {
+    const j = currentModalItem.joinDate, e = currentModalItem.endDate;
+    if (j && e && e < j) { showToast("শেষ তারিখ যোগদানের তারিখের আগে হতে পারে না"); return; }
+    currentModalItem.facebook = fixUrl(currentModalItem.facebook);
+    const ms = String(currentModalItem.messenger || "").trim();
+    // শুধু ইউজারনেম, m.me বা facebook.com লিংক — সব m.me/ইউজারনেম হয়ে সেভ হয়
+    const user = ms.replace(/^(https?:\/\/)?(www\.)?(m\.me|messenger\.com\/t|facebook\.com)\//i, "").replace(/^@/, "");
+    const id = (user.match(/^profile\.php\?id=(\d+)/) || [])[1] || user.split(/[/?#]/)[0];
+    if (ms && !/^[A-Za-z0-9.]+$/.test(id)) { showToast("Messenger ইউজারনেম বা m.me লিংক দিন"); return; }
+    currentModalItem.messenger = id ? "https://m.me/" + id : "";
+  }
 
   const list = landingData[schema.listKey];
+  if (currentModalType === "team") {
+    if (!currentModalItem.name) { showToast("নাম লিখুন"); return; }
+    const others = list.filter(x => x.id !== currentModalItem.id);
+    const taken = BNB.teamSlugs(others);
+    const base = BNB.slugify(currentModalItem.slug) || BNB.slugify(currentModalItem.name) || currentModalItem.id;
+    let slug = base, n = 2;
+    while (taken.includes(slug)) slug = base + "-" + n++;
+    currentModalItem.slug = slug;
+  }
   const idx = list.findIndex(x => x.id === currentModalItem.id);
   if (currentModalType === "donationRecord" && idx < 0) {
     // One card per donor: a new manual card must not duplicate an existing one.
@@ -3538,6 +3769,7 @@ function showDashboard(user) {
   fetchLandingOnce();
   fetchDonorsOnce();
   startAdminMonitor();
+  startAdminAccounts();
 }
 function showLogin() {
   stopDonorWatch();
@@ -3759,7 +3991,9 @@ const ATM_TYPES = {
   login: ["লগইন করেছেন:", "access", "access"], open: ["খুলেছেন:", "access", "access"], logout: ["লগআউট করেছেন:", "access", "access"],
   delete_blocked: ["মুছতে চেষ্টা করেছেন (ব্লক হয়েছে):", "delete", "access"],
   delete_request: ["ডিলিট রিকোয়েস্ট পাঠিয়েছেন:", "delete", "donor"], delete_approved: ["ডোনার স্থায়ীভাবে মুছেছেন:", "delete", "donor"], delete_restored: ["ডোনার Restore করেছেন:", "add", "donor"],
-  access_on: ["Donor delete access চালু করেছেন:", "access", "access"], access_off: ["Donor delete access বন্ধ করেছেন:", "access", "access"]
+  access_on: ["Access চালু করেছেন:", "access", "access"], access_off: ["Access বন্ধ করেছেন:", "access", "access"],
+  access_blocked: ["অনুমতি ছাড়া চেষ্টা করেছেন (ব্লক হয়েছে):", "delete", "access"],
+  admin_add: ["নতুন অ্যাডমিন তৈরি করেছেন:", "add", "access"], admin_remove: ["অ্যাডমিন সরিয়েছেন:", "delete", "access"], admin_role: ["অ্যাডমিনের রোল বদলেছেন:", "update", "access"]
 };
 let atmPresence = {}, atmAccess = {}, atmActivity = {}, atmStarted = false, atmError = false;
 let atmGroup = "", atmAdmin = "", atmQuery = "";
@@ -3783,7 +4017,17 @@ function atmDeviceLabel() {
   const br = /Edg\//i.test(ua) ? "Edge" : /OPR\/|Opera/i.test(ua) ? "Opera" : /Firefox/i.test(ua) ? "Firefox" : /Chrome|CriOS/i.test(ua) ? "Chrome" : /Safari/i.test(ua) ? "Safari" : "Browser";
   return os + " · " + br;
 }
-function atmCanDelete(uid) { return !(atmAccess[uid] && atmAccess[uid].canDelete === false); }
+// Per-admin permissions stored at adminAccess/{uid}/{key}; a missing key means ALLOWED (false = blocked).
+const ATM_PERMS = [
+  { key: "canSettings", label: "Settings" },
+  { key: "canDelete",   label: "Delete" },
+  { key: "canEdit",     label: "Donor edit" },
+  { key: "canRequests", label: "Request" }
+];
+const ATM_PERM_LABEL = { canSettings: "Settings access", canDelete: "Donor delete access", canEdit: "Donor edit access", canRequests: "Request access" };
+function atmCan(uid, key) { return !(atmAccess[uid] && atmAccess[uid][key] === false); }
+function atmCanDelete(uid) { return atmCan(uid, "canDelete"); }
+function atmIsLimited(uid) { return ATM_PERMS.some(pm => !atmCan(uid, pm.key)); }
 function atmAdminList() {
   const map = {};
   Object.keys(atmPresence).forEach(k => { const p = atmPresence[k]; if (p && p.uid) map[p.uid] = Object.assign({}, p); });
@@ -3812,7 +4056,7 @@ function _renderAdminTeamPanelNow() {
   document.getElementById("atmOnline").textContent = online;
   document.getElementById("atmTotal").textContent = list.length;
   document.getElementById("atmToday").textContent = atmTodayCount();
-  document.getElementById("atmNoDelete").textContent = list.filter(p => !atmCanDelete(p.uid)).length;
+  document.getElementById("atmNoDelete").textContent = list.filter(p => atmIsLimited(p.uid)).length;
   const badge = document.getElementById("navBadgeAdmins"); if (badge) badge.textContent = online;
   // admin filter options (keep the current choice)
   const sel = document.getElementById("atmAdminFilter");
@@ -3828,25 +4072,27 @@ function _renderAdminTeamPanelNow() {
   el.innerHTML = list.map(p => {
     const cls = p.online ? (p.state === "away" ? "is-away" : "is-online") : "";
     const status = p.online ? (p.state === "away" ? "AWAY" : "ONLINE") : "OFFLINE";
-    const on = atmCanDelete(p.uid);
     const line1 = p.online ? "এখন দেখছেন: " + (ATM_VIEW[p.view] || p.view || "-") : "শেষ দেখা: " + (p.lastSeen ? atmWhen(p.lastSeen).join(", ") + " (" + atmAgo(p.lastSeen) + ")" : "-");
     const line2 = p.lastAction ? "শেষ কাজ: " + p.lastAction + (p.lastActionAt ? " · " + atmAgo(p.lastActionAt) : "") : "";
     const cnt = atmPerAdminCount(p.uid);
     const acc = atmAccess[p.uid];
-    const accLine = acc && acc.updatedAt ? "Delete access সর্বশেষ বদলেছেন " + (acc.updatedBy || "-") + " · " + atmWhen(acc.updatedAt).join(", ") : "";
+    const accLine = acc && acc.updatedAt ? "Access সর্বশেষ বদলেছেন " + (acc.updatedBy || "-") + " · " + atmWhen(acc.updatedAt).join(", ") : "";
     return `
     <div class="atmRow ${cls}">
       <div class="atmAvatar">${escHtml((p.name || "?").trim().charAt(0).toUpperCase() || "?")}</div>
       <div class="atmInfo">
-        <div class="atmName">${escHtml(p.name || "Admin")}${p.uid === me ? '<span class="atmMe">YOU</span>' : ""}<span class="atmState">${status}</span></div>
+        <div class="atmName">${escHtml(p.name || "Admin")}${p.uid === me ? '<span class="atmMe">YOU</span>' : ""}<span class="atmState">${status}</span>${atmIsLimited(p.uid) ? '<span class="atmLimited">সীমিত</span>' : ""}</div>
         <div class="atmSub">${escHtml(p.email || "")}</div>
         <div class="atmSub">${escHtml(line1)}</div>
         ${line2 ? `<div class="atmSub">${escHtml(line2)}</div>` : ""}
         <div class="atmSub">আজ ${cnt} টি কাজ${accLine ? " · " + escHtml(accLine) : ""}</div>
       </div>
-      <div class="atmSwitchBox">
-        <button type="button" class="atmSwitch${on ? " on" : ""}" data-atm-uid="${escAttr(p.uid)}" data-atm-allowed="${on ? "1" : "0"}" role="switch" aria-checked="${on}" aria-label="Donor delete access"></button>
-        <div class="atmSwitchLbl">Donor delete <br>${on ? "চালু" : "বন্ধ"}</div>
+      <div class="atmPerms">
+        ${ATM_PERMS.map(pm => { const on = atmCan(p.uid, pm.key); return `
+        <div class="atmPerm${on ? "" : " off"}">
+          <button type="button" class="atmSwitch${on ? " on" : ""}" data-atm-uid="${escAttr(p.uid)}" data-atm-perm="${pm.key}" data-atm-allowed="${on ? "1" : "0"}" role="switch" aria-checked="${on}" aria-label="${escAttr(pm.label)} access"></button>
+          <div class="atmSwitchLbl">${escHtml(pm.label)}<br>${on ? "চালু" : "বন্ধ"}</div>
+        </div>`; }).join("")}
       </div>
     </div>`;
   }).join("");
@@ -3883,35 +4129,44 @@ function _renderAdminActivityNow() {
   }).join("") + (items.length > 150 ? `<div class="atmEmpty">সবচেয়ে নতুন ১৫০টি দেখানো হচ্ছে (মোট ${items.length}টি মিলেছে)।</div>` : "");
 }
 
-function atmLogAccess(type, targetName, uidList) {
+function atmLogAccess(type, targetName, uidList, permLabel) {
   try {
     const u = auth.currentUser; if (!u) return;
     const email = u.email || "";
     db.ref("adminActivity").push({
-      type, target: String(targetName || "").slice(0, 80), detail: type === "access_on" ? "Donor delete access ON" : "Donor delete access OFF",
+      type, target: String(targetName || "").slice(0, 80), detail: (permLabel || "Access") + (type === "access_on" ? " ON" : " OFF"),
       adminUid: u.uid, adminName: email ? email.split("@")[0] : "Admin", adminEmail: email, view: "Admin Panel", device: atmDeviceLabel(), app: "Admin Web",
       time: firebase.database.ServerValue.TIMESTAMP
     }).catch(() => {});
   } catch (err) { /* ignore */ }
 }
-function setDeleteAccess(uids, allowed, label) {
+// keys: one permission key ("canDelete") or "all" (every permission). Writes adminAccess/{uid}/{key}.
+function setAccess(uids, key, allowed, label) {
   if (!uids.length) return Promise.resolve();
   const u = auth.currentUser; if (!u) return Promise.resolve();
   const TS = firebase.database.ServerValue.TIMESTAMP, upd = {};
+  const keys = key === "all" ? ATM_PERMS.map(pm => pm.key) : [key];
+  const permLabel = key === "all" ? "সব access" : (ATM_PERM_LABEL[key] || key);
   uids.forEach(uid => {
-    upd["adminAccess/" + uid + "/canDelete"] = allowed;
+    keys.forEach(k => { upd["adminAccess/" + uid + "/" + k] = allowed; });
     upd["adminAccess/" + uid + "/updatedAt"] = TS;
     upd["adminAccess/" + uid + "/updatedBy"] = u.email || "admin";
   });
   return db.ref().update(upd).then(() => {
-    atmLogAccess(allowed ? "access_on" : "access_off", label, uids);
-    showToast(allowed ? "Donor delete access চালু হয়েছে" : "Donor delete access বন্ধ হয়েছে");
+    atmLogAccess(allowed ? "access_on" : "access_off", label, uids, permLabel);
+    showToast(permLabel + (allowed ? " চালু হয়েছে" : " বন্ধ হয়েছে"));
   }).catch(err => {
     console.log("Access write failed:", err);
-    atmIsSuper = false; renderSuperWarn();
-    showToast("অনুমতি নেই — superAdmins-এ আপনার UID যোগ করতে হবে (পেজের উপরের হলুদ বক্স দেখুন)");
+    if (atmIsSuper) {
+      // Already a super admin, so the database rules are what refused the write.
+      showToast("Firebase Rules এই access key গ্রহণ করছে না — নতুন firebase-rules.json Publish করুন");
+    } else {
+      renderSuperWarn();
+      showToast("অনুমতি নেই — superAdmins-এ আপনার UID যোগ করতে হবে (পেজের উপরের হলুদ বক্স দেখুন)");
+    }
   });
 }
+function setDeleteAccess(uids, allowed, label) { return setAccess(uids, "canDelete", allowed, label); }
 
 let atmIsSuper = true;
 function renderSuperWarn() {
@@ -3944,18 +4199,22 @@ function startAdminMonitor() {
   document.getElementById("atmTeamList").addEventListener("click", e => {
     const btn = e.target.closest(".atmSwitch"); if (!btn) return;
     const uid = btn.getAttribute("data-atm-uid");
+    const perm = btn.getAttribute("data-atm-perm") || "canDelete";
     const turnOn = btn.getAttribute("data-atm-allowed") !== "1";
     const p = atmAdminList().find(x => x.uid === uid);
     const name = (p && (p.name || p.email)) || "admin";
-    if (!turnOn && !confirm(`${name}-এর Donor delete access বন্ধ করবেন?`)) return;
+    if (!turnOn && !confirm(`${name}-এর ${ATM_PERM_LABEL[perm] || perm} বন্ধ করবেন?`)) return;
     btn.disabled = true;
-    setDeleteAccess([uid], turnOn, name).then(() => { btn.disabled = false; });
+    setAccess([uid], perm, turnOn, name).then(() => { btn.disabled = false; });
   });
   const bulk = (allowed) => {
     const list = atmAdminList();
     if (!list.length) { showToast("কোনো অ্যাডমিন নেই"); return; }
-    if (!confirm(allowed ? "সব অ্যাডমিনের Donor delete access চালু করবেন?" : "সব অ্যাডমিনের Donor delete access বন্ধ করবেন?")) return;
-    setDeleteAccess(list.map(p => p.uid), allowed, "সব অ্যাডমিন (" + list.length + ")");
+    const sel = document.getElementById("atmBulkPerm");
+    const perm = sel ? sel.value : "all";
+    const pl = perm === "all" ? "সব access" : (ATM_PERM_LABEL[perm] || perm);
+    if (!confirm(`সব অ্যাডমিনের ${pl} ${allowed ? "চালু" : "বন্ধ"} করবেন?`)) return;
+    setAccess(list.map(p => p.uid), perm, allowed, "সব অ্যাডমিন (" + list.length + ")");
   };
   document.getElementById("atmAllOff").addEventListener("click", () => bulk(false));
   document.getElementById("atmAllOn").addEventListener("click", () => bulk(true));
@@ -3966,6 +4225,168 @@ function startAdminMonitor() {
     atmGroup = c.getAttribute("data-atm-group");
     document.querySelectorAll("#atmGroupChips .chip").forEach(x => x.classList.toggle("on", x === c));
     renderAdminActivity();
+  });
+}
+
+
+/* ============================================================
+   ADMIN ACCOUNTS  (Super Admin only)
+     admins/{uid}        = true   -> may use the Donor List app
+     superAdmins/{uid}   = true   -> may also use this Admin Panel and manage admins
+     adminProfiles/{uid} = { uid, email, name, role: "admin"|"super", createdAt, createdBy, createdByUid }
+   New Firebase Auth users are created with a SECOND temporary Firebase app, so the super admin stays signed in.
+   ============================================================ */
+let auAdmins = {}, auSupers = {}, auProfiles = {}, auStarted = false, auBusy = false;
+
+function auLog(type, target, detail) {
+  try {
+    const u = auth.currentUser; if (!u) return;
+    const email = u.email || "";
+    db.ref("adminActivity").push({
+      type, target: String(target || "").slice(0, 80), detail: String(detail || "").slice(0, 160),
+      adminUid: u.uid, adminName: email ? email.split("@")[0] : "Admin", adminEmail: email, view: "Admin Panel", device: atmDeviceLabel(), app: "Admin Web",
+      time: firebase.database.ServerValue.TIMESTAMP
+    }).catch(() => {});
+  } catch (err) { /* ignore */ }
+}
+function auErrorText(err) {
+  const c = err && err.code || "";
+  if (c === "auth/email-already-in-use") return "এই ইমেইল আগে থেকেই আছে, এবং দেওয়া পাসওয়ার্ডটি তার সাথে মেলেনি।";
+  if (c === "auth/invalid-email") return "ইমেইল ঠিকানাটি সঠিক নয়।";
+  if (c === "auth/weak-password") return "পাসওয়ার্ড দুর্বল — আরও লম্বা/জটিল দিন।";
+  if (c === "auth/operation-not-allowed") return "Firebase Authentication-এ Email/Password সাইন-ইন চালু নেই।";
+  if (c === "auth/admin-restricted-operation") return "Firebase Console → Authentication → Settings → User actions-এ “Enable create (sign-up)” চালু করুন।";
+  if (c === "auth/network-request-failed") return "ইন্টারনেট সংযোগ নেই।";
+  if (c === "auth/too-many-requests") return "অনেকবার চেষ্টা হয়েছে, একটু পরে আবার করুন।";
+  if (c === "PERMISSION_DENIED" || /permission_denied/i.test(String(err && err.message))) return "Firebase Rules অনুমতি দিচ্ছে না — নতুন firebase-rules.json Publish করুন (অ্যাকাউন্ট তৈরি হয়ে থাকলে একই ইমেইল-পাসওয়ার্ডে আবার চেষ্টা করলে সেটি যুক্ত হবে)।";
+  return "ব্যর্থ হয়েছে: " + ((err && (err.message || err.code)) || "অজানা সমস্যা");
+}
+
+function auList() {
+  const uids = new Set([...Object.keys(auAdmins), ...Object.keys(auSupers), ...Object.keys(auProfiles)]);
+  const rows = [];
+  uids.forEach(uid => {
+    const isAdmin = auAdmins[uid] === true, isSuper = auSupers[uid] === true;
+    if (!isAdmin && !isSuper) return;            // profile left behind without any permission
+    const pr = auProfiles[uid] || {}, pres = Object.values(atmPresence || {}).find(x => x && x.uid === uid) || {};
+    rows.push({ uid, isSuper, isAdmin, name: pr.name || pres.name || "", email: pr.email || pres.email || "", createdAt: pr.createdAt || 0, createdBy: pr.createdBy || "", hasProfile: !!auProfiles[uid] });
+  });
+  return rows.sort((a, b) => (b.isSuper - a.isSuper) || ((a.name || a.email || a.uid).localeCompare(b.name || b.email || b.uid)));
+}
+function renderAdminUsers() { sched("au", _renderAdminUsersNow); }
+function _renderAdminUsersNow() {
+  const el = document.getElementById("auList"); if (!el) return;
+  const me = auth && auth.currentUser ? auth.currentUser.uid : "";
+  const rows = auList();
+  const badge = document.getElementById("navBadgeAdminUsers"); if (badge) badge.textContent = rows.length;
+  if (!rows.length) { el.innerHTML = '<div class="atmEmpty">কোনো অ্যাডমিন পাওয়া যায়নি।</div>'; return; }
+  el.innerHTML = rows.map(r => {
+    const self = r.uid === me;
+    const when = r.createdAt ? "তৈরি: " + atmWhen(r.createdAt).join(", ") + (r.createdBy ? " · " + r.createdBy : "") : (r.hasProfile ? "" : "Console থেকে যোগ করা (প্রোফাইল নেই)");
+    return `
+    <div class="atmRow">
+      <div class="atmAvatar">${escHtml((r.name || r.email || "?").trim().charAt(0).toUpperCase() || "?")}</div>
+      <div class="atmInfo">
+        <div class="atmName">${escHtml(r.name || "(নাম নেই)")}${self ? '<span class="atmMe">YOU</span>' : ""}<span class="auRoleBadge${r.isSuper ? " super" : ""}">${r.isSuper ? "SUPER ADMIN" : "ADMIN"}</span></div>
+        <div class="atmSub">${escHtml(r.email || r.uid)}</div>
+        ${when ? `<div class="atmSub">${escHtml(when)}</div>` : ""}
+      </div>
+      <div class="auActions">
+        ${r.email ? `<button type="button" class="btn small" data-au="reset" data-uid="${escAttr(r.uid)}"><i class="fa-solid fa-envelope" aria-hidden="true"></i> পাসওয়ার্ড রিসেট</button>` : ""}
+        ${self ? "" : `<button type="button" class="btn small" data-au="role" data-uid="${escAttr(r.uid)}">${r.isSuper ? "Normal Admin করুন" : "Super Admin করুন"}</button>
+        <button type="button" class="btn small danger" data-au="remove" data-uid="${escAttr(r.uid)}"><i class="fa-solid fa-user-xmark" aria-hidden="true"></i> সরান</button>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function auCreate() {
+  if (auBusy) return;
+  const name = document.getElementById("auName").value.trim();
+  const email = document.getElementById("auEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("auPass").value;
+  const role = document.getElementById("auRole").value === "super" ? "super" : "admin";
+  if (!name) { showToast("নাম দিন"); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast("সঠিক ইমেইল দিন"); return; }
+  if (pass.length < 8) { showToast("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে"); return; }
+  if (role === "super" && !confirm(name + "-কে SUPER ADMIN বানাবেন? সে এই Admin Panel-এ ঢুকে সবকিছু বদলাতে ও অন্য অ্যাডমিন বানাতে পারবে।")) return;
+  const me = auth.currentUser; if (!me) return;
+  const btn = document.getElementById("auCreateBtn");
+  auBusy = true; btn.disabled = true; btn.textContent = "তৈরি হচ্ছে…";
+  let secApp = null;
+  try {
+    secApp = firebase.initializeApp(firebase.app().options, "bnbCreate" + Date.now());
+    const secAuth = secApp.auth();
+    try { await secAuth.setPersistence(firebase.auth.Auth.Persistence.NONE); } catch (e) { /* ignore */ }
+    let uid, reused = false;
+    try {
+      uid = (await secAuth.createUserWithEmailAndPassword(email, pass)).user.uid;
+    } catch (err) {
+      if (err && err.code === "auth/email-already-in-use") {      // e.g. an earlier attempt created the login but the database write failed
+        try { uid = (await secAuth.signInWithEmailAndPassword(email, pass)).user.uid; reused = true; } catch (e2) { throw err; }
+      } else throw err;
+    }
+    try { await secAuth.signOut(); } catch (e) { /* ignore */ }
+    const TS = firebase.database.ServerValue.TIMESTAMP, upd = {};
+    upd["admins/" + uid] = true;
+    upd["superAdmins/" + uid] = role === "super" ? true : null;
+    upd["adminProfiles/" + uid] = { uid, email, name, role, createdAt: TS, createdBy: me.email || "admin", createdByUid: me.uid };
+    await db.ref().update(upd);
+    auLog("admin_add", name + " <" + email + ">", role === "super" ? "Super Admin" : "Normal Admin");
+    showToast((role === "super" ? "Super Admin" : "Admin") + " তৈরি হয়েছে" + (reused ? " (আগের অ্যাকাউন্ট যুক্ত করা হয়েছে)" : ""));
+    ["auName", "auEmail", "auPass"].forEach(id => { document.getElementById(id).value = ""; });
+    document.getElementById("auRole").value = "admin";
+  } catch (err) {
+    console.log("Create admin failed:", err);
+    alert(auErrorText(err));
+  } finally {
+    if (secApp) { try { await secApp.delete(); } catch (e) { /* ignore */ } }
+    auBusy = false; btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-user-plus" aria-hidden="true"></i> অ্যাডমিন তৈরি করুন';
+  }
+}
+
+function auAction(act, uid) {
+  const me = auth.currentUser; if (!me || uid === me.uid) return;
+  const r = auList().find(x => x.uid === uid); if (!r) return;
+  const label = r.name || r.email || uid;
+  if (act === "reset") {
+    if (!r.email) return;
+    auth.sendPasswordResetEmail(r.email).then(() => showToast("রিসেট ইমেইল পাঠানো হয়েছে: " + r.email), err => alert(auErrorText(err)));
+    return;
+  }
+  if (act === "role") {
+    const toSuper = !r.isSuper;
+    if (!confirm(toSuper ? label + "-কে SUPER ADMIN বানাবেন?" : label + "-কে Normal Admin করবেন? সে আর Admin Panel-এ ঢুকতে পারবে না।")) return;
+    const upd = {}, TS = firebase.database.ServerValue.TIMESTAMP;
+    upd["superAdmins/" + uid] = toSuper ? true : null;
+    upd["admins/" + uid] = true;
+    if (auProfiles[uid]) { upd["adminProfiles/" + uid + "/role"] = toSuper ? "super" : "admin"; upd["adminProfiles/" + uid + "/updatedAt"] = TS; upd["adminProfiles/" + uid + "/updatedBy"] = me.email || "admin"; }
+    db.ref().update(upd).then(() => { auLog("admin_role", label, toSuper ? "→ Super Admin" : "→ Normal Admin"); showToast("রোল বদলানো হয়েছে"); }, err => alert(auErrorText(err)));
+    return;
+  }
+  if (act === "remove") {
+    if (!confirm(label + "-কে অ্যাডমিন থেকে সরাবেন? সে আর Donor List বা Admin Panel-এ ঢুকতে পারবে না।")) return;
+    const upd = {};
+    ["admins/", "superAdmins/", "adminAccess/", "adminProfiles/"].forEach(pth => { upd[pth + uid] = null; });
+    db.ref().update(upd).then(() => { auLog("admin_remove", label, r.email || uid); showToast("অ্যাডমিন সরানো হয়েছে"); }, err => alert(auErrorText(err)));
+  }
+}
+
+function startAdminAccounts() {
+  if (auStarted || !db) return;
+  auStarted = true;
+  const err = e => console.log("Admin accounts read failed:", e);
+  db.ref("admins").on("value", sn => { auAdmins = sn.val() || {}; renderAdminUsers(); }, err);
+  db.ref("superAdmins").on("value", sn => { auSupers = sn.val() || {}; renderAdminUsers(); }, err);
+  db.ref("adminProfiles").on("value", sn => { auProfiles = sn.val() || {}; renderAdminUsers(); }, err);
+  document.getElementById("auCreateBtn").addEventListener("click", auCreate);
+  document.getElementById("auPassToggle").addEventListener("click", e => {
+    const i = document.getElementById("auPass"), show = i.type === "password";
+    i.type = show ? "text" : "password"; e.currentTarget.textContent = show ? "লুকান" : "দেখুন";
+  });
+  document.getElementById("auList").addEventListener("click", e => {
+    const b = e.target.closest("[data-au]"); if (!b) return;
+    auAction(b.getAttribute("data-au"), b.getAttribute("data-uid"));
   });
 }
 
@@ -4068,21 +4489,33 @@ function drInfoLine(r) {
 function drRestore(ids) {
   ids = ids.filter(id => drData[id] && drData[id].donor);
   if (!ids.length) return Promise.resolve();
-  return Promise.all(ids.map(id => db.ref("donors/" + id).once("value").then(s => s.exists()))).then(exists => {
+  const phoneOf = m => { const d = String(m || "").replace(/[০-৯]/g, c => c.charCodeAt(0) - 0x09E6).replace(/\D/g, "").slice(-10); return /^1[3-9]\d{8}$/.test(d) ? "0" + d : ""; };
+  return db.ref("donors").once("value").then(all => {
+    const donors = all.val() || {};
+    const taken = new Set(Object.values(donors).map(d => phoneOf(d && d.mobile)).filter(Boolean));
+    const exists = ids.map(id => {
+      if (donors[id]) return true;
+      const ph = phoneOf(drData[id].donor.mobile);
+      if (ph && taken.has(ph)) return true;
+      if (ph) taken.add(ph);
+      return false;
+    });
     const upd = {}, done = [];
     let conflicts = 0;
     ids.forEach((id, i) => {
       if (exists[i]) { conflicts++; return; }          // never overwrite a donor that already exists under this ID
       const donor = JSON.parse(JSON.stringify(drData[id].donor));
       donor.id = id;
+      const ph = phoneOf(donor.mobile);
+      if (ph) { donor.mobile = ph; upd["donorPhones/" + ph] = id; }
       upd["donors/" + id] = donor;
       upd["deleteRequests/" + id] = null;
       done.push(id);
     });
-    if (!done.length) { showToast("Restore করা যায়নি — এই ID-তে ডোনার আগে থেকেই আছে"); return; }
+    if (!done.length) { showToast("Restore করা যায়নি — একই ID বা মোবাইল নম্বরে ডোনার আগে থেকেই আছে"); return; }
     return db.ref().update(upd).then(() => {
       done.forEach(id => { drLog("delete_restored", drData[id].donorName || (drData[id].donor || {}).name, drInfoLine(drData[id])); drSelected.delete(id); });
-      showToast(done.length + " জন ডোনার Restore হয়েছে" + (conflicts ? " (" + conflicts + "টি বাদ — ID আগে থেকেই আছে)" : ""));
+      showToast(done.length + " জন ডোনার Restore হয়েছে" + (conflicts ? " (" + conflicts + "টি বাদ — ID/নম্বর আগে থেকেই আছে)" : ""));
     });
   }).catch(err => {
     console.log("Restore failed:", err);
@@ -4170,11 +4603,38 @@ function initFirebase() {
       sched("news", renderNewsList, 150);
     });
 
-    auth.onAuthStateChanged(user => {
-      loaderScreen.style.opacity = "0";
-      setTimeout(() => { loaderScreen.style.display = "none"; }, 320);
-      if (user) { showDashboard(user); migrateOldViewsOnce(); }
-      else showLogin();
+    /* Only SUPER ADMINS may use this Admin Panel (superAdmins/{uid} = true).
+       Regular admins can still sign in to the Donor List app, but here they are signed straight out. */
+    const hideLoader = () => { loaderScreen.style.opacity = "0"; setTimeout(() => { loaderScreen.style.display = "none"; }, 320); };
+    let superWatchRef = null;
+    const stopSuperWatch = () => { if (superWatchRef) { superWatchRef.off(); superWatchRef = null; } };
+    async function checkSuperAdmin(user) {
+      try {
+        const snap = await Promise.race([
+          db.ref("superAdmins/" + user.uid).once("value"),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 12000))
+        ]);
+        return snap.val() === true ? "ok" : "no";
+      } catch (err) { return err && err.message === "timeout" ? "timeout" : "no"; }
+    }
+    auth.onAuthStateChanged(async user => {
+      stopSuperWatch();
+      if (!user) { hideLoader(); showLogin(); return; }
+      const res = await checkSuperAdmin(user);
+      if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;   // signed out / switched while checking
+      hideLoader();
+      if (res !== "ok") {
+        auth.signOut().catch(() => {});
+        showLogin();
+        showLoginError(res === "timeout"
+          ? "সার্ভারের সাথে সংযোগ হয়নি, আবার চেষ্টা করুন।"
+          : "এই অ্যাডমিন প্যানেলে শুধু Super Admin ঢুকতে পারবেন। আপনার অ্যাকাউন্টের অনুমতি নেই।");
+        return;
+      }
+      showDashboard(user); migrateOldViewsOnce();
+      // If this account is removed from superAdmins while the panel is open, sign it out at once.
+      superWatchRef = db.ref("superAdmins/" + user.uid);
+      superWatchRef.on("value", snap => { if (snap.val() !== true) auth.signOut().catch(() => {}); }, () => {});
     });
   } catch (err) {
     console.log("Firebase init failed:", err);

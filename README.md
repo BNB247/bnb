@@ -394,7 +394,35 @@ For donor requests, emergencies, corrections or removal of your data, use the **
 ## 🛡️ Admin Team, Activity & Donor-delete access (Firebase Rules)
 
 The **Admin Panel → অ্যাডমিন টিম ও অ্যাক্টিভিটি** page shows every admin's live status and activity and switches
-**Donor delete access** on/off per admin (`adminAccess/{uid}/canDelete`).
+**per-admin access switches** (each one independent, default = ON, `false` = blocked):
+
+| Switch | Firebase key | What it blocks in the Donor List app |
+|---|---|---|
+| Settings | `adminAccess/{uid}/canSettings` | Settings page (hidden in menu, saving blocked) |
+| Delete | `adminAccess/{uid}/canDelete` | Donor delete / delete-request (single + bulk) |
+| Donor edit | `adminAccess/{uid}/canEdit` | Editing a donor and editing donation records |
+| Request | `adminAccess/{uid}/canRequests` | Donor Requests and Blood Requests pages |
+
+Blocked attempts are written to the activity feed as `access_blocked`. The Admin Panel also has a bulk bar
+(pick one access or *all*, then ON/OFF for every admin).
+
+**Admin Panel = Super Admins only.** `/admin/` signs out any account that is not in `superAdmins/{uid} = true`
+(checked on every login and on page reload, and live while the panel is open). In the rules, `landingPage` can only be
+written by super admins, except `landingPage/donationRecords`, which the Donor List app still needs. Regular admins keep
+using the Donor List app (`/list/`) as before.
+
+**Admin accounts (Admin Panel → অ্যাডমিন ব্যবস্থাপনা, super admins only).** Create a login with email + password and
+choose *Normal Admin* (`admins/{uid}`) or *Super Admin* (`admins/{uid}` + `superAdmins/{uid}`); profiles are kept in
+`adminProfiles/{uid}`. Role change, password-reset email and *remove* are on the same page. The Firebase Auth user is
+created through a temporary second Firebase app, so the super admin stays signed in. Requires **Authentication →
+Sign-in method → Email/Password** enabled and **Settings → User actions → Enable create (sign-up)** ON.
+The very first super admin is still added by hand in the Console (`admins/{uid}` and `superAdmins/{uid}` = `true`).
+
+**Team Calling Cards** — the Donor List app has a *Team Cards* page built automatically from `landingPage/team`
+(the Admin Panel *টিম* list): photo, name, role, Call / WhatsApp / Facebook / Save-contact (.vcf).
+
+> Rules: make sure `adminAccess/$uid` allows the admin to **read** their own node (all four keys), and that only
+> `superAdmins` can write it. If your rules validate child keys, allow `canSettings`, `canEdit`, `canRequests`.
 
 The complete, ready-to-paste rules are in [`firebase-rules.json`](firebase-rules.json). Setup:
 
@@ -418,3 +446,4 @@ bash _tools/build_assets.sh      # Node.js লাগবে
 ```
 
 এরপর `service-worker.js` এর `CACHE_VERSION` এক ধাপ বাড়ান। `index.html` বদলালে আগের মতোই `python3 _tools/build_pages.py`।
+
