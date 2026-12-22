@@ -1111,6 +1111,10 @@
   .pendingRow td:first-child::before {
     content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--amber);
   }
+  .dupPhoneRow, .dupPhoneRow td { background: #fff3a3 !important; color: #2b2100; }
+  .dupPhoneRow a, .dupPhoneRow .nameCell { color: #2b2100 !important; }
+  #mobileDupAlert, .requestDupAlert { display: none; margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #fde8e8; border: 1px solid #d32f2f; color: #b00020; font-weight: 700; }
+  .requestDupAlert { display: block; }
   .cooldownDot, .soonDot {
     position: absolute; top: -3px; right: 2px; z-index: 2;
     width: 12px; height: 12px; border-radius: 50%;
@@ -1341,6 +1345,30 @@
   }
   /* Donor-delete access switched OFF for this admin (from the admin web) */
   body.noDeleteAccess .deleteBtn, body.noDeleteAccess #bulkDeleteBtn { display: none !important; }
+/* per-admin access switches (adminAccess/{uid}) — controlled from the Admin Panel */
+body.noSettingsAccess .drawerNavItem[data-view="settings"] { display: none !important; }
+body.noRequestAccess .drawerNavItem[data-view="requests"], body.noRequestAccess .drawerNavItem[data-view="emergencyRequests"] { display: none !important; }
+body.noEditAccess .editBtn, body.noEditAccess #donorProfileEditBtn, body.noEditAccess .editRecordBtn { display: none !important; }
+
+/* ---------- Team calling cards (auto-built from the Admin Panel team list) ---------- */
+.teamIntro { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: -2px 0 12px; }
+.teamGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.callCard { position: relative; overflow: hidden; background: var(--card, #fff); border: 1px solid var(--line, rgba(0,0,0,.1)); border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); padding: 0 0 12px; }
+.callCardTop { height: 54px; background: linear-gradient(135deg, var(--crimson-dark), var(--crimson)); }
+.callCardAvatar { width: 72px; height: 72px; border-radius: 50%; margin: -36px auto 0; border: 3px solid var(--card, #fff); background: var(--crimson-tint); color: var(--crimson); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; overflow: hidden; position: relative; }
+.callCardAvatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.callCardBody { text-align: center; padding: 8px 14px 0; }
+.callCardName { font-size: 16px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+.callCardRole { display: inline-block; margin-top: 4px; font-size: 11.5px; font-weight: 700; color: var(--crimson); background: var(--crimson-tint); border-radius: 999px; padding: 3px 10px; }
+.callCardPhone { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: .3px; direction: ltr; }
+.callCardNoPhone { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.callCardActions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 12px 12px 0; }
+.callCardActions a, .callCardActions button { flex: 1 1 0; min-width: 62px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 38px; border-radius: 999px; border: 1.5px solid var(--line, rgba(0,0,0,.12)); background: transparent; color: var(--ink); font-size: 12.5px; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit; }
+.callCardActions .ccCall { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+.callCardActions .ccWa { color: #1a9b53; border-color: #1a9b53; }
+.callCardActions a:hover, .callCardActions button:hover { filter: brightness(.95); }
+.callCardActions svg { width: 15px; height: 15px; }
+
   /* ---------- v2.9: Admin team (live), blood requests ---------- */
   .adminTeamList { display: flex; flex-direction: column; max-height: 300px; overflow-y: auto; }
   .adminRow { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); }
@@ -1469,7 +1497,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <div class="appTitleBlock">
-      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.0.0 · 03-Dec-2026</span></div>
+      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.1.0 · 21-Dec-2026</span></div>
       <div class="appTagline">BNB</div>
     </div>
   </div>
@@ -1477,6 +1505,13 @@
     <img class="appLogo" id="appLogoImg" src="fav.jpeg" alt="Blood Network Baraikhali logo">
   </div>
 </div>
+
+<div class="dateBar" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:8px 16px;font-size:12.5px;background:#fff;color:#6B5E57;border-bottom:1px solid #EAE0D8">
+  <span>আজ: <b id="todayDate"></b></span><span>সর্বশেষ আপডেট: ২২ ডিসেম্বর ২০২৬</span>
+</div>
+<script>
+(function(){function show(){document.getElementById("todayDate").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}show();setInterval(show,60000);document.addEventListener("visibilitychange",show);})();
+</script>
 
 <div id="syncStatus" class="sync-offline">Checking...</div>
 
@@ -1511,6 +1546,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
       <span>Blood Requests</span>
       <span class="drawerReqBadge" id="emergencyRequestsNavBadge" style="display:none;">0</span>
+    </button>
+    <button type="button" class="drawerNavItem" data-view="team">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span>Team Cards</span>
     </button>
   </div>
 </nav>
@@ -1891,6 +1930,16 @@
       <div id="emergencyRequestsListContainer" class="requestsCardList"><!-- cards inserted by JS --></div>
     </div>
     <div id="emergencyRequestsEmptyMsg" class="requestsEmptyState">এখন পর্যন্ত কোনো অনুরোধ নেই।</div>
+  </div>
+  </section>
+
+  <section class="pageView" id="teamView">
+  <div class="groupChartCard">
+    <div class="groupChartTitle">Team Calling Cards</div>
+    <div class="teamIntro">Admin Panel-এর “টিম” তালিকায় যে সদস্য যোগ করা হয়, তাদের Calling Card এখানে নিজে থেকেই তৈরি হয়ে যায় — নতুন সদস্য যোগ/এডিট/মুছলে এখানেও সাথে সাথে বদলায়।</div>
+    <input type="search" id="teamSearchInput" class="searchInput" placeholder="নাম, পদবি বা নম্বর খুঁজুন…" style="width:100%;margin-bottom:12px;">
+    <div id="teamCardGrid" class="teamGrid"></div>
+    <div id="teamEmptyMsg" class="requestsEmptyState" style="display:none;">এখনো কোনো টিম সদস্য যোগ করা হয়নি।</div>
   </div>
   </section>
 </main>
@@ -2289,7 +2338,7 @@
   </div>
 </div>
 
-<div class="modalOverlay pinFullscreenOverlay open" id="pinModalOverlay">
+<div class="modalOverlay pinFullscreenOverlay" id="pinModalOverlay">
   <div class="modal pinModal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
     <div class="pinModalBody">
       <div class="pinLockBadge">
@@ -2608,6 +2657,44 @@ function requireDeleteAccess(donorName) {
 }
 document.body.classList.toggle("noDeleteAccess", !canDeleteDonors);
 
+/* ---- Other per-admin access switches (adminAccess/{uid}/canSettings | canEdit | canRequests) ----
+   Missing key = allowed. They are enforced here in the UI AND logged when someone tries anyway. */
+const ACCESS_FLAGS_KEY = "bnb_access_flags";
+const ACCESS_META = {
+  canSettings: { cls: "noSettingsAccess", label: "Settings",    msg: "Settings ব্যবহারের অনুমতি আপনার নেই — admin-এর সাথে যোগাযোগ করুন" },
+  canEdit:     { cls: "noEditAccess",     label: "Donor edit",  msg: "Donor এডিট করার অনুমতি আপনার নেই — admin-এর সাথে যোগাযোগ করুন" },
+  canRequests: { cls: "noRequestAccess",  label: "Request",     msg: "Request পাতা ব্যবহারের অনুমতি আপনার নেই — admin-এর সাথে যোগাযোগ করুন" }
+};
+let accessFlags = { canSettings: true, canEdit: true, canRequests: true };
+try { const c = JSON.parse(localStorage.getItem(ACCESS_FLAGS_KEY) || "null"); if (c) Object.keys(accessFlags).forEach(k => { if (c[k] === false) accessFlags[k] = false; }); } catch (err) { /* ignore */ }
+function paintAccessClasses() { Object.keys(ACCESS_META).forEach(k => document.body.classList.toggle(ACCESS_META[k].cls, accessFlags[k] === false)); }
+paintAccessClasses();
+function viewAllowed(view) {
+  if (view === "settings") return accessFlags.canSettings !== false;
+  if (view === "requests" || view === "emergencyRequests") return accessFlags.canRequests !== false;
+  return true;
+}
+function blockedAccess(key, what) {
+  const m = ACCESS_META[key]; if (!m) return false;
+  showToast(m.msg);
+  try { logActivity("access_blocked", String(what || m.label).slice(0, 60), "Blocked: " + m.label + " access is OFF"); } catch (err) { /* ignore */ }
+  return false;
+}
+function requireAccess(key, what) { if (accessFlags[key] !== false) return true; return blockedAccess(key, what); }
+function applyAccessFlags(data, announce) {
+  const d = data || {}, changed = [];
+  Object.keys(ACCESS_META).forEach(k => {
+    const allowed = d[k] !== false;
+    if (accessFlags[k] !== allowed) changed.push(ACCESS_META[k].label + (allowed ? " চালু" : " বন্ধ"));
+    accessFlags[k] = allowed;
+  });
+  try { localStorage.setItem(ACCESS_FLAGS_KEY, JSON.stringify(accessFlags)); } catch (err) { /* ignore */ }
+  paintAccessClasses();
+  if (announce && changed.length) showToast("Access বদলেছে: " + changed.join(", "));
+  // kicked out of a page that was just switched off
+  try { if (typeof currentViewName !== "undefined" && currentViewName && !viewAllowed(currentViewName)) switchView("list"); } catch (err) { /* ignore */ }
+}
+
 function logActivity(type, name, detail) {
   const me = getAdminIdentity();
   try {
@@ -2757,8 +2844,10 @@ function startAdminPresence(user) {
 
   // The team list / activity feed are shown in the admin web now — this page only WRITES presence
   // and activity. It does listen to its own delete-access switch (adminAccess/{uid}/canDelete).
-  db.ref("adminAccess/" + user.uid + "/canDelete").on("value", snap => {
-    applyDeleteAccess(snap.val() !== false, true);
+  db.ref("adminAccess/" + user.uid).on("value", snap => {
+    const v = snap.val() || {};
+    applyDeleteAccess(v.canDelete !== false, true);
+    applyAccessFlags(v, true);
   }, err => console.log("Access read failed:", err));
 
   // Restore the saved display name on a new device, then go online.
@@ -2892,7 +2981,7 @@ function trySyncQueue() {
   } else {
     const donorToSave = { ...action.donor };
     delete donorToSave._pending;
-    opPromise = donorsRef.child(action.donor.id).set(donorToSave);
+    opPromise = saveDonorWithPhone(donorToSave);
   }
 
   opPromise.then(() => {
@@ -2910,6 +2999,15 @@ function trySyncQueue() {
     trySyncQueue();
   }).catch(err => {
     console.log("Sync failed, will retry later:", err);
+    // একই নম্বর অন্য admin আগে যোগ করে ফেললে queue আটকে না রেখে বাদ দিন
+    if (action.type !== "delete" && err && err.code === "PERMISSION_DENIED" && donorsWithPhone(action.donor.mobile, action.donor.id).some(d => !d._pending)) {
+      setQueue(getQueue().filter(a => a._qid !== action._qid));
+      syncing = false;
+      alert(`"${action.donor.name}" সেভ হয়নি: ${action.donor.mobile} নম্বরে আগে থেকেই ডোনার আছে।`);
+      renderDonors();
+      trySyncQueue();
+      return;
+    }
     if (action.type === "delete" && err && err.code === "PERMISSION_DENIED" && !window._delReqRulesWarned) {
       window._delReqRulesWarned = true;
       showToast("Delete request পাঠানো যায়নি — নতুন firebase-rules.json Firebase-এ Publish করুন");
@@ -2992,6 +3090,7 @@ function renderRequests() {
           <span>${escapeHtml(r.address || "-")}</span>
         </div>
       </div>
+      ${donorsWithPhone(r.mobile).length ? `<div class="requestDupAlert">⚠ এই নম্বরে আগে থেকেই ডোনার আছে: ${escapeHtml(donorsWithPhone(r.mobile).map(d => d.name).join(", "))}</div>` : ""}
       <div class="requestActionsCell">
         <button type="button" class="requestAcceptRegularBtn" data-action="accept-regular" data-id="${escapeHtml(r.id)}">Accept · Regular</button>
         <button type="button" class="requestAcceptVipBtn" data-action="accept-vip" data-id="${escapeHtml(r.id)}">Accept · VIP</button>
@@ -3005,17 +3104,18 @@ function renderRequests() {
 function acceptDonorRequest(reqId, donorType) {
   const req = donorRequests[reqId];
   if (!req) return;
+  if (!requireAccess("canRequests", "accept donor request")) return;
   if (!firebaseAvailable || !donorsRef || !donorRequestsRef) {
     showToast("ইন্টারনেট সংযোগ প্রয়োজন");
     return;
   }
   const dupReq = findExistingDonor("", req.mobile).donor;
-  if (dupReq && !confirm(`${dupReq.name} (${dupReq.donorNo || "no ID"}) already has this phone number. Add as a new donor anyway?`)) return;
+  if (dupReq || donorsWithPhone(req.mobile).length) { alert("এই নম্বরে আগে থেকেই ডোনার আছে — নতুন করে যোগ করা যাবে না।"); return; }
   const donor = {
     donorNo: nextDonorNo(),
     name: (req.name || "").trim(),
     address: (req.address || "").trim(),
-    mobile: (req.mobile || "").trim(),
+    mobile: cleanMobile(req.mobile),
     donationCount: 0,
     donationHistory: [],
     donorType: donorType === "VIP" ? "VIP" : "Regular",
@@ -3026,7 +3126,7 @@ function acceptDonorRequest(reqId, donorType) {
     createdAt: Date.now(),
     id: "d_" + Date.now().toString()
   };
-  donorsRef.child(donor.id).set(donor).then(() => {
+  saveDonorWithPhone(donor).then(() => {
     return donorRequestsRef.child(reqId).remove();
   }).then(() => {
     logActivity("donor_accept", donor.name, [donor.donorNo, donor.bloodGroup, donor.donorType, donor.mobile].filter(Boolean).join(" · "));
@@ -3040,6 +3140,7 @@ function acceptDonorRequest(reqId, donorType) {
 function denyDonorRequest(reqId) {
   const req = donorRequests[reqId];
   if (!req) return;
+  if (!requireAccess("canRequests", "deny donor request")) return;
   if (!firebaseAvailable || !donorRequestsRef) {
     showToast("ইন্টারনেট সংযোগ প্রয়োজন");
     return;
@@ -3605,6 +3706,7 @@ function applyPastedRequest(text) {
 })();
 
 function openBloodRequestForm(id) {
+  if (!requireAccess("canRequests", "blood request")) return;
   const req = id ? getAllBloodRequests().find(r => r.id === id) : null;
   if (id && !req) return;
   editingReqId = req ? req.id : null;
@@ -3645,6 +3747,7 @@ function openBloodRequestForm(id) {
 function closeBloodRequestForm() { closeModal(bloodRequestOverlay); editingReqId = null; }
 
 function saveBloodRequest() {
+  if (!requireAccess("canRequests", "save blood request")) return;
   const v = id => (brEl(id).value || "").trim();
   const bloodGroup = v("brGroup"), hospital = v("brHospital");
   if (!bloodGroup) { showToast("Blood group বেছে নিন"); return; }
@@ -3767,6 +3870,7 @@ document.getElementById("brStatus").addEventListener("change", updateBrStatusBlo
 document.getElementById("bloodRequestCloseBtn").addEventListener("click", closeBloodRequestForm);
 document.getElementById("bloodRequestCancelBtn").addEventListener("click", closeBloodRequestForm);
 function deleteBloodRequest() {
+  if (!requireAccess("canRequests", "delete blood request")) return;
   if (!editingReqId) return;
   const req = getAllBloodRequests().find(r => r.id === editingReqId);
   if (!req) { closeBloodRequestForm(); return; }
@@ -3914,7 +4018,8 @@ const pageViews = {
   list: document.getElementById("listView"),
   settings: document.getElementById("settingsView"),
   requests: document.getElementById("requestsView"),
-  emergencyRequests: document.getElementById("emergencyRequestsView")
+  emergencyRequests: document.getElementById("emergencyRequestsView"),
+  team: document.getElementById("teamView")
 };
 
 function openDrawer() {
@@ -3930,9 +4035,10 @@ function closeDrawer() {
 
 function switchView(view) {
   if (!pageViews[view]) return;
+  if (!viewAllowed(view)) { blockedAccess(view === "settings" ? "canSettings" : "canRequests", view); if (currentViewName && currentViewName !== view && viewAllowed(currentViewName)) return; view = "list"; }
   Object.entries(pageViews).forEach(([key, el]) => el.classList.toggle("activeView", key === view));
   drawerNavItems.forEach(item => item.classList.toggle("active", item.getAttribute("data-view") === view));
-  fabAddDonor.style.display = (view === "settings" || view === "requests" || view === "emergencyRequests") ? "none" : "flex";
+  fabAddDonor.style.display = (view === "settings" || view === "requests" || view === "emergencyRequests" || view === "team") ? "none" : "flex";
   closeDrawer();
   onViewChanged(view);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -4033,6 +4139,7 @@ function initSettings() {
 
 settingsForm.addEventListener("submit", async function (e) {
   e.preventDefault();
+  if (!requireAccess("canSettings", "save settings")) return;
   try {
     const settings = { cooldownDays: parseInt(cooldownDaysInput.value, 10) };
     settingsData = settings;
@@ -5008,11 +5115,13 @@ importCsvInput.addEventListener("change", () => {
   reader.onload = () => {
     try {
       const rows = parseCsv(String(reader.result));
-      const existingMobiles = new Set(getMergedDonors().map(d => (d.mobile || "").trim()).filter(Boolean));
+      const existingMobiles = new Set(getMergedDonors().map(d => cleanMobile(d.mobile)).filter(Boolean));
       let added = 0, skipped = 0;
       rows.forEach(row => {
         const name = (row.name || "").trim();
-        const mobile = (row.mobile || "").trim();
+        const rawMobile = (row.mobile || "").trim();
+        const mobile = cleanMobile(rawMobile);
+        if (rawMobile && !mobile) { skipped++; return; }
         if (!name) { skipped++; return; }
         if (mobile && existingMobiles.has(mobile)) { skipped++; return; }
         const donor = {
@@ -5245,6 +5354,8 @@ function applyPinLockUI() {
    against the locally cached PIN hash, so this works fully offline.
    ============================================================ */
 function openEntryGate() {
+  if (!hasAuthFlag()) showLogin(); // PIN removed: only the admin email login remains
+  return;
   pinValue = "";
   pinCheckLock = false;
   pinError.style.display = "none";
@@ -5668,17 +5779,17 @@ donorForm.addEventListener("submit", function (e) {
 
   try {
     const isEdit = !!editIdInput.value;
+    if (isEdit && !requireAccess("canEdit", "save donor edit")) return;
     const existing = isEdit ? getMergedDonors().find(d => d.id === editIdInput.value) : null;
-    const mobileVal = mobileInput.value.trim();
+    const rawMobile = mobileInput.value.trim();
+    // পুরনো ডোনারের নম্বর না বদলালে যেমন আছে তেমনই থাকবে
+    const unchanged = !!existing && rawMobile === String(existing.mobile || "").trim();
+    const mobileVal = unchanged ? (existing.mobile || "") : cleanMobile(rawMobile);
+    if (!unchanged && rawMobile && !mobileVal) { alert("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01XXXXXXXXX)"); mobileInput.focus(); return; }
 
-    // Duplicate mobile check — warn (don't hard-block) since a household
-    // sometimes shares one phone, but the admin should know before saving.
-    if (mobileVal) {
-      const dup = getMergedDonors().find(d => d.mobile && d.mobile.trim() === mobileVal && (!isEdit || d.id !== editIdInput.value));
-      if (dup && !confirm(`This mobile number is already saved for "${dup.name}". Save anyway?`)) {
-        return;
-      }
-    }
+    // এক নম্বরে একজনই ডোনার
+    const dup = donorsWithPhone(mobileVal, isEdit ? editIdInput.value : "")[0];
+    if (!unchanged && dup) { alert(`এই নম্বরে আগে থেকেই ডোনার আছে: ${dup.name}। একই নম্বরে আরেকজন যোগ করা যাবে না।`); mobileInput.focus(); return; }
 
     // Times Donated always matches the logged donation history once any
     // dates exist, so the count can never drift from the dated log.
@@ -5728,11 +5839,13 @@ function resetForm() {
   donationCountInput.readOnly = false;
   lastDonateDateInput.readOnly = false;
   renderDonationHistoryList();
+  checkFormDupPhone();
 }
 
 function editDonor(id) {
   const donor = getMergedDonors().find(d => d.id === id);
   if (!donor) return;
+  if (!requireAccess("canEdit", "edit donor: " + (donor.name || id))) return;
 
   nameInput.value = donor.name;
   addressInput.value = donor.address || "";
@@ -5752,6 +5865,7 @@ function editDonor(id) {
   document.getElementById("donorModalTitle").textContent = "Edit Donor";
 
   openModal(donorModalOverlay);
+  checkFormDupPhone();
 }
 
 function deleteDonor(id) {
@@ -5827,6 +5941,7 @@ function openAddRecordForm() {
 }
 
 function openEditRecordForm(dateStr) {
+  if (!requireAccess("canEdit", "edit donation record")) return;
   const id = donorProfileIdInput.value;
   const donor = getMergedDonors().find(d => d.id === id);
   if (!donor) return;
@@ -5984,8 +6099,67 @@ function backfillDonorNos() {
     .catch(err => console.log("Donor ID backfill failed:", err));
 }
 
+/* ---------- একই নম্বরের ডোনার ---------- */
+function donorsWithPhone(phone, exceptId) {
+  const ph = normPhone(phone);
+  return ph.length < 10 ? [] : getMergedDonors().filter(d => d.id !== exceptId && normPhone(d.mobile) === ph);
+}
+function cleanMobile(p) { const n = normPhone(p); return /^1[3-9]\d{8}$/.test(n) ? "0" + n : ""; }
+/* donor + donorPhones index একসাথে (atomic) লেখা */
+function saveDonorWithPhone(donor) {
+  const upd = { ["donors/" + donor.id]: donor };
+  const ph = cleanMobile(donor.mobile);
+  const takenElsewhere = firebaseDonors.some(d => d.id !== donor.id && cleanMobile(d.mobile) === ph);
+  if (ph && ph === donor.mobile && !takenElsewhere) upd["donorPhones/" + ph] = donor.id;
+  return db.ref().update(upd);
+}
+/* পুরনো ডোনারদের নম্বর index-এ তোলা */
+function backfillDonorPhones() {
+  return db.ref("donorPhones").once("value").then(s => {
+    const have = s.val() || {};
+    return Promise.all(firebaseDonors.map(d => {
+      const ph = cleanMobile(d.mobile);
+      if (!ph || have[ph]) return null;
+      have[ph] = d.id;
+      return db.ref("donorPhones/" + ph).set(d.id).catch(() => {});
+    }));
+  }).catch(err => console.log("Phone index backfill failed:", err));
+}
+function checkFormDupPhone() {
+  const input = document.getElementById("mobile");
+  const found = donorsWithPhone(input.value, editIdInput.value);
+  let box = document.getElementById("mobileDupAlert");
+  if (!box) {
+    box = document.createElement("div"); box.id = "mobileDupAlert"; box.setAttribute("role", "alert");
+    input.parentNode.appendChild(box);
+  }
+  box.textContent = found.length ? "⚠ এই নম্বরে আগে থেকেই ডোনার রেজিস্টার্ড আছে: " + found.map(d => d.name + (d.donorNo ? " (" + d.donorNo + ")" : "")).join(", ") : "";
+  box.style.display = found.length ? "block" : "none";
+  input.style.borderColor = found.length ? "#d32f2f" : "";
+}
+document.getElementById("mobile").addEventListener("input", checkFormDupPhone);
+
+/* পাবলিক যোগদান ফর্মের জন্য শুধু নম্বরের তালিকা (phoneIndex) ডোনার তালিকার সাথে মিলিয়ে রাখা */
+let phoneIndexTimer = null;
+function schedulePhoneIndexSync() {
+  clearTimeout(phoneIndexTimer);
+  phoneIndexTimer = setTimeout(() => {
+    if (!donorsRef) return;
+    Promise.all([donorsRef.once("value"), db.ref("phoneIndex").once("value")]).then(([ds, ix]) => {
+      const want = {}, have = ix.val() || {}, updates = {};
+      Object.values(ds.val() || {}).forEach(d => {
+        const ph = "0" + normPhone(d && d.mobile);
+        if (/^01[3-9]\d{8}$/.test(ph)) want[ph] = true;
+      });
+      Object.keys(want).forEach(k => { if (have[k] !== true) updates[k] = true; });
+      Object.keys(have).forEach(k => { if (!want[k]) updates[k] = null; });
+      if (Object.keys(updates).length) return db.ref("phoneIndex").update(updates);
+    }).catch(err => console.log("phoneIndex sync failed:", err));
+  }, 2000);
+}
+
 /* ---------- finding an existing donor: by Donor ID, else by phone ---------- */
-function normPhone(p) { const d = String(p || "").replace(/\D/g, ""); return d.length > 10 ? d.slice(-10) : d; }
+function normPhone(p) { const d = String(p || "").replace(/[০-৯]/g, c => c.charCodeAt(0) - 0x09E6).replace(/\D/g, ""); return d.length > 10 ? d.slice(-10) : d; }
 function findExistingDonor(idText, phoneText) {
   const donors = getMergedDonors();
   const idTxt = String(idText || "").trim();
@@ -6611,6 +6785,74 @@ function sortDonors(donors, cooldownDays) {
 // Bangladesh-style local mobile numbers (01XXXXXXXXX) converted to the
 // international format wa.me needs (880XXXXXXXXXX). Numbers already
 // containing a country code are passed through with non-digits stripped.
+/* ============================================================
+   TEAM CALLING CARDS
+   Built automatically from landingPage/team (the "টিম" list in the Admin Panel):
+   add / edit / delete a member there and the card appears / changes here live.
+   ============================================================ */
+const TEAM_CACHE_KEY = "bnb_team_cache";
+let teamMembers = [];
+try { teamMembers = JSON.parse(localStorage.getItem(TEAM_CACHE_KEY) || "[]") || []; } catch (err) { teamMembers = []; }
+function normalizeTeam(v) {
+  const arr = Array.isArray(v) ? v : (v && typeof v === "object" ? Object.values(v) : []);
+  return arr.filter(m => m && typeof m === "object" && String(m.name || "").trim());
+}
+function teamInitial(name) { return (String(name || "?").trim().charAt(0) || "?").toUpperCase(); }
+function teamSafeUrl(u) { u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
+function teamPhoneDial(ph) { return String(ph || "").replace(/[^\d+]/g, ""); }
+function buildVCard(m) {
+  const tel = teamPhoneDial(m.phone);
+  return ["BEGIN:VCARD", "VERSION:3.0", "FN:" + String(m.name || "").replace(/\n/g, " "), "ORG:Blood Network Baraikhali",
+    m.role ? "TITLE:" + String(m.role).replace(/\n/g, " ") : "", tel ? "TEL;TYPE=CELL:" + tel : "",
+    teamSafeUrl(m.facebook) ? "URL:" + teamSafeUrl(m.facebook) : "", "END:VCARD"].filter(Boolean).join("\r\n");
+}
+function renderTeamCards() {
+  const grid = document.getElementById("teamCardGrid"), empty = document.getElementById("teamEmptyMsg");
+  if (!grid) return;
+  const q = ((document.getElementById("teamSearchInput") || {}).value || "").trim().toLowerCase();
+  const list = teamMembers.filter(m => !q || [m.name, m.role, m.phone].join(" ").toLowerCase().includes(q));
+  empty.style.display = list.length ? "none" : "block";
+  empty.textContent = teamMembers.length ? "কোনো সদস্য মেলেনি।" : "এখনো কোনো টিম সদস্য যোগ করা হয়নি।";
+  const CALL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+  grid.innerHTML = list.map(m => {
+    const idx = teamMembers.indexOf(m), dial = teamPhoneDial(m.phone), wa = toWhatsappNumber(m.phone), fb = teamSafeUrl(m.facebook), photo = teamSafeUrl(m.photo) || (/^data:image\//i.test(String(m.photo || "")) ? String(m.photo) : "");
+    return `<div class="callCard">
+      <div class="callCardTop"></div>
+      <div class="callCardAvatar">${photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">` : escapeHtml(teamInitial(m.name))}</div>
+      <div class="callCardBody">
+        <div class="callCardName">${escapeHtml(m.name)}</div>
+        ${m.role ? `<span class="callCardRole">${escapeHtml(m.role)}</span>` : ""}
+        ${dial ? `<div class="callCardPhone">${escapeHtml(String(m.phone).trim())}</div>` : `<div class="callCardNoPhone">ফোন নম্বর দেওয়া হয়নি</div>`}
+      </div>
+      <div class="callCardActions">
+        ${dial ? `<a class="ccCall" href="tel:${escapeHtml(dial)}">${CALL_SVG} Call</a>` : ""}
+        ${wa ? `<a class="ccWa" href="https://wa.me/${escapeHtml(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+        ${fb ? `<a href="${escapeHtml(fb)}" target="_blank" rel="noopener">Facebook</a>` : ""}
+        ${dial ? `<button type="button" data-team-save="${idx}">Save</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-team-save]"); if (!b) return;
+  const m = teamMembers[Number(b.getAttribute("data-team-save"))]; if (!m) return;
+  try {
+    const url = URL.createObjectURL(new Blob([buildVCard(m)], { type: "text/vcard" }));
+    const a = document.createElement("a"); a.href = url; a.download = String(m.name || "contact").replace(/[^\w\u0980-\u09FF-]+/g, "_") + ".vcf";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+  } catch (err) { showToast("Contact সেভ করা যায়নি"); }
+});
+document.addEventListener("input", e => { if (e.target && e.target.id === "teamSearchInput") renderTeamCards(); });
+renderTeamCards(); // first paint from the local cache (until Firebase connects)
+function startTeamListener() {
+  if (!landingPageRef) return;
+  landingPageRef.child("team").on("value", snap => {
+    teamMembers = normalizeTeam(snap.val());
+    try { localStorage.setItem(TEAM_CACHE_KEY, JSON.stringify(teamMembers)); } catch (err) { /* ignore */ }
+    renderTeamCards();
+  }, err => console.log("Team read failed:", err));
+}
+
 function toWhatsappNumber(mobile) {
   const digits = String(mobile || "").replace(/\D/g, "");
   if (!digits) return "";
@@ -6689,6 +6931,9 @@ function renderDonors() {
 
   donorList.innerHTML = "";
 
+  const phoneCounts = {};
+  allDonors.forEach(d => { const ph = normPhone(d.mobile); if (ph.length >= 10) phoneCounts[ph] = (phoneCounts[ph] || 0) + 1; });
+
   if (donors.length === 0) {
     emptyMsg.style.display = "block";
     emptyMsg.textContent = allDonors.length === 0 ? "No donors yet — tap + to add your first donor." : "No donors match your search or filters.";
@@ -6721,6 +6966,8 @@ function renderDonors() {
     // A row for a donor whose add/edit/delete hasn't synced to Firebase yet
     // gets a distinct amber tint + left border until the sync succeeds.
     if (donor._pending) row.classList.add("pendingRow");
+    const sameCount = phoneCounts[normPhone(donor.mobile)] || 0;
+    if (sameCount > 1) { row.classList.add("dupPhoneRow"); row.title = sameCount + " জন ডোনারের একই নম্বর"; }
     row.innerHTML = `
       <td class="checkboxCol"><input type="checkbox" class="rowSelectCheckbox" data-id="${escapeHtml(donor.id)}" ${isChecked ? "checked" : ""} aria-label="Select ${escapeHtml(donor.name)}"></td>
       <td class="noCell">${index + 1}</td>
@@ -6961,6 +7208,7 @@ function setupFirebase() {
     function startDataListeners() {
       if (listenersStarted) return;
       listenersStarted = true;
+      startTeamListener();
     /* Donor join requests submitted from the public website — kept as a
        live map so the "Donor Requests" panel and its sidebar badge
        update instantly as new requests come in or get resolved. */
@@ -7049,16 +7297,19 @@ function setupFirebase() {
       donorsMap[snapshot.key] = { ...snapshot.val(), id: snapshot.key };
       firebaseDonors = Object.values(donorsMap);
       scheduleDonorsUpdate();
+      schedulePhoneIndexSync();
     });
     donorsRef.on("child_changed", snapshot => {
       donorsMap[snapshot.key] = { ...snapshot.val(), id: snapshot.key };
       firebaseDonors = Object.values(donorsMap);
       scheduleDonorsUpdate();
+      schedulePhoneIndexSync();
     });
     donorsRef.on("child_removed", snapshot => {
       delete donorsMap[snapshot.key];
       firebaseDonors = Object.values(donorsMap);
       scheduleDonorsUpdate();
+      schedulePhoneIndexSync();
     });
 
     /* Donor IDs: keep the local counter in step with Firebase, then give every
@@ -7068,7 +7319,7 @@ function setupFirebase() {
       if (v > lastIssuedDonorNo) { lastIssuedDonorNo = v; try { localStorage.setItem(DONOR_COUNTER_KEY, String(v)); } catch (err) { /* ignore */ } }
     });
     donorsRef.once("value").then(() => setTimeout(() => {
-      backfillDonorNos().then(() => setTimeout(consolidateDonorCards, 1500));
+      backfillDonorNos().then(backfillDonorPhones).then(() => setTimeout(consolidateDonorCards, 1500));
     }, 1500)).catch(() => {});
 
     // সার্ভার থেকে পূর্ণ তালিকা আসার পর: সংরক্ষিত সারাংশের সাথে মিলিয়ে দেখা, না মিললে ঠিক করে লেখা।
