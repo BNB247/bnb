@@ -94,6 +94,7 @@
       ok.appendChild(document.createTextNode(" Verified"));
       h1.appendChild(ok); who.appendChild(h1);
       if (m.role) who.appendChild(el("p", "tpRole", m.role));
+      if (m.department) who.appendChild(el("p", "tpDept", m.department));
       who.appendChild(el("p", "tpOrg", "Blood Network Baraikhali"));
       head.appendChild(who); card.appendChild(head);
 
@@ -119,13 +120,12 @@
       function section(title) {
         var x = el("section", "tpSection"); x.appendChild(el("h2", "", title)); card.appendChild(x); return x;
       }
-      if (m.about || m.bio) section("পরিচিতি").appendChild(el("p", "tpAbout", m.about || m.bio));
-      var duties = String(m.duties || "").split("\n").map(function (d) { return d.trim(); }).filter(Boolean).join("\n");
+      if (m.bio) section("পরিচিতি").appendChild(el("p", "tpAbout", m.bio));
       // শেষ তারিখ খালি (বা ভবিষ্যতের) হলে সদস্য সক্রিয়
       var former = !!m.endDate && m.endDate <= new Date().toLocaleDateString("en-CA");
       var facts = el("dl", "tpFacts");
       [["রক্তের গ্রুপ", m.bloodGroup], ["যোগদানের তারিখ", date(m.joinDate) || m.since], ["শেষ তারিখ", date(m.endDate)], ["অবস্থা", former ? "প্রাক্তন সদস্য" : "সক্রিয়"],
-       ["পেশা", m.profession], ["ঠিকানা", m.address], ["ফোন", phone], ["ইমেইল", m.email], ["দায়িত্ব", duties]]
+       ["পেশা", m.profession], ["ঠিকানা", m.address], ["ফোন", phone], ["ইমেইল", m.email]]
       // অ্যাডমিনের "আরও তথ্য": প্রতি লাইন "নাম: তথ্য"
       .concat(String(m.extraInfo || "").split("\n").map(function (line) {
         var x = line.match(/^([^:：]+)[:：](.+)$/);
