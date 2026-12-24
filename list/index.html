@@ -1260,6 +1260,22 @@
   @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
 
+  .stmtEditor { position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column; background: #fff; color: #211613; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+  .stmtEditor.open { display: flex; }
+  .stmtBar { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #e1d9d6; border-top: 1px solid #e1d9d6; }
+  .stmtEditor .stmtBar button { flex: 0 0 auto; padding: 9px 14px; border: 1px solid #7f1d1d; border-radius: 8px; background: #fff; color: #7f1d1d; font: inherit; }
+  .stmtEditor .stmtBar .stmtPrimary { background: #7f1d1d; color: #fff; }
+  .stmtControls { padding: 8px 12px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+  .stmtControls p { margin: 0; flex-basis: 100%; color: #6f625d; }
+  .stmtEditorBody { flex: 1; overflow: auto; padding: 0 12px 16px; }
+  .stmtScroll { overflow-x: auto; }
+  .stmtEditor table { table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+  .stmtEditor th, .stmtEditor td { border: 1px solid #e1d9d6; padding: 4px; text-align: left; overflow-wrap: anywhere; }
+  .stmtEditor th { background: #7f1d1d; color: #fff; vertical-align: top; }
+  .stmtEditor th button { border: 0; background: transparent; color: #fff; font: inherit; padding: 2px; }
+  .stmtSize { display: flex; justify-content: space-between; }
+  .stmtEditor .stmtSize button { font-size: 16px; min-width: 16px; }
+  .stmtEditor td.stmtHidden { background: #f3e8e8; }
   .statementPreviewOverlay { z-index: 50; } /* above Settings (40), below toast (60) */
   .statementPreviewModal { max-width: 760px; max-height: 94vh; display: flex; flex-direction: column; }
   .statementPreviewFrame { width: 100%; height: 68vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
@@ -1497,7 +1513,7 @@ body.noEditAccess .editBtn, body.noEditAccess #donorProfileEditBtn, body.noEditA
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <div class="appTitleBlock">
-      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.1.0 · 21-Dec-2026</span></div>
+      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.5.0 · 24 Dec 2026</span></div>
       <div class="appTagline">BNB</div>
     </div>
   </div>
@@ -1857,7 +1873,7 @@ body.noEditAccess .editBtn, body.noEditAccess #donorProfileEditBtn, body.noEditA
         Preview &amp; Download Statement (.pdf)
       </button>
     </div>
-    <div class="settingsFieldHint" style="margin-top:8px;">Downloads a PDF statement — with your logo, site name, and a faint watermark — of donors whose last donation date falls within the selected range. Each row shows Name, Blood Group, Address, Hospital and Donate Date (no mobile numbers), followed by a summary with blood-group and hospital charts. Bangla text is rendered correctly.</div>
+    <div class="settingsFieldHint" style="margin-top:8px;">Downloads a PDF statement — with your logo and site name — of donors whose last donation date falls within the selected range. Each row shows Name, Blood Group, Address, Hospital and Donate Date (no mobile numbers), followed by a summary with blood-group and hospital charts. Bangla text is rendered correctly.</div>
 
     <div class="settingsFieldHint" style="margin-top:6px;">Month বেছে নিলে ওই মাসের ১ তারিখ থেকে শেষ তারিখ পর্যন্ত রেঞ্জ নিজে থেকে বসে যাবে। <b>Full Details</b> স্টেটমেন্টে Classic-এর সবকিছুর সাথে অতিরিক্ত দুটি টেবিল থাকে: Donated ও Cancelled রিকোয়েস্টের সম্পূর্ণ তথ্য (Cancel Date ও Reason সহ)।</div>
     <div class="settingsFieldHint" style="margin-top:6px;">Classic PDF ক্লাসিক ফরম্যাটে হবে: উপরে Total Request, Total Donation ও Total Cancel, মাঝে ডোনেশন টেবিল এবং নিচে Analytics-এ দুটি গ্রাফ — (১) হাসপাতাল ও ব্লাড গ্রুপ অনুযায়ী ডোনেশন, (২) তারিখ অনুযায়ী ডোনেশন সংখ্যা।</div>
@@ -1949,6 +1965,24 @@ body.noEditAccess .editBtn, body.noEditAccess #donorProfileEditBtn, body.noEditA
 </button>
 
 <!-- ================= STATEMENT PREVIEW ================= -->
+<div class="stmtEditor" id="stmtEditor" role="dialog" aria-modal="true" aria-label="Statement Editor">
+  <div class="stmtBar">
+    <button type="button" id="stmtBack">← Back</button>
+    <strong>Statement Editor</strong>
+    <button type="button" id="stmtReset">Reset</button>
+  </div>
+  <div class="stmtControls">
+    <label>Row height <input type="range" id="stmtPad" min="1" max="10" value="3"></label>
+    <label><input type="checkbox" id="stmtChart" checked> Graph</label>
+    <p>সেলে ট্যাপ করলে **** হবে, আবার ট্যাপ করলে দেখাবে। কলামের নামে ট্যাপ করলে পুরো কলাম লুকাবে। − / + দিয়ে চওড়া কমান-বাড়ান। কিছু লুকালে Graph PDF এ থাকবে না।</p>
+  </div>
+  <div class="stmtEditorBody" id="stmtEditorBody"></div>
+  <div class="stmtBar">
+    <button type="button" id="stmtPreview">PDF Preview</button>
+    <button type="button" id="stmtDownload" class="stmtPrimary">Download PDF</button>
+  </div>
+</div>
+
 <div class="modalOverlay statementPreviewOverlay" id="statementPreviewOverlay">
   <div class="modal statementPreviewModal" role="dialog" aria-modal="true" aria-labelledby="statementPreviewTitle">
     <div class="modalHeader">
@@ -4539,6 +4573,135 @@ statementPreviewDownloadBtn.addEventListener("click", () => {
   showToast("Statement downloaded");
 });
 
+/* ---------- Statement editor: কলাম/রো ঠিক করা ও তথ্য লুকানো ---------- */
+let stmtEdit, stmtTables = [], stmtAction = "editor";
+function stmtResetEdits() { stmtEdit = { pad: 3, padTouched: false, chart: true, scale: {}, colMask: {}, cellMask: new Set() }; }
+stmtResetEdits();
+// সারি চেনা হয় তার তথ্য দিয়ে, ক্রমিক দিয়ে নয়; ডেটা সিঙ্ক হলেও ভুল সেল খুলে যায় না
+function stmtCellKey(table, head, row, c) {
+  return JSON.stringify([table, head[0] === "No." ? row.slice(1) : row, c]);
+}
+function stmtHasMask() { return stmtEdit.cellMask.size > 0 || Object.values(stmtEdit.colMask).some(Boolean); }
+
+function stmtTable(doc, title, opts) {
+  const head = opts.head[0], rows = opts.body;
+  const base = head.map((h, c) => opts.columnStyles[c].cellWidth);
+  stmtTables.push({ title, head, rows, base });
+  const total = base.reduce((a, b) => a + b, 0);
+  const scaled = base.map((w, c) => w * (stmtEdit.scale[title + c] || 1));
+  const sum = scaled.reduce((a, b) => a + b, 0);
+  opts.columnStyles = {};
+  scaled.forEach((w, c) => { opts.columnStyles[c] = { cellWidth: w / sum * total }; });
+  opts.body = rows.map(row => row.map((v, c) =>
+    stmtEdit.colMask[title + c] || stmtEdit.cellMask.has(stmtCellKey(title, head, row, c)) ? "****" : v));
+  if (stmtEdit.padTouched) {
+    const p = stmtEdit.pad, side = opts.styles.cellPadding, parse = opts.didParseCell;
+    opts.styles.cellPadding = { top: p, bottom: p, left: side, right: side };
+    opts.didParseCell = data => {
+      if (parse) parse(data);
+      if (data.section === "body") data.cell.styles.minCellHeight = data.cell.styles.fontSize * 1.55 + p * 2;
+    };
+  }
+  doc.autoTable(opts);
+}
+
+function stmtEl(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function stmtRenderEditor() {
+  const box = document.getElementById("stmtEditorBody");
+  const top = box.scrollTop;
+  box.textContent = "";
+  if (!stmtTables.length) box.appendChild(stmtEl("p", "", "এই সময়ের কোনো তথ্য নেই।"));
+  stmtTables.forEach(tb => {
+    box.appendChild(stmtEl("h3", "", tb.title));
+    const wrap = stmtEl("div", "stmtScroll"), table = stmtEl("table");
+    const px = tb.base.map((w, c) => Math.max(34, Math.round(w * 1.4 * (stmtEdit.scale[tb.title + c] || 1))));
+    table.style.width = px.reduce((a, b) => a + b, 0) + "px";
+    const group = stmtEl("colgroup");
+    px.forEach(w => { const col = stmtEl("col"); col.style.width = w + "px"; group.appendChild(col); });
+    table.appendChild(group);
+    const hr = stmtEl("tr");
+    tb.head.forEach((h, c) => {
+      const th = stmtEl("th"), k = tb.title + c;
+      const name = stmtEl("button", "stmtColName", stmtEdit.colMask[k] ? h + " (****)" : h);
+      name.type = "button";
+      name.onclick = () => { stmtEdit.colMask[k] = !stmtEdit.colMask[k]; stmtRenderEditor(); };
+      th.appendChild(name);
+      const size = stmtEl("div", "stmtSize");
+      [["−", 1 / 1.2], ["+", 1.2]].forEach(([label, factor]) => {
+        const b = stmtEl("button", "", label);
+        b.type = "button";
+        b.setAttribute("aria-label", h + " width " + label);
+        b.onclick = () => { stmtEdit.scale[k] = Math.min(3, Math.max(0.4, (stmtEdit.scale[k] || 1) * factor)); stmtRenderEditor(); };
+        size.appendChild(b);
+      });
+      th.appendChild(size);
+      hr.appendChild(th);
+    });
+    table.appendChild(hr);
+    tb.rows.forEach(row => {
+      const tr = stmtEl("tr");
+      row.forEach((v, c) => {
+        const key = stmtCellKey(tb.title, tb.head, row, c);
+        const hidden = stmtEdit.colMask[tb.title + c] || stmtEdit.cellMask.has(key);
+        const td = stmtEl("td", hidden ? "stmtHidden" : "", hidden ? "****" : v);
+        td.style.paddingTop = td.style.paddingBottom = (stmtEdit.pad + 1) + "px";
+        td.onclick = () => {
+          if (stmtEdit.colMask[tb.title + c]) return;
+          if (!stmtEdit.cellMask.delete(key)) stmtEdit.cellMask.add(key);
+          stmtRenderEditor();
+        };
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+    });
+    const lefts = [...box.querySelectorAll(".stmtScroll")].length;
+    wrap.appendChild(table);
+    box.appendChild(wrap);
+    wrap.scrollLeft = (stmtRenderEditor.left || [])[lefts] || 0;
+    wrap.onscroll = () => { (stmtRenderEditor.left = stmtRenderEditor.left || [])[lefts] = wrap.scrollLeft; };
+  });
+  box.scrollTop = top;
+}
+(function () {
+  const page = document.getElementById("stmtEditor");
+  const pad = document.getElementById("stmtPad"), chart = document.getElementById("stmtChart");
+  const run = action => { stmtAction = action; downloadStatementBtn.click(); };
+  pad.oninput = () => { stmtEdit.pad = Number(pad.value); stmtEdit.padTouched = true; stmtRenderEditor(); };
+  chart.onchange = () => { stmtEdit.chart = chart.checked; };
+  document.getElementById("stmtBack").onclick = () => page.classList.remove("open");
+  document.getElementById("stmtReset").onclick = () => { stmtResetEdits(); pad.value = 3; chart.checked = true; stmtRenderEditor(); };
+  document.getElementById("stmtPreview").onclick = () => run("preview");
+  document.getElementById("stmtDownload").onclick = () => run("download");
+})();
+function stmtFinish(blob, fileName) {
+  const action = stmtAction;
+  stmtAction = "editor";
+  if (action === "preview") return openStatementPreview(blob, fileName);
+  if (action === "download") {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    showToast("Statement downloaded");
+    return;
+  }
+  stmtResetEdits();
+  document.getElementById("stmtPad").value = 3;
+  document.getElementById("stmtChart").checked = true;
+  stmtRenderEditor.left = [];
+  document.getElementById("stmtEditorBody").scrollTop = 0;
+  stmtRenderEditor();
+  document.getElementById("stmtEditor").classList.add("open");
+}
+
 downloadStatementBtn.addEventListener("click", async () => {
   try {
     const from = statementFromDate.value;
@@ -4569,6 +4732,7 @@ downloadStatementBtn.addEventListener("click", async () => {
     //   Total Donation -> Donated requests whose Donation Date is in the range
     //   Total Cancel   -> Cancelled requests whose Cancel Date is in the range
     //   Total Request  -> Total Donation + Total Cancel
+    if (stmtAction === "editor") stmtResetEdits();
     const fullMode = statementTypeSelect.value === "full";
     const allReqs = getAllBloodRequests();
     const inRange = ds => !!ds && ds >= from && ds <= to;
@@ -4600,6 +4764,12 @@ downloadStatementBtn.addEventListener("click", async () => {
     const INK = [0, 0, 0], BODY_INK = [20, 20, 20], SUB = [70, 70, 70], MUTED = [124, 111, 104];
     const RULE = [150, 150, 150], HEAD_RULE = [90, 90, 90], HEAD_FILL = [230, 230, 230];
 
+    // স্টেটমেন্টের সব তারিখ: 23 Dec 2026
+    const MON_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const fmtDay = v => String(v == null ? "" : v).replace(/^(\d{4})-(\d{2})-(\d{2}).*$/, (s, y, m, d) => MON_NAMES[m - 1] ? d + " " + MON_NAMES[m - 1] + " " + y : s);
+    // টেবিলের রং
+    const BRAND = [127, 29, 29], ZEBRA = [249, 246, 245], LINE = [225, 217, 214];
+
     // One record per donor in the range (same as the table rows below).
     const records = donors.map(d => {
       const history = Array.isArray(d.donationHistory) ? d.donationHistory : [];
@@ -4619,41 +4789,30 @@ downloadStatementBtn.addEventListener("click", async () => {
       .join(" ");
     await ensureBengaliCanvasFont(allText);
 
-    /* ---------- Header (classic) ---------- */
+    /* ---------- Header: clean account-statement layout ---------- */
     if (logoBase64) {
-      try { doc.addImage(logoBase64, "PNG", 40, 24, 40, 40); } catch (err) { console.log("Skipping logo in PDF:", err); }
+      try { doc.addImage(logoBase64, "PNG", MARGIN, 26, 38, 38); } catch (err) { console.log("Skipping logo in PDF:", err); }
     }
-    drawPdfText(doc, siteName, textX - (logoBase64 ? 4 : 0), 42, { fontSize: 16, bold: true, color: INK, maxWidth: 300, ellipsis: true });
-    drawPdfText(doc, fullMode ? "Donation Statement (Full Details)" : "Donation Statement", textX - (logoBase64 ? 4 : 0), 59, { fontSize: 11, color: SUB });
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.setTextColor(0, 0, 0);
-    doc.text(`Period: ${from} to ${to}`, pageW - MARGIN, 42, { align: "right" });
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(90, 90, 90);
-    doc.text(`Generated: ${new Date().toLocaleString()}`, pageW - MARGIN, 57, { align: "right" });
-    doc.setDrawColor(0, 0, 0);
-    doc.setLineWidth(1.4);
+    drawPdfText(doc, siteName, logoBase64 ? 88 : MARGIN, 50, { fontSize: 15, bold: true, color: INK, maxWidth: 270, ellipsis: true });
+    drawPdfText(doc, "Donation Statement", pageW - MARGIN, 50, { fontSize: 15, bold: true, color: [127, 29, 29], align: "right" });
+    doc.setDrawColor(127, 29, 29);
+    doc.setLineWidth(1.5);
     doc.line(MARGIN, 76, pageW - MARGIN, 76);
-    doc.setLineWidth(0.4);
-    doc.line(MARGIN, 79.5, pageW - MARGIN, 79.5);
 
-    /* ---------- Summary box: Total Request (= Donation + Cancel + Return) / Donation / Cancel / Return ---------- */
-    {
-      const bx = MARGIN, by = 96, bw = pageW - MARGIN * 2, bh = 46, cw = bw / 4;
-      doc.setDrawColor(0, 0, 0);
-      doc.setLineWidth(0.7);
-      doc.rect(bx, by, bw, bh);
-      doc.setLineWidth(0.4);
-      for (let i = 1; i < 4; i++) doc.line(bx + cw * i, by, bx + cw * i, by + bh);
-      [["Total Request", rc.total], ["Total Donation", rc.completed], ["Total Cancel", rc.cancelled], ["Total Return", rc.returned]].forEach((c, i) => {
-        const cx = bx + cw * i + cw / 2;
-        drawPdfText(doc, c[0], cx, by + 16, { fontSize: 9, color: SUB, align: "center" });
-        drawPdfText(doc, String(c[1]), cx, by + 37, { fontSize: 18, bold: true, color: INK, align: "center" });
-      });
-    }
-    const tableTop = 176;
-    drawPdfText(doc, "Donation Records", MARGIN, 164, { fontSize: 11, bold: true, color: INK });
+    const now = new Date();
+    const infoRows = (rows, x, valueX) => rows.forEach((c, i) => {
+      const ly = 100 + i * 16;
+      drawPdfText(doc, c[0], x, ly, { fontSize: 9.5, color: SUB });
+      drawPdfText(doc, ": " + c[1], valueX, ly, { fontSize: 9.5, color: INK });
+    });
+    infoRows([
+      ["Statement Type", fullMode ? "Full Details" : "Classic"],
+      ["Period", `${fmtDay(from)} to ${fmtDay(to)}`],
+      ["Generated", `${fmtDay(localDateStr(now.getTime()))}, ${now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`]
+    ], MARGIN, MARGIN + 80);
+    infoRows([["Total Request", rc.total], ["Total Donation", rc.completed], ["Total Cancel", rc.cancelled], ["Total Return", rc.returned]], pageW - MARGIN - 130, pageW - MARGIN - 45);
+    const tableTop = 184;
+    drawPdfText(doc, "Donation Records", MARGIN, 172, { fontSize: 11, bold: true, color: INK });
 
     /* ---------- Table: No. | Name | Address | Group | Hospital | Donate Date ----------
        Column widths are auto-fitted to the longest text in each column, so
@@ -4662,10 +4821,10 @@ downloadStatementBtn.addEventListener("click", async () => {
        6.5pt) before any wrapping is allowed. Spare width is shared out to
        the text-heavy columns. */
     const bnCells = new Map();
-    const CELL_PAD = 4;
+    const CELL_PAD = 3;
     const AVAIL = pageW - MARGIN * 2;
     const headers = ["No.", "Name", "Address", "Group", "Hospital", "Donate Date"];
-    const tableRows = records.map((r, i) => [String(i + 1), r.name, r.address || "-", r.group, r.hospital || "-", r.date]);
+    const tableRows = records.map((r, i) => [String(i + 1), r.name, r.address || "-", r.group, r.hospital || "-", fmtDay(r.date)]);
 
     const measureCtx = document.createElement("canvas").getContext("2d");
     function measureText(t, fs, bold) {
@@ -4686,7 +4845,8 @@ downloadStatementBtn.addEventListener("click", async () => {
       });
     }
 
-    const FLEX_COLS = [1, 2, 4]; // Name, Address, Hospital
+    // Name, Address, Hospital; পুরো খালি কলাম বাড়তি জায়গা পায় না
+    const FLEX_COLS = [1, 2, 4].filter(c => tableRows.some(row => row[c] && row[c] !== "-"));
     let tableFont = 9;
     let colW = naturalWidths(tableFont);
     while (colW.reduce((x, y) => x + y, 0) > AVAIL && tableFont > 6.5) {
@@ -4711,16 +4871,17 @@ downloadStatementBtn.addEventListener("click", async () => {
     if (!records.length) {
       drawPdfText(doc, "No donor donation records in this range.", MARGIN, tableTop + 14, { fontSize: 10, color: [124, 111, 104] });
       doc.lastAutoTable = { finalY: tableTop + 24 };
-    } else doc.autoTable({
+    } else stmtTable(doc, "Donation Records", {
       startY: tableTop,
       margin: { left: MARGIN, right: MARGIN, top: 56 },
       tableWidth: AVAIL,
       head: [headers],
       body: tableRows,
-      styles: { fontSize: tableFont, cellPadding: CELL_PAD, valign: "middle", overflow: "linebreak", lineColor: RULE, lineWidth: 0.3 },
+      styles: { fontSize: tableFont, cellPadding: CELL_PAD, valign: "middle", overflow: "linebreak", lineColor: LINE, lineWidth: 0.5 },
       theme: "grid",
-      headStyles: { fillColor: HEAD_FILL, textColor: INK, fontStyle: "bold", lineColor: HEAD_RULE, lineWidth: 0.4 },
-      bodyStyles: { textColor: BODY_INK, lineColor: RULE, lineWidth: 0.3 },
+      headStyles: { fillColor: BRAND, textColor: [255, 255, 255], fontStyle: "bold", lineColor: BRAND, lineWidth: 0.5 },
+      bodyStyles: { textColor: BODY_INK },
+      alternateRowStyles: { fillColor: ZEBRA },
       columnStyles,
       // Cells that contain Bengali are blanked here and painted as canvas
       // images in didDrawCell, so the shaping is correct.
@@ -4754,9 +4915,9 @@ downloadStatementBtn.addEventListener("click", async () => {
       const returnedReqs = allReqs.filter(r => r.status === "returned" && inRange(reqReturnDay(r)))
         .sort((a, b) => reqReturnDay(a) < reqReturnDay(b) ? -1 : reqReturnDay(a) > reqReturnDay(b) ? 1 : 0);
       const addedDay = r => r.requestedAt ? localDateStr(r.requestedAt) : "-";
-      const common = r => [dash(patientIdOf(r)), dash(r.patientName), dash(r.phone), dash(r.bloodGroup), dash(r.units), dash(r.hospital), dash(r.problem), dash(r.needDate), addedDay(r)];
+      const common = r => [dash(patientIdOf(r)), dash(r.patientName), dash(r.phone), dash(r.bloodGroup), dash(r.units), dash(r.hospital), dash(r.problem), fmtDay(dash(r.needDate)), fmtDay(addedDay(r))];
       const commonHead = ["ID", "Patient", "Phone", "Group", "Bags", "Hospital", "Problem", "Needed By", "Added"];
-      const commonW = [30, 56, 52, 26, 22, 64, 52, 44, 44];
+      const commonW = [24, 50, 62, 30, 26, 60, 48, 54, 54];
 
       function requestDetailTable(title, head, weights, rows, emptyText) {
         if (doc.lastAutoTable.finalY + 70 > pageH - 50) { doc.addPage(); doc.lastAutoTable = { finalY: 28 }; }
@@ -4767,22 +4928,26 @@ downloadStatementBtn.addEventListener("click", async () => {
           doc.lastAutoTable = { finalY: ty + 22 };
           return;
         }
-        const fs = 7, pad = 3;
-        const sum = weights.reduce((a, b) => a + b, 0);
-        const widths = weights.map(w => w / sum * AVAIL);
+        const fs = 7, pad = 2;
+        const empty = head.map((h, c) => rows.every(row => row[c] === "-"));
+        const slim = head.map(h => Math.ceil(measureText(h.split(" ")[0], fs, true) + pad * 2 + 3));
+        const used = head.reduce((x, h, c) => x + (empty[c] ? slim[c] : 0), 0);
+        const sum = weights.reduce((x, w, c) => x + (empty[c] ? 0 : w), 0);
+        const widths = weights.map((w, c) => empty[c] ? slim[c] : w / sum * (AVAIL - used));
         const cols = {};
         widths.forEach((w, c) => { cols[c] = { cellWidth: w }; });
         const bn = new Map();
-        doc.autoTable({
+        stmtTable(doc, title, {
           startY: ty + 8,
           margin: { left: MARGIN, right: MARGIN, top: 56 },
           tableWidth: AVAIL,
           head: [head],
           body: rows,
-          styles: { fontSize: fs, cellPadding: pad, valign: "middle", overflow: "linebreak", lineColor: RULE, lineWidth: 0.3 },
-          theme: "grid",
-          headStyles: { fillColor: HEAD_FILL, textColor: INK, fontStyle: "bold", lineColor: HEAD_RULE, lineWidth: 0.4 },
-          bodyStyles: { textColor: BODY_INK, lineColor: RULE, lineWidth: 0.3 },
+          styles: { fontSize: fs, cellPadding: pad, valign: "middle", overflow: "linebreak", lineColor: LINE, lineWidth: 0.5 },
+      theme: "grid",
+      headStyles: { fillColor: BRAND, textColor: [255, 255, 255], fontStyle: "bold", lineColor: BRAND, lineWidth: 0.5 },
+      bodyStyles: { textColor: BODY_INK },
+      alternateRowStyles: { fillColor: ZEBRA },
           columnStyles: cols,
           didParseCell: (data) => {
             if (data.section !== "body") return;
@@ -4810,22 +4975,22 @@ downloadStatementBtn.addEventListener("click", async () => {
       requestDetailTable(
         "Donated Requests (Full Details)",
         commonHead.concat(["Donor", "Donation Date", "Note"]),
-        commonW.concat([56, 44, 54]),
-        donatedReqs.map(r => common(r).concat([dash(r.donorName), reqDonatedDay(r), dash(r.closeNote)])),
+        commonW.concat([52, 54, 46]),
+        donatedReqs.map(r => common(r).concat([dash(r.donorName), fmtDay(reqDonatedDay(r)), dash(r.closeNote)])),
         "No donated requests in this range."
       );
       requestDetailTable(
         "Cancelled Requests (Full Details)",
         commonHead.concat(["Cancel Date", "Reason", "Note"]),
-        commonW.concat([44, 62, 48]),
-        cancelledReqs.map(r => common(r).concat([reqCancelDay(r), dash(r.cancelReason), dash(r.closeNote)])),
+        commonW.concat([54, 58, 46]),
+        cancelledReqs.map(r => common(r).concat([fmtDay(reqCancelDay(r)), dash(r.cancelReason), dash(r.closeNote)])),
         "No cancelled requests in this range."
       );
       requestDetailTable(
         "Donor Return Requests (Full Details)",
         commonHead.concat(["Return Date", "Note"]),
-        commonW.concat([44, 110]),
-        returnedReqs.map(r => common(r).concat([reqReturnDay(r), dash(r.closeNote)])),
+        commonW.concat([54, 104]),
+        returnedReqs.map(r => common(r).concat([fmtDay(reqReturnDay(r)), dash(r.closeNote)])),
         "No donor return requests in this range."
       );
     }
@@ -4837,7 +5002,7 @@ downloadStatementBtn.addEventListener("click", async () => {
     };
     const total = records.length;
 
-    if (total > 0) {
+    if (total > 0 && stmtEdit.chart && !stmtHasMask()) {
       // Hospital -> { total, per blood group }
       const GROUP_ORDER = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
       const PALETTE = {
@@ -4884,7 +5049,7 @@ downloadStatementBtn.addEventListener("click", async () => {
       ctx.fillText("Donations by Hospital and Blood Group", 16, 24);
       ctx.fillStyle = "#555555"; ctx.font = `400 8.5px ${BN_FONT_STACK}`;
       ctx.textAlign = "right";
-      ctx.fillText(`Period: ${from} to ${to}   |   Total donations: ${total}`, W - 16, 24);
+      ctx.fillText(`Period: ${fmtDay(from)} to ${fmtDay(to)}   |   Total donations: ${total}`, W - 16, 24);
       ctx.textAlign = "left";
 
       // Legend
@@ -4955,117 +5120,24 @@ downloadStatementBtn.addEventListener("click", async () => {
       doc.addImage(canvas.toDataURL("image/png"), "PNG", MARGIN, y, W, H);
       y += H + 18;
 
-      /* ---------- Second chart: donations by date ---------- */
-      {
-        const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const p2 = n => String(n).padStart(2, "0");
-        const parseYMD = str => { const q = str.split("-").map(Number); return Date.UTC(q[0], q[1] - 1, q[2]); };
-        const dayLabel = key => p2(Number(key.slice(8, 10))) + " " + MON[Number(key.slice(5, 7)) - 1];
-        const byDay = {};
-        records.forEach(r => { const k = (r.date || "").slice(0, 10); if (k) byDay[k] = (byDay[k] || 0) + 1; });
-        const t0 = parseYMD(from), t1 = parseYMD(to);
-        const days = Math.round((t1 - t0) / 86400000) + 1;
-        const donationDates = Object.keys(byDay).sort();
-        let bars = [], mode = "date";
-        if (days <= 31) {
-          for (let i = 0; i < days; i++) {
-            const dt = new Date(t0 + i * 86400000);
-            const key = dt.getUTCFullYear() + "-" + p2(dt.getUTCMonth() + 1) + "-" + p2(dt.getUTCDate());
-            bars.push({ label: dayLabel(key), value: byDay[key] || 0 });
-          }
-        } else if (donationDates.length <= 31) {
-          bars = donationDates.map(k => ({ label: dayLabel(k), value: byDay[k] }));
-        } else {
-          mode = "month";
-          const sd = new Date(t0), ed = new Date(t1);
-          for (let ym = sd.getUTCFullYear() * 12 + sd.getUTCMonth(); ym <= ed.getUTCFullYear() * 12 + ed.getUTCMonth(); ym++) {
-            const yr = Math.floor(ym / 12), mo = ym % 12, prefix = yr + "-" + p2(mo + 1);
-            let v = 0;
-            donationDates.forEach(k => { if (k.slice(0, 7) === prefix) v += byDay[k]; });
-            bars.push({ label: MON[mo] + " " + yr, value: v });
-          }
-        }
-        const n = bars.length;
-        const maxV = Math.max(1, ...bars.map(b => b.value));
-        const step = Math.max(1, Math.ceil(maxV / 5));
-        const yTop = Math.ceil(maxV / step) * step;
-        const W2 = AVAIL, H2 = 250;
-        const cv = document.createElement("canvas");
-        cv.width = Math.round(W2 * 3); cv.height = Math.round(H2 * 3);
-        const cx = cv.getContext("2d");
-        cx.scale(3, 3);
-        cx.fillStyle = "#FFFFFF"; cx.fillRect(0, 0, W2, H2);
-        cx.strokeStyle = "#000000"; cx.lineWidth = 0.8; cx.strokeRect(0.5, 0.5, W2 - 1, H2 - 1);
-        cx.textBaseline = "alphabetic"; cx.textAlign = "left";
-        cx.fillStyle = "#000000"; cx.font = `700 11px ${BN_FONT_STACK}`;
-        cx.fillText(mode === "date" ? "Donations by Date" : "Donations by Month", 16, 24);
-        cx.fillStyle = "#555555"; cx.font = `400 8.5px ${BN_FONT_STACK}`;
-        cx.textAlign = "right";
-        cx.fillText(`Period: ${from} to ${to}   |   Total donations: ${total}`, W2 - 16, 24);
-
-        const pl = 44, pr = 20, pt = 48, pb = 62;
-        const iw = W2 - pl - pr, ih = H2 - pt - pb;
-        const Y = v => pt + ih - (v / yTop) * ih;
-        cx.font = `400 8px ${BN_FONT_STACK}`;
-        for (let v = 0; v <= yTop; v += step) {
-          cx.strokeStyle = v === 0 ? "#000000" : "#D0D0D0";
-          cx.lineWidth = v === 0 ? 0.9 : 0.5;
-          cx.setLineDash(v === 0 ? [] : [2, 2]);
-          cx.beginPath(); cx.moveTo(pl, Y(v)); cx.lineTo(W2 - pr, Y(v)); cx.stroke();
-          cx.fillStyle = "#333333"; cx.textAlign = "right";
-          cx.fillText(String(v), pl - 7, Y(v) + 3);
-        }
-        cx.setLineDash([]);
-        cx.save();
-        cx.translate(13, pt + ih / 2); cx.rotate(-Math.PI / 2);
-        cx.textAlign = "center"; cx.fillStyle = "#555555";
-        cx.fillText("Number of donations", 0, 0);
-        cx.restore();
-
-        const slot = iw / n, bw = Math.min(26, slot * 0.62);
-        const rotate = slot < 34;
-        bars.forEach((b, i) => {
-          const bx = pl + slot * i + slot / 2;
-          if (b.value > 0) {
-            cx.fillStyle = "#1F4E79";
-            cx.fillRect(bx - bw / 2, Y(b.value), bw, Y(0) - Y(b.value));
-            cx.fillStyle = "#000000"; cx.font = `700 8.5px ${BN_FONT_STACK}`; cx.textAlign = "center";
-            cx.fillText(String(b.value), bx, Y(b.value) - 5);
-          }
-          cx.fillStyle = "#333333"; cx.font = `400 7.5px ${BN_FONT_STACK}`;
-          if (rotate) {
-            cx.save();
-            cx.translate(bx + 3, Y(0) + 10); cx.rotate(-Math.PI / 3);
-            cx.textAlign = "right";
-            cx.fillText(b.label, 0, 0);
-            cx.restore();
-          } else {
-            cx.textAlign = "center";
-            cx.fillText(b.label, bx, Y(0) + 13);
-          }
-        });
-        ensureSpace(H2 + 10);
-        doc.addImage(cv.toDataURL("image/png"), "PNG", MARGIN, y, W2, H2);
-        y += H2 + 10;
-      }
     }
 
-    /* ---------- Watermark + page numbers on every page ---------- */
-    const bnWatermark = BENGALI_RANGE.test(siteName)
-      ? renderTextImage(siteName, { fontSize: 9, bold: true, color: [158, 27, 50] })
-      : null;
+    /* ---------- Footer on every page ---------- */
     const totalPages = doc.internal.getNumberOfPages();
     for (let p = 1; p <= totalPages; p++) {
       doc.setPage(p);
-      drawWatermark(doc, siteName, logoBase64, bnWatermark);
+      doc.setDrawColor(225, 217, 214);
+      doc.setLineWidth(0.5);
+      doc.line(MARGIN, pageH - 36, pageW - MARGIN, pageH - 36);
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
+      doc.setFontSize(8);
       doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-      doc.text(`Page ${p} of ${totalPages}`, pageW / 2, pageH - 22, { align: "center" });
+      doc.text("This is a system generated statement.", MARGIN, pageH - 22);
+      doc.text(`Page ${p} of ${totalPages}`, pageW - MARGIN, pageH - 22, { align: "right" });
     }
 
     // Show a preview first; the Download button inside the preview saves the PDF.
-    openStatementPreview(doc.output("blob"), `donation-statement${fullMode ? "-full" : ""}-${from}_to_${to}.pdf`);
+    stmtFinish(doc.output("blob"), `donation-statement${fullMode ? "-full" : ""}-${from}_to_${to}.pdf`);
   } catch (err) {
     console.log("Statement export failed:", err);
     showToast("Could not download statement");
