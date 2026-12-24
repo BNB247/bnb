@@ -17,7 +17,7 @@
 
 
 <title>টিম সদস্য | Blood Network Baraikhali</title>
-<link rel="stylesheet" href="../assets/css/style.css?v=1.12.0">
+<link rel="stylesheet" href="../assets/css/style.css?v=1.14.0">
 <script src="../assets/js/i18n.js" defer></script>
 <!-- Favicon: Google search results shows this icon (must be square, multiple of 48px, crawlable) -->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -55,8 +55,8 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js">
 <link rel="stylesheet" media="print" data-async-css href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
-<script src="../assets/js/bnb-core.js?v=1.12.0" defer></script>
-<script src="../assets/js/dup-phone.js?v=1.12.0" defer></script>
+<script src="../assets/js/bnb-core.js?v=1.14.0" defer></script>
+<script src="../assets/js/dup-phone.js?v=1.14.0" defer></script>
 <script src="../assets/js/early.js"></script>
 </head>
 <body data-route="team">
@@ -810,7 +810,7 @@
   </div>
   <div class="footerBottom">
     <div class="footerVersionRow">
-      <span class="editable-field" data-key="siteName" contenteditable="false">Blood Network Baraikhali</span><span class="footerDivider">•</span>© <span id="footerYear">2026-2027</span> সর্বস্বত্ব সংরক্ষিত (All Rights Reserved)<span class="footerDivider">•</span>v1.12.0<span class="footerDivider">•</span>last update <span class="editable-field" data-key="siteVersion" contenteditable="false">03 Dec 2026</span>
+      <span class="editable-field" data-key="siteName" contenteditable="false">Blood Network Baraikhali</span><span class="footerDivider">•</span>© <span id="footerYear">2026-2027</span> সর্বস্বত্ব সংরক্ষিত (All Rights Reserved)<span class="footerDivider">•</span>v1.14.0<span class="footerDivider">•</span>last update <span class="editable-field" data-key="siteVersion" contenteditable="false">23 Dec 2026</span>
     </div>
     <div class="footerBottomRow">
       <span>Development by <u class="editable-field" data-key="footerDevName1" contenteditable="false">IBRAHIM KHALIL</u> | <u class="editable-field" data-key="footerDevName2" contenteditable="false">SAMIN KHAN</u></span>
@@ -1000,81 +1000,15 @@
   <button type="button" class="bnSheetJoin joinCallTrigger"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><span>রক্তদাতা হিসেবে যোগ দিন</span></button>
 </div>
 
-<div class="callFab" id="callFab" role="region" aria-label="দ্রুত কল">
-  <div class="callFabMenu" id="callFabMenu">
-    <a class="callFabItem ccTrigger" id="callFabItem1" href="tel:">
-      <i class="fa-solid fa-phone" aria-hidden="true"></i>
-      <span><span id="callFabName1">নাম ১</span><span class="callFabNum" id="callFabNum1">01XXXXXXXXX</span></span>
-    </a>
-    <a class="callFabItem ccTrigger" id="callFabItem2" href="tel:">
-      <i class="fa-solid fa-phone" aria-hidden="true"></i>
-      <span><span id="callFabName2">নাম ২</span><span class="callFabNum" id="callFabNum2">01XXXXXXXXX</span></span>
-    </a>
-    <a class="callFabItem ccTrigger" id="callFabItem3" href="tel:">
-      <i class="fa-solid fa-phone" aria-hidden="true"></i>
-      <span><span id="callFabName3">নাম ৩</span><span class="callFabNum" id="callFabNum3">01XXXXXXXXX</span></span>
-    </a>
-  </div>
-  <button type="button" class="callFabBtn" id="callFabBtn" aria-label="কল করুন">
+<div class="callFab" hidden id="callFab" role="region" aria-label="দ্রুত কল">
+  <a class="callFabBtn" id="callFabBtn" href="tel:" aria-label="কল করুন">
     <i class="fa-solid fa-phone" aria-hidden="true"></i>
-  </button>
-</div>
-
-<!-- Calling Card Popup Modal — opened from header phone chips; redesigned as
-     a donor ID badge / ticket-stub card: a square photo box + barcode-style
-     divider up top (like a laminated ID card), tearing at a perforated line
-     into a ticket-stub action row at the bottom. (Kept the same element IDs
-     so app.js needs no changes.) -->
-<div class="callingCardOverlay" id="callingCardOverlay">
-  <div class="callingCard">
-    <button type="button" class="callingCardClose" id="callingCardClose" aria-label="বন্ধ করুন">
-      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-    </button>
-    <div class="callingCardPunch" aria-hidden="true"></div>
-
-    <div class="callingCardMain">
-      <div class="callingCardBrand" id="callingCardBrand">
-        <img loading="lazy" decoding="async" id="callingCardBrandLogo" src="../assets/images/fav.jpeg" alt="">
-        <span class="editable-field" data-key="siteName" contenteditable="false">Blood Network Baraikhali</span>
-        <span class="callingCardTag"><i class="fa-solid fa-droplet" aria-hidden="true"></i>সক্রিয়</span>
-      </div>
-
-      <div class="callingCardIdRow">
-        <div class="callingCardPhotoBox">
-          <div class="callingCardBg" id="callingCardBg"><i class="fa-solid fa-user callingCardAvatarFallback" aria-hidden="true"></i></div>
-        </div>
-        <div class="callingCardIdInfo">
-          <span class="callingCardIdLabel">রক্তের প্রয়োজনে কল করুন</span>
-          <div class="callingCardName"><span id="callingCardName">নাম</span><i class="fa-solid fa-circle-check callingCardVerified" aria-hidden="true" title="যাচাইকৃত"></i></div>
-          <div class="callingCardPhone"><i class="fa-solid fa-phone" aria-hidden="true"></i><span id="callingCardPhone">01XXXXXXXXX</span></div>
-        </div>
-      </div>
-
-      <div class="callingCardBarcode" aria-hidden="true"></div>
-    </div>
-
-    <div class="callingCardPerf" aria-hidden="true"></div>
-
-    <div class="callingCardActions">
-      <a class="callingCardActionBtn callAction" id="callingCardCallBtn" href="tel:">
-        <span class="callingCardActionIcon"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>
-        <span class="callingCardActionLabel">কল করুন</span>
-      </a>
-      <a class="callingCardActionBtn waAction" id="callingCardWaBtn" href="#" target="_blank" rel="noopener noreferrer">
-        <span class="callingCardActionIcon"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></span>
-        <span class="callingCardActionLabel">হোয়াটসঅ্যাপ</span>
-      </a>
-      <a class="callingCardActionBtn msgAction" id="callingCardMsgBtn" href="#" target="_blank" rel="noopener noreferrer">
-        <span class="callingCardActionIcon"><i class="fa-brands fa-facebook-messenger" aria-hidden="true"></i></span>
-        <span class="callingCardActionLabel">মেসেঞ্জার</span>
-      </a>
-    </div>
-  </div>
+  </a>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="../assets/js/team-profile.js?v=1.12.0" defer></script>
-    <script src="../assets/js/app.js?v=1.12.0" defer></script>
+    <script src="../assets/js/team-profile.js?v=1.14.0" defer></script>
+    <script src="../assets/js/app.js?v=1.14.0" defer></script>
     <script src="../assets/js/install-bar.js?v=5" defer></script>
     <script src="../assets/js/blood3d.js?v=18" defer></script>
 </body>
