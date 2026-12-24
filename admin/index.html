@@ -6,7 +6,7 @@
 <title>Admin Panel — Blood Network Baraikhali</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script src="../assets/js/login-guard.js"></script>
-<script src="../assets/js/bnb-core.js?v=1.12.0"></script>
+<script src="../assets/js/bnb-core.js?v=1.14.0"></script>
 <link rel="apple-touch-icon" href="admin-icon-192.png">
 <link rel="icon" type="image/png" href="admin-icon-192.png">
 <meta name="theme-color" content="#9E1B32">
@@ -1499,7 +1499,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
       <!-- ============ CALLING CARD ============ -->
       <section class="panel" data-panel="calling-card">
         <div class="panelHead">
-          <div><h2>কলিং কার্ড</h2><p>হেডার ও ফ্লোটিং কল বাটনে দেখানো জরুরি যোগাযোগ নাম্বার — প্রতিটির জন্য একটি ছবি আপলোড করুন, সাইটে কেউ এই নাম্বারে ক্লিক করলে ছবিটি ফুল-স্ক্রিন কলিং কার্ডের ব্যাকগ্রাউন্ড হিসেবে দেখানো হবে (ফোনের ইনকামিং কল স্ক্রিনের মতো)।</p></div>
+          <div><h2>কলিং কার্ড</h2><p>হেডার ও কল বাটনে দেখানো জরুরি যোগাযোগের নাম ও ফোন নাম্বার।</p></div>
         </div>
 
         <div class="card">
@@ -1507,20 +1507,20 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
           <form class="ccForm" data-scalar-form>
 
             <div class="ccContact">
+              <div class="ccContactHead"><span class="ccBadge"><i class="fa-solid fa-phone" aria-hidden="true"></i></span> ভাসমান কল বাটন</div>
+              <div class="ccContactBody">
+                <div class="ccFields">
+                  <div class="field"><label>ফোন নাম্বার (খালি রাখলে যোগাযোগ নাম্বার ১ ব্যবহার হবে)</label><input type="tel" class="textInput" data-key="fabPhone" placeholder="01XXXXXXXXX"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ccContact">
               <div class="ccContactHead"><span class="ccBadge">১</span> যোগাযোগ নাম্বার ১</div>
               <div class="ccContactBody">
-                <div class="ccPhoto">
-                  <div class="imgUploadPreview" id="prev_contactPhoto1"><i class="fa-solid fa-image" aria-hidden="true"></i></div>
-                  <div class="imgUploadBtns">
-                    <button type="button" class="btn small" data-imgpick="contactPhoto1"><i class="fa-solid fa-upload" aria-hidden="true"></i> আপলোড</button>
-                    <button type="button" class="btn small danger" data-imgclear="contactPhoto1"><i class="fa-solid fa-trash" aria-hidden="true"></i> মুছুন</button>
-                  </div>
-                </div>
                 <div class="ccFields">
                   <div class="field"><label>নাম</label><input type="text" class="textInput" data-key="contactName1"></div>
                   <div class="field"><label>ফোন নাম্বার</label><input type="text" class="textInput" data-key="contactPhone1"></div>
-                  <div class="field"><label>WhatsApp নাম্বার</label><input type="text" class="textInput" data-key="contactWhatsapp1"></div>
-                  <div class="field"><label>Messenger লিংক</label><input type="text" class="textInput" data-key="contactMessenger1"></div>
                 </div>
               </div>
             </div>
@@ -1528,18 +1528,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
             <div class="ccContact">
               <div class="ccContactHead"><span class="ccBadge">২</span> যোগাযোগ নাম্বার ২</div>
               <div class="ccContactBody">
-                <div class="ccPhoto">
-                  <div class="imgUploadPreview" id="prev_contactPhoto2"><i class="fa-solid fa-image" aria-hidden="true"></i></div>
-                  <div class="imgUploadBtns">
-                    <button type="button" class="btn small" data-imgpick="contactPhoto2"><i class="fa-solid fa-upload" aria-hidden="true"></i> আপলোড</button>
-                    <button type="button" class="btn small danger" data-imgclear="contactPhoto2"><i class="fa-solid fa-trash" aria-hidden="true"></i> মুছুন</button>
-                  </div>
-                </div>
                 <div class="ccFields">
                   <div class="field"><label>নাম</label><input type="text" class="textInput" data-key="contactName2"></div>
                   <div class="field"><label>ফোন নাম্বার</label><input type="text" class="textInput" data-key="contactPhone2"></div>
-                  <div class="field"><label>WhatsApp নাম্বার</label><input type="text" class="textInput" data-key="contactWhatsapp2"></div>
-                  <div class="field"><label>Messenger লিংক</label><input type="text" class="textInput" data-key="contactMessenger2"></div>
                 </div>
               </div>
             </div>
@@ -1547,18 +1538,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
             <div class="ccContact">
               <div class="ccContactHead"><span class="ccBadge">৩</span> যোগাযোগ নাম্বার ৩</div>
               <div class="ccContactBody">
-                <div class="ccPhoto">
-                  <div class="imgUploadPreview" id="prev_contactPhoto3"><i class="fa-solid fa-image" aria-hidden="true"></i></div>
-                  <div class="imgUploadBtns">
-                    <button type="button" class="btn small" data-imgpick="contactPhoto3"><i class="fa-solid fa-upload" aria-hidden="true"></i> আপলোড</button>
-                    <button type="button" class="btn small danger" data-imgclear="contactPhoto3"><i class="fa-solid fa-trash" aria-hidden="true"></i> মুছুন</button>
-                  </div>
-                </div>
                 <div class="ccFields">
                   <div class="field"><label>নাম</label><input type="text" class="textInput" data-key="contactName3"></div>
                   <div class="field"><label>ফোন নাম্বার</label><input type="text" class="textInput" data-key="contactPhone3"></div>
-                  <div class="field"><label>WhatsApp নাম্বার</label><input type="text" class="textInput" data-key="contactWhatsapp3"></div>
-                  <div class="field"><label>Messenger লিংক</label><input type="text" class="textInput" data-key="contactMessenger3"></div>
                 </div>
               </div>
             </div>
@@ -1688,7 +1670,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
           <h3><i class="fa-solid fa-signature" aria-hidden="true"></i> সাইট পরিচিতি</h3>
           <form class="formGrid" data-scalar-form>
             <div class="field"><label>সাইটের নাম</label><input type="text" class="textInput" data-key="siteName"></div>
-            <div class="field"><label>শেষ আপডেটের তারিখ (অ্যাপ ভার্সন: v1.12.0)</label><input type="text" class="textInput" data-key="siteVersion"></div>
+            <div class="field"><label>শেষ আপডেটের তারিখ (অ্যাপ ভার্সন: v1.14.0)</label><input type="text" class="textInput" data-key="siteVersion"></div>
           </form>
           <div class="saveBar"><span class="savedNote">সংরক্ষণ হয়েছে ✓</span><button type="button" class="btn primary" data-save-scalar><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> সংরক্ষণ করুন</button></div>
         </div>
@@ -2185,7 +2167,7 @@ cropModalOverlay.addEventListener("click", e => { if (e.target === cropModalOver
    DATA MODEL — same shape as the public site's landingPage node
    ============================================================ */
 const DEFAULT_LANDING = {
-  siteName: "Blood Network Baraikhali", siteVersion: "03-Dec-2026",
+  siteName: "Blood Network Baraikhali", siteVersion: "23-Dec-2026",
   importantNotice: "", importantNoticeActive: false,
   heroTitle: "প্রতিটি ফোঁটা রক্ত, একটি নতুন জীবনের গল্প",
   heroSubtitle: "জরুরি মুহূর্তে নির্ভরযোগ্য রক্তদাতা খুঁজে পাওয়ার সবচেয়ে সহজ উপায়। বিনামূল্যে ও স্বেচ্ছাসেবী রক্তদাতাদের নেটওয়ার্কে আজই যুক্ত হোন, জীবন বাঁচাতে হাত বাড়ান।",
@@ -2205,6 +2187,7 @@ const DEFAULT_LANDING = {
   secTitle_partners: "আমাদের সহযোগী প্রতিষ্ঠান", secSub_partners: "",
   sponsorHeading: "আমাদের স্পনসর", sponsorSubtitle: "যাদের সহযোগিতায় আমরা মানুষের পাশে দাঁড়াতে পারছি",
   processStepsRecipient: [], processStepsDonor: [],
+  fabPhone: "",
   contactName1: "নাম ১", contactPhone1: "01XXXXXXXXX",
   contactPhoto1: "", contactWhatsapp1: "", contactMessenger1: "",
   contactPhoto2: "", contactWhatsapp2: "", contactMessenger2: "",
@@ -3028,17 +3011,9 @@ function ccBlockHtml(n) {
   return '<div class="ccContact" data-cc-n="' + n + '">' +
     '<div class="ccContactHead"><span class="ccBadge">' + b + '</span> যোগাযোগ নাম্বার ' + b +
       '<button type="button" class="btn small danger ccRemove" data-cc-remove="' + n + '"><i class="fa-solid fa-trash" aria-hidden="true"></i> এই নাম্বার মুছুন</button></div>' +
-    '<div class="ccContactBody"><div class="ccPhoto">' +
-      '<div class="imgUploadPreview" id="prev_contactPhoto' + n + '"><i class="fa-solid fa-image" aria-hidden="true"></i></div>' +
-      '<div class="imgUploadBtns">' +
-        '<button type="button" class="btn small" data-cc-imgpick="contactPhoto' + n + '"><i class="fa-solid fa-upload" aria-hidden="true"></i> আপলোড</button>' +
-        '<button type="button" class="btn small danger" data-cc-imgclear="contactPhoto' + n + '"><i class="fa-solid fa-trash" aria-hidden="true"></i> মুছুন</button>' +
-      '</div></div>' +
-    '<div class="ccFields">' +
+    '<div class="ccContactBody"><div class="ccFields">' +
       '<div class="field"><label>নাম</label><input type="text" class="textInput" data-key="contactName' + n + '"></div>' +
       '<div class="field"><label>ফোন নাম্বার</label><input type="text" class="textInput" data-key="contactPhone' + n + '"></div>' +
-      '<div class="field"><label>WhatsApp নাম্বার</label><input type="text" class="textInput" data-key="contactWhatsapp' + n + '"></div>' +
-      '<div class="field"><label>Messenger লিংক</label><input type="text" class="textInput" data-key="contactMessenger' + n + '"></div>' +
     '</div></div></div>';
 }
 function renderContactExtras() {
@@ -3050,7 +3025,6 @@ function renderContactExtras() {
     for (let n = 4; n <= count; n++) html += ccBlockHtml(n);
     box.innerHTML = html;
     box.setAttribute("data-count", String(count));
-    for (let n = 4; n <= count; n++) renderImagePreview("contactPhoto" + n);
   }
   const add = document.getElementById("ccAddBtn"), info = document.getElementById("ccAddInfo");
   if (add) add.style.display = count >= CC_MAX ? "none" : "";
@@ -3202,23 +3176,21 @@ const SCHEMAS = {
       { key: "photo", label: "ছবি", type: "image" },
       { key: "name", label: "নাম", type: "text" },
       { key: "role", label: "পদবি", type: "text" },
-      { key: "slug", label: "প্রোফাইল URL (ourbnb.org/team/…) — খালি রাখলে নাম থেকে তৈরি হবে", type: "text" },
+      { key: "department", label: "বিভাগ", type: "text" },
       { key: "bloodGroup", label: "রক্তের গ্রুপ (ঐচ্ছিক)", type: "text" },
       { key: "joinDate", label: "যোগদানের তারিখ", type: "date" },
       { key: "endDate", label: "শেষ তারিখ — খালি থাকলে সদস্য এখনও সক্রিয়", type: "date" },
-      { key: "about", label: "বিস্তারিত পরিচিতি — শুধু প্রোফাইল পেজে দেখাবে", type: "textarea" },
       { key: "bio", label: "সংক্ষিপ্ত পরিচিতি (কার্ডে ৩ লাইন পর্যন্ত দেখাবে)", type: "textarea" },
       { key: "phone", label: "ফোন নম্বর (ঐচ্ছিক) — কার্ডে কল বাটন আসবে", type: "text" },
       { key: "facebook", label: "ফেসবুক লিংক (ঐচ্ছিক)", type: "text" },
       { key: "profession", label: "পেশা (ঐচ্ছিক)", type: "text" },
       { key: "address", label: "ঠিকানা / এলাকা (ঐচ্ছিক)", type: "text" },
       { key: "email", label: "ইমেইল (ঐচ্ছিক)", type: "text" },
-      { key: "duties", label: "দায়িত্বসমূহ — প্রতি লাইনে একটি", type: "textarea" },
       { key: "extraInfo", label: "আরও তথ্য — প্রতি লাইনে একটি, যেমন  ভাষা: বাংলা", type: "textarea" },
       { key: "messenger", label: "Messenger লিংক বা ইউজারনেম (যেমন m.me/rakib.hasan)", type: "text" },
       { key: "whatsapp", label: "WhatsApp নম্বর — খালি রাখলে ফোন নম্বর ব্যবহার হবে", type: "text" }
     ],
-    blank: () => ({ id: genId(), joinDate: "", endDate: "", extraInfo: "", profession: "", address: "", email: "", duties: "", messenger: "", whatsapp: "", name: "", slug: "", bloodGroup: "", since: "", about: "", role: "", bio: "", photo: "", phone: "", facebook: "" })
+    blank: () => ({ id: genId(), joinDate: "", endDate: "", extraInfo: "", profession: "", address: "", email: "", messenger: "", whatsapp: "", name: "", slug: "", department: "", bloodGroup: "", since: "", role: "", bio: "", photo: "", phone: "", facebook: "" })
   },
   faq: {
     title: "প্রশ্ন", listKey: "faqs",
@@ -3493,7 +3465,10 @@ document.getElementById("itemModalSaveBtn").addEventListener("click", () => {
     if (!currentModalItem.name) { showToast("নাম লিখুন"); return; }
     const others = list.filter(x => x.id !== currentModalItem.id);
     const taken = BNB.teamSlugs(others);
-    const base = BNB.slugify(currentModalItem.slug) || BNB.slugify(currentModalItem.name) || currentModalItem.id;
+    // নাম থেকে URL; নাম না বদলালে আগের URL থাকে, যাতে শেয়ার করা লিংক না ভাঙে
+    const prev = list.find(x => x.id === currentModalItem.id);
+    const keep = prev && prev.name === currentModalItem.name && currentModalItem.slug;
+    const base = (keep ? BNB.slugify(currentModalItem.slug) : BNB.slugify(currentModalItem.name)) || currentModalItem.id;
     let slug = base, n = 2;
     while (taken.includes(slug)) slug = base + "-" + n++;
     currentModalItem.slug = slug;
